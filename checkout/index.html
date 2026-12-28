@@ -26,7 +26,7 @@
         <label class="pilihan-mode">
           <input type="radio" name="mode" value="ongkir" checked>
           <span class="isi-pilihan"><strong>🚚 Pakai Ongkir</strong>
-          <small>Dikirim ekspedisi (JNE, J&T, TIKI, Wahana). Alamat terisi
+          <small id="keterangan-ekspedisi">Dikirim ekspedisi (JNE, J&T, TIKI, Wahana). Alamat terisi
           otomatis bertingkat, ongkir dihitung dari berat buku.</small></span>
         </label>
         <label class="pilihan-mode">
@@ -135,6 +135,12 @@
       "<p><strong>Total buku: "+rupiah(sb.subtotal)+"</strong> · Total berat "+
       sb.berat.toLocaleString("id-ID")+" gram (dihitung "+
       Math.max(1,Math.ceil(sb.berat/1000))+" kg)</p>":"";
+    var ket=document.getElementById("keterangan-ekspedisi");
+    if(ket)ket.textContent=sb.berat>10000?
+      "Berat lebih dari 10 kg: dikirim cargo (JNE Cargo, J&T Cargo). "+
+      "Alamat terisi otomatis bertingkat, ongkir dihitung dari berat buku.":
+      "Dikirim ekspedisi (JNE, J&T, TIKI, Wahana). Alamat terisi "+
+      "otomatis bertingkat, ongkir dihitung dari berat buku.";
     document.querySelectorAll("[data-hapus]").forEach(function(b){
       b.onclick=function(){var i=isiKeranjang();
         i.splice(Number(b.dataset.hapus),1);keranjang.simpan(i);
