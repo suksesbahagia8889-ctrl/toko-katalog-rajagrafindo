@@ -387,7 +387,9 @@
       var barisWa=[
         "*INVOICE PESANAN — Rajagrafindo Persada*",
         "No. Order: "+(d.no_order||"-"),
+        "Tanggal: "+new Date().toLocaleString("id-ID"),
         "Status: Belum bayar (menunggu pembayaran)",
+        "Mode pengiriman: "+(mode==="diantar"?"Diantar langsung oleh sales":"Pakai ongkir (ekspedisi)"),
         "Sales penanggung jawab: "+sales.nama,
         "--------------------------------",
         "*Pembeli*",
@@ -400,7 +402,7 @@
       }else{
         barisWa.push("Alamat: "+[pesanan.alamat_terstruktur.alamat_detail,
           alamat.desa,alamat.kecamatan,alamat.kabkota,alamat.provinsi,
-          alamat.kode_pos].filter(Boolean).join(", "));
+          alamat.kode_pos?("Kode pos "+alamat.kode_pos):""].filter(Boolean).join(", "));
         barisWa.push("Pengiriman: "+labelLayanan(layananDipilih||{})+
           (ongkirPerkiraan?" (perkiraan zona)":""));
       }
@@ -413,11 +415,12 @@
       barisWa.push("--------------------------------",
         "Subtotal buku: "+rupiah(subWa),
         mode==="diantar"?"Ongkir: Tanpa ongkir (diantar)":
-          "Ongkir: "+rupiah(ongWa),
+          "Ongkir: "+rupiah(ongWa)+" ("+labelLayanan(layananDipilih||{})+
+            (ongkirPerkiraan?", perkiraan zona":"")+")",
         "*TOTAL BAYAR: "+rupiah(hasilAkhir.total)+"*",
         "--------------------------------",
-        "Terima kasih sudah memesan buku asli. Mohon info "+
-        "pembayarannya, "+sales.nama+".");
+        "Catatan: Pembayaran dikonfirmasi melalui WhatsApp "+
+        sales.nama+". Terima kasih sudah memesan buku asli.");
       var teksWa=encodeURIComponent(barisWa.join("\n"));
       el("hasil-checkout").innerHTML=
         "<strong>Pesanan diterima"+(d.no_order?" ("+aman(d.no_order)+")":"")+
