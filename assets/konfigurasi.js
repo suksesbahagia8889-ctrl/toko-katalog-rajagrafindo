@@ -23,8 +23,8 @@ window.KONFIG_TOKO = {
     },
     {
       slug: "ahmad-fauzi", nama: "Ahmad Fauzi", jabatan: "Marketing 2",
-      wilayah: "Garut, Tasikmalaya, Kota Tasikmalaya, Ciamis, Banjar, Pangandaran",
-      bio: "Membantu kampus, instansi, dan penulis di wilayah layanannya memilih buku resmi Rajagrafindo Persada serta menerbitkan naskah secara resmi ber-ISBN.",
+      wilayah: "Garut, Tasikmalaya, Ciamis, Banjar, Pangandaran",
+      bio: "Ahmad Fauzi, Koordinator Perwakilan Bandung PT RajaGrafindo Persada (Rajawali Pers). Fokusnya penjualan buku akademik, kemitraan kampus dan instansi, serta layanan pendukung bagi penulis.",
       whatsapp: "6285624598883",
       foto: "https://lh3.googleusercontent.com/d/1cYDv9rU85TqOU3QMNdxT21ct1EEvR05x=w1000"
     },

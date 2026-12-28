@@ -145,8 +145,8 @@
       '<div class="isi-profil"><div class="dilayani">Dilayani oleh</div>' +
       "<" + tag + ">" + aman(s.nama) + "</" + tag + ">" +
       '<div class="jabatan">' + aman(s.jabatan) +
-      " &middot; Perwakilan Jawa Barat &middot; PT RajaGrafindo Persada</div>" +
-      '<p class="wilayah-sales"><b>Wilayah layanan:</b> ' + aman(s.wilayah) + "</p>" +
+      " &bull; " + aman(s.wilayah) +
+      " &bull; PT RajaGrafindo Persada</div>" +
       (s.bio ? '<p class="bio">' + aman(s.bio) + "</p>" : "") +
       '<a class="tombol-wa" target="_blank" rel="noopener" href="' + aman(wa) + '">' +
       aman(teksWa) + "</a></div></section>";
