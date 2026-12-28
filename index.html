@@ -3,6 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Katalog Buku — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/gaya.css"></head>
 <body data-akar="./"><div id="menu"></div>
 <main class="bungkus">
@@ -11,12 +14,17 @@
   <div class="garis-emas"></div>
   <p>Buku asli dari penerbitnya. Harga final di website ini tanpa potongan marketplace.</p>
   <div id="peringatan"></div>
-  <div class="baris" style="margin:18px 0">
-    <input id="cari" type="search" placeholder="Cari judul, penulis, ISBN, tahun…" aria-label="Cari buku">
-    <select id="status" aria-label="Status buku" style="flex:0 0 190px">
+  <div class="alat-cari">
+    <input id="cari" type="search" autocomplete="off"
+      placeholder="Cari judul, penulis, ISBN, tahun… hasil tampil otomatis"
+      aria-label="Cari buku, hasil tampil otomatis saat mengetik">
+    <select id="status" aria-label="Status buku">
       <option>Semua</option><option>Reguler</option><option>Pre-Order</option>
     </select>
-    <button class="tombol tombol-utama" id="btn-cari" style="flex:0 0 auto">Cari</button>
+    <button class="tombol tombol-utama" id="btn-cari" type="button">Cari</button>
+  </div>
+  <div class="indikator-cari" id="indikator-cari" role="status" aria-live="polite">
+    <span class="putar" aria-hidden="true"></span><span>Mencari buku…</span>
   </div>
   <div class="kisi-buku" id="daftar"></div>
   <div class="baris" style="margin-top:22px">
@@ -46,12 +54,7 @@
 (function(){
   var halaman=1,totalHalaman=1,sales=salesDariUrl();
   if(sales){
-    document.getElementById("profil").innerHTML=
-      '<section class="kartu profil naik">'+fotoBulat(sales,150)+
-      "<div><h1 style='margin:0'>"+aman(sales.nama)+"</h1><p><strong>"+
-      aman(sales.jabatan)+" Perwakilan Jawa Barat</strong><br>Wilayah: "+
-      aman(sales.wilayah)+'</p><a class="tombol tombol-utama" target="_blank" rel="noopener" href="https://wa.me/'+
-      sales.whatsapp+'">Chat WhatsApp</a></div></section>';
+    document.getElementById("profil").innerHTML=kartuProfilSales(sales);
   }
   if(!backendSiap){
     document.getElementById("peringatan").innerHTML=
@@ -79,16 +82,37 @@
       btn.onclick=function(){keranjang.tambah(list[Number(btn.dataset.tambah)]);gambarKeranjang();};
     });
   }
+  /* Pencarian LIVE: ketik -> tunggu ~350ms (debounce) -> hasil
+     langsung tampil tanpa klik. Nomor urut request menjaga
+     respons basi (yang datang belakangan) tidak menimpa hasil
+     pencarian terbaru. */
+  var nomorRequest=0,timerCari=null;
+  function setMemuat(ya){
+    document.getElementById("indikator-cari").classList.toggle("tampil",ya);
+    document.getElementById("daftar").classList.toggle("daftar-memuat",ya);
+  }
   function muat(){
     if(!backendSiap){tampilBuku(contoh);
       document.getElementById("info-halaman").textContent="Contoh tampilan";return;}
+    var nomorSaya=++nomorRequest;
+    setMemuat(true);
     apiToko("produk",{halaman:halaman,
-      cari:document.getElementById("cari").value,
+      cari:document.getElementById("cari").value.trim(),
       status:document.getElementById("status").value}).then(function(d){
+        if(nomorSaya!==nomorRequest)return; /* respons basi, abaikan */
         totalHalaman=d.total_halaman||1;tampilBuku(d.produk||[]);
         document.getElementById("info-halaman").textContent=
           "Halaman "+d.halaman+" dari "+totalHalaman+" — "+d.total+" buku";
-      }).catch(function(e){popupSimpan(false,e.message);});
+      }).catch(function(e){
+        if(nomorSaya!==nomorRequest)return;
+        popupSimpan(false,e.message);
+      }).then(function(){
+        if(nomorSaya===nomorRequest)setMemuat(false);
+      });
+  }
+  function cariLive(){
+    clearTimeout(timerCari);
+    timerCari=setTimeout(function(){halaman=1;muat();},350);
   }
   function gambarKeranjang(){
     var isi=keranjang.ambil(),total=0,berat=0;
@@ -105,9 +129,13 @@
         keranjang.simpan(i);gambarKeranjang();};});
     perbaruiTombolKeranjang();
   }
-  document.getElementById("btn-cari").onclick=function(){halaman=1;muat();};
+  document.getElementById("btn-cari").onclick=function(){
+    clearTimeout(timerCari);halaman=1;muat();};
+  document.getElementById("cari").addEventListener("input",cariLive);
+  document.getElementById("status").addEventListener("change",function(){
+    clearTimeout(timerCari);halaman=1;muat();});
   document.getElementById("cari").addEventListener("keydown",function(e){
-    if(e.key==="Enter"){halaman=1;muat();}});
+    if(e.key==="Enter"){clearTimeout(timerCari);halaman=1;muat();}});
   document.getElementById("sebelumnya").onclick=function(){
     if(halaman>1){halaman--;muat();}};
   document.getElementById("berikutnya").onclick=function(){

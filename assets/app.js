@@ -109,4 +109,65 @@
       'px"><img src="' + aman(s.foto) + '" alt="' + aman(s.nama) +
       '" referrerpolicy="no-referrer" loading="lazy"></div>';
   };
+
+  /* Sales aktif: ?sales= di alamat didahulukan; bila tidak ada,
+     pakai sales yang sedang login (sessionStorage pengguna_rgp
+     dari halaman login, atau salinannya di localStorage).
+     Alamat polos tanpa login -> null (tanpa foto sales). */
+  window.salesAktif = function () {
+    var dariUrl = window.salesDariUrl();
+    if (dariUrl) return dariUrl;
+    var slug = "";
+    try {
+      slug = sessionStorage.getItem("pengguna_rgp") ||
+        localStorage.getItem("pengguna_rgp") ||
+        localStorage.getItem("sales_rgp") || "";
+    } catch (e) { slug = ""; }
+    return (K.sales || []).filter(function (s) { return s.slug === slug; })[0] || null;
+  };
+
+  /* Foto bulat bingkai cincin emas, foto mengisi penuh + berkilau */
+  window.fotoCincin = function (s) {
+    return '<div class="foto-cincin"><img src="' + aman(s.foto) + '" alt="Foto ' +
+      aman(s.nama) + '" referrerpolicy="no-referrer"></div>';
+  };
+
+  /* Kartu profil/biodata sales putih-emas (katalog & cetak buku).
+     opsi.judul: "h1" (katalog) atau "h2" (cetak buku).
+     opsi.teksWa / opsi.tautanWa: tombol WhatsApp. */
+  window.kartuProfilSales = function (s, opsi) {
+    opsi = opsi || {};
+    var tag = opsi.judul === "h2" ? "h2" : "h1";
+    var wa = opsi.tautanWa || ("https://wa.me/" + s.whatsapp);
+    var teksWa = opsi.teksWa || ("Chat WhatsApp " + s.nama);
+    return '<section class="profil-sales" aria-label="Profil ' + aman(s.nama) + '">' +
+      window.fotoCincin(s) +
+      '<div class="isi-profil"><div class="dilayani">Dilayani oleh</div>' +
+      "<" + tag + ">" + aman(s.nama) + "</" + tag + ">" +
+      '<div class="jabatan">' + aman(s.jabatan) +
+      " &middot; Perwakilan Jawa Barat &middot; PT RajaGrafindo Persada</div>" +
+      '<p class="wilayah-sales"><b>Wilayah layanan:</b> ' + aman(s.wilayah) + "</p>" +
+      (s.bio ? '<p class="bio">' + aman(s.bio) + "</p>" : "") +
+      '<a class="tombol-wa" target="_blank" rel="noopener" href="' + aman(wa) + '">' +
+      aman(teksWa) + "</a></div></section>";
+  };
+
+  /* Kartu naik berurutan saat digulir ke layar (stagger dummy).
+     Cadangan 1,6 detik: semua pasti tampil walau belum digulir. */
+  (function () {
+    var els = document.querySelectorAll(".geser-naik");
+    if (!els.length) return;
+    var kurangi = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function tampilkan(el) { el.classList.add("tampil"); }
+    if (!("IntersectionObserver" in window) || kurangi) {
+      els.forEach(tampilkan); return;
+    }
+    var pengamat = new IntersectionObserver(function (entri) {
+      entri.forEach(function (e) {
+        if (e.isIntersecting) { tampilkan(e.target); pengamat.unobserve(e.target); }
+      });
+    }, { threshold: .18 });
+    els.forEach(function (el) { pengamat.observe(el); });
+    setTimeout(function () { els.forEach(tampilkan); }, 1600);
+  })();
 })();

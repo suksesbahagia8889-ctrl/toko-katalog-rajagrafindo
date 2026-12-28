@@ -17,30 +17,41 @@ window.KONFIG_TOKO = {
     {
       slug: "abdul-kohar", nama: "Abdul Kohar", jabatan: "Marketing 1",
       wilayah: "Purwakarta, Subang, Sukabumi, Kota Sukabumi, Cianjur",
+      bio: "Membantu kampus, instansi, sekolah, dan penulis di wilayah layanannya memilih buku resmi Rajagrafindo Persada serta berkonsultasi tentang penerbitan naskah secara resmi ber-ISBN.",
       whatsapp: "6281320114706",
       foto: "https://lh3.googleusercontent.com/d/1Uqr8MmV_UISpV4tAsEn8MgDNCqlBoTIr=w1000"
     },
     {
       slug: "ahmad-fauzi", nama: "Ahmad Fauzi", jabatan: "Marketing 2",
       wilayah: "Garut, Tasikmalaya, Kota Tasikmalaya, Ciamis, Banjar, Pangandaran",
+      bio: "Membantu kampus, instansi, dan penulis di wilayah layanannya memilih buku resmi Rajagrafindo Persada serta menerbitkan naskah secara resmi ber-ISBN.",
       whatsapp: "6285624598883",
       foto: "https://lh3.googleusercontent.com/d/1cYDv9rU85TqOU3QMNdxT21ct1EEvR05x=w1000"
     },
     {
       slug: "candra", nama: "Candra", jabatan: "Marketing 3",
       wilayah: "Kota Cirebon, Cirebon, Indramayu, Kuningan, Majalengka, Sumedang",
+      bio: "Melayani kampus, instansi, sekolah, dan penulis di wilayah layanannya untuk kebutuhan buku resmi Rajagrafindo Persada dan konsultasi penerbitan naskah ber-ISBN.",
       whatsapp: "6285133433416",
       foto: "https://lh3.googleusercontent.com/d/1jBxRgLQWj4-_qqIrrcELZuX8EbR9onnT=w1000"
     }
   ],
   marketplace: [
-    { nama: "TikTok Shop / Tokopedia", persen: "18,5%*", lebar: 18.5,
+    { nama: "TikTok Shop", sub: "/ Tokopedia", chip: "♪", chipKelas: "tiktok",
+      persen: "18,5%", lebar: 18.5, lebarBar: 97,
+      perPesanan: "+ Rp1.250 / pesanan",
       contoh: "±Rp80.250", tautan: "https://www.tiktok.com/@user6826275881904" },
-    { nama: "Shopee", persen: "19%*", lebar: 19,
+    { nama: "Shopee", sub: "dengan Gratis Ongkir XTRA", chip: "S", chipKelas: "shopee",
+      persen: "19%", lebar: 19, lebarBar: 100,
+      perPesanan: "+ Rp1.250 / pesanan",
       contoh: "±Rp79.750", tautan: "https://shopee.co.id/rajagrafindobandung" },
-    { nama: "Lazada", persen: "9,5%*", lebar: 9.5,
+    { nama: "Lazada", sub: "bisa naik sampai ±19%*", chip: "L", chipKelas: "lazada",
+      persen: "9,5%", lebar: 9.5, lebarBar: 50,
+      perPesanan: "+ Rp1.250 / pesanan",
       contoh: "±Rp89.250", tautan: "https://www.lazada.co.id/shop/rajagrafindo-persada-bandung" },
-    { nama: "Blibli", persen: "11–13,5%*", lebar: 13.5,
+    { nama: "Blibli", sub: "dari harga buku", chip: "B", chipKelas: "blibli",
+      persen: "11–13,5%", lebar: 13.5, lebarBar: 71,
+      perPesanan: "kisaran indikatif",
       contoh: "±Rp86.500–89.000",
       tautan: "https://www.blibli.com/merchant/rajagrafindo-persada/RAP-70719?pickupPointCode=PP-3593620" }
   ]

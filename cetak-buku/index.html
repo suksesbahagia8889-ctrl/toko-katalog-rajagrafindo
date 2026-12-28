@@ -2,55 +2,226 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cetak Buku Profesional — Rajagrafindo Persada</title>
+<meta name="description" content="Layanan penerbitan dan percetakan buku PT RajaGrafindo Persada: Reguler, Co-Publishing, Print on Demand, ISBN resmi, desain cover dan layout gratis.">
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/gaya.css"></head>
 <body data-akar="../"><div id="menu"></div>
-<main class="bungkus">
-  <h1 style="margin-top:34px" class="naik">Mereka sudah cetak buku di kami. Kamu kapan?</h1>
-  <div class="garis-emas"></div>
-  <p>Naskahmu jangan berhenti jadi file di laptop. Dosen, peneliti, dan penulis
-  sudah menerbitkan buku resmi ber-ISBN bersama Rajagrafindo Persada sejak 1980,
-  anggota IKAPI, dengan desain sampul &amp; layout, royalti, dan jaringan toko buku
-  termasuk Gramedia.</p>
-  <div class="kisi-buku">
-    <section class="kartu"><h2>Reguler</h2><p>Penerbitan standar penerbit untuk naskah terpilih.</p></section>
-    <section class="kartu"><h2>Co-Publishing</h2><p>Kerja sama biaya dan royalti antara penulis dan penerbit.</p></section>
-    <section class="kartu"><h2>Print on Demand</h2><p>Cetak sesuai kebutuhan, mulai dari jumlah kecil.</p></section>
+<main class="bungkus bungkus-lebar">
+
+  <!-- Biodata sales: tampil mengikuti ?sales= atau sales yang
+       sedang login; alamat polos tanpa login = tanpa foto sales -->
+  <div id="profil"></div>
+
+  <div class="cetak-kepala naik">
+    <p class="kicker">Layanan Penerbitan &amp; Percetakan Buku</p>
+    <h1>Cetak Buku <span class="teks-emas">Profesional</span></h1>
+    <div class="garis-berlian" aria-hidden="true">
+      <span class="garis-sisi"></span><span class="berlian"></span><span class="garis-sisi"></span>
+    </div>
+    <p class="cetak-hook">Mau bikin naskah buku tapi bingung mulai dari mana? Sudah
+    punya naskah, bingung mau cetak di mana — takut hasilnya tidak memuaskan?</p>
+    <p class="cetak-lead">Anda datang di tempat yang tepat dan terpercaya untuk
+    mencetak dan menerbitkan buku. PT RajaGrafindo Persada memberikan layanan
+    terbaik dalam semua jenis penerbitan dan percetakan buku serta layanan
+    pascaterbitnya — <b>Layanan Pustaka Terintegrasi</b>. Agar semakin
+    meyakinkan, baca dulu penawarannya.</p>
   </div>
-  <p style="margin-top:26px"><a class="tombol tombol-utama" id="konsultasi"
-    target="_blank" rel="noopener" href="#">Konsultasi Cetak Buku via WhatsApp</a></p>
-  <h2 style="margin-top:40px">Buku Hasil Karya Sales Kami</h2>
-  <div class="garis-emas"></div>
-  <div class="kisi-buku" id="karya" style="margin-top:20px"></div>
-  <footer>PT RajaGrafindo Persada — penerbit &amp; percetakan buku sejak 1980.</footer>
+
+  <h2 class="judul-seksi">Pilihan Layanan Kerja Sama</h2>
+  <div class="garis-emas" style="max-width:420px;margin:8px auto 0"></div>
+  <div class="kisi-layanan">
+    <section class="kartu-layanan naik"><h3>Reguler</h3>
+      <p>Pembiayaan dari penerbit. Naskah ditelaah secara internal terlebih
+      dahulu, dan penulis memperoleh royalti.</p></section>
+    <section class="kartu-layanan naik" style="animation-delay:.12s"><h3>Co-Publishing</h3>
+      <p>Distribusi produk lebih luas. Cocok untuk kebutuhan akademik.</p></section>
+    <section class="kartu-layanan naik" style="animation-delay:.24s"><h3>Print on Demand</h3>
+      <p>Layanan terjangkau dan cepat. Tidak perlu banyak eksemplar.</p></section>
+  </div>
+
+  <h2 class="judul-seksi">Kenapa Harus di RajaGrafindo Persada?</h2>
+  <div class="garis-emas" style="max-width:420px;margin:8px auto 0"></div>
+  <div class="kisi-kenapa">
+    <section class="kartu-kenapa geser-naik"><h3>Berpengalaman</h3>
+      <p>Berdiri sejak 1980; menjadi PT pada 1993.</p></section>
+    <section class="kartu-kenapa geser-naik"><h3>Biaya Terjangkau</h3>
+      <p>Biaya produksi terjangkau dan profesional dengan sebaik-baiknya.</p></section>
+    <section class="kartu-kenapa geser-naik"><h3>ISBN Resmi</h3>
+      <p>Buku resmi terdaftar dan memiliki ISBN.</p></section>
+    <section class="kartu-kenapa geser-naik"><h3>Anggota IKAPI</h3>
+      <p>Nomor anggota 109/DKI/88.</p></section>
+    <section class="kartu-kenapa geser-naik"><h3>Logo Nasional</h3>
+      <p>Buku memakai logo bersama skala nasional.</p></section>
+    <section class="kartu-kenapa geser-naik"><h3>Desain Gratis</h3>
+      <p>Gratis desain cover dan layout naskah.</p></section>
+    <section class="kartu-kenapa geser-naik"><h3>Royalti</h3>
+      <p>Mencetak buku di PT RajaGrafindo Persada akan mendapatkan royalti.</p></section>
+    <section class="kartu-kenapa geser-naik"><h3>Layanan Nasional</h3>
+      <p>11 perwakilan tersebar di seluruh Indonesia.</p></section>
+  </div>
+
+  <h2 class="judul-seksi">Enam Divisi Penerbitan</h2>
+  <div class="garis-emas" style="max-width:420px;margin:8px auto 0"></div>
+  <div class="kisi-divisi">
+    <section class="kartu-divisi geser-naik"><h3>Rajawali Pers</h3>
+      <p>Buku teks perguruan tinggi; buku ajar dan buku teks untuk pendidikan
+      tinggi, telah menerbitkan lebih dari 20 bidang ilmu.</p></section>
+    <section class="kartu-divisi geser-naik"><h3>Srigunting</h3>
+      <p>Buku agama populer; buku-buku agama Islam untuk pembaca umum.</p></section>
+    <section class="kartu-divisi geser-naik"><h3>Rajawali Sport</h3>
+      <p>Buku olahraga dan kesehatan untuk pembaca umum.</p></section>
+    <section class="kartu-divisi geser-naik"><h3>Murai Kencana</h3>
+      <p>Buku umum populer; mendukung pendidikan dan menambah pengetahuan
+      serta wawasan.</p></section>
+    <section class="kartu-divisi geser-naik"><h3>Kolibri</h3>
+      <p>Buku novel dan sastra; buku-buku fiksi dan karya sastra.</p></section>
+    <section class="kartu-divisi geser-naik"><h3>Rajawali Cilik</h3>
+      <p>Buku anak; pendidikan anak dan referensi bagi orangtua.</p></section>
+  </div>
+  <p class="catatan-kaki">Amanah yang diemban didistribusikan ke pelosok negeri
+  melalui kantor-kantor perwakilan di seluruh Indonesia, bekerja sama dengan
+  lembaga pendidikan, instansi, distributor, hingga toko buku.</p>
+
+  <h2 class="judul-seksi">Fasilitas yang Anda Dapatkan</h2>
+  <div class="garis-emas" style="max-width:420px;margin:8px auto 0"></div>
+  <ul class="fasilitas">
+    <li class="geser-naik">Penyuntingan oleh editor</li>
+    <li class="geser-naik">Konsultasi hingga terbit</li>
+    <li class="geser-naik">Layout dan desain cover gratis</li>
+    <li class="geser-naik">Pengajuan ISBN — buku resmi terdaftar</li>
+    <li class="geser-naik">Bukti cetak</li>
+    <li class="geser-naik">Promosi acara buku dan media sosial*</li>
+    <li class="geser-naik">Display di website</li>
+    <li class="geser-naik">Penjualan di Shopee, Tokopedia, dan website*</li>
+    <li class="geser-naik">E-book*</li>
+    <li class="geser-naik">Royalti*</li>
+    <li class="geser-naik">Diskon khusus penulis*</li>
+    <li class="geser-naik">Masuk toko buku Gramedia*</li>
+    <li class="geser-naik">Titip warehouse</li>
+  </ul>
+  <p class="catatan-kaki">* Fasilitas bertanda bintang mengikuti ketentuan
+  layanan yang dipilih. Tim praproduksi digerakkan sumber daya manusia
+  berkualitas yang telah mendapat sertifikasi dari BNSP (Badan Nasional
+  Sertifikasi Profesi); layanan produksi memakai teknologi terkini.</p>
+
+  <div class="strip-stat" aria-label="Sekilas perusahaan">
+    <div class="geser-naik"><div class="angka">1980</div><div class="ket">Berdiri, menjadi PT sejak 1993</div></div>
+    <div class="geser-naik"><div class="angka">IKAPI</div><div class="ket">Anggota 109/DKI/88</div></div>
+    <div class="geser-naik"><div class="angka">50+</div><div class="ket">Sales profesional se-Indonesia</div></div>
+    <div class="geser-naik"><div class="angka">140+</div><div class="ket">Toko Gramedia bekerja sama</div></div>
+    <div class="geser-naik"><div class="angka">11</div><div class="ket">Perwakilan di kota besar</div></div>
+  </div>
+  <p class="catatan-kaki">PT RajaGrafindo Persada adalah perusahaan perseroan
+  yang bergerak dalam bidang penerbitan dan percetakan, berdiri tahun 1980 di
+  Jakarta dengan nama CV Rajawali dan meningkat menjadi PT pada 1993, dengan
+  semboyan Layanan Pustaka Terintegrasi. Lokasi perusahaan: Jl. Raya
+  Leuwinanggung No. 112, RT.002/RW.06, Leuwinanggung, Kec. Tapos, Kota Depok,
+  Jawa Barat 16463. Perwakilan di Bandung, Banjarmasin, Denpasar, Jakarta,
+  Lampung, Makassar, Medan, Palembang, Pekanbaru, Surabaya, dan Yogyakarta.</p>
+
+  <h2 class="judul-seksi">Langkah Menerbitkan Bersama Kami</h2>
+  <div class="garis-emas" style="max-width:420px;margin:8px auto 0"></div>
+  <ol class="langkah">
+    <li class="geser-naik"><span class="nomor">1</span><span><b>Konsultasi</b> — ceritakan
+      naskah dan kebutuhan Anda kepada sales kami.</span></li>
+    <li class="geser-naik"><span class="nomor">2</span><span><b>Daftar dan kirim naskah</b> —
+      segera daftar dan kirimkan naskah buku Anda.</span></li>
+    <li class="geser-naik"><span class="nomor">3</span><span><b>Pilih layanan</b> — Reguler,
+      Co-Publishing, atau Print on Demand.</span></li>
+    <li class="geser-naik"><span class="nomor">4</span><span><b>Produksi</b> — penyuntingan,
+      layout, desain cover gratis, pengajuan ISBN, dan bukti cetak.</span></li>
+    <li class="geser-naik"><span class="nomor">5</span><span><b>Terbit dan pascaterbit</b> —
+      buku dicetak, dipromosikan, dan didistribusikan secara nasional sesuai
+      layanan yang dipilih.</span></li>
+  </ol>
+  <p class="catatan-kaki">Mulai dari mana menulis? Jangan pusing — tersedia
+  webinar dan workshop cara penulisan, termasuk <i>Menerbitkan Buku Ajar di
+  RajaGrafindo Persada</i> dan <i>Peningkatan Kualitas Penulisan Buku Teks
+  dan Skala Nasional</i> (RajaGrafindo Channel).</p>
+
+  <div class="kotak-hook geser-naik">
+    <h2>Mereka sudah cetak buku di kami. <span class="teks-emas">Kamu kapan?</span></h2>
+    <p>Naskah Anda jangan berhenti jadi file di laptop. Dosen, peneliti, dan
+    penulis lain sudah melihat karyanya terbit resmi, ber-ISBN, dan dibaca
+    lebih luas. Sekarang giliran nama Anda di sampul berikutnya.</p>
+    <p>PT RajaGrafindo Persada menerbitkan sejak <b>1980</b>, anggota
+    <b>IKAPI</b> 109/DKI/88, buku terdaftar resmi ber-<b>ISBN</b>,
+    <b>desain cover dan layout gratis</b>, penulis mendapat <b>royalti</b>,
+    dan didukung <b>11 perwakilan</b> di seluruh Indonesia serta jaringan
+    toko buku termasuk Gramedia.</p>
+    <p>Pilih jalurnya: <b>Reguler</b> (pembiayaan penerbit, royalti penulis),
+    <b>Co-Publishing</b> (distribusi lebih luas, cocok akademik), atau
+    <b>Print on Demand</b> (terjangkau, tidak perlu banyak eksemplar).
+    Konsultasikan naskah Anda — kami bantu pilihkan jalur terbitnya, dari
+    penyuntingan sampai pascaterbit.</p>
+    <a class="tombol-wa" id="konsultasi" target="_blank" rel="noopener" href="#">
+      Saya Mau Konsultasi — Hubungi Admin</a>
+    <p class="info-konsultasi" id="info-konsultasi" aria-live="polite"></p>
+  </div>
+
+  <h2 class="judul-seksi">Buku-buku Hasil Kerja Keras Tim Kami</h2>
+  <div class="garis-emas" style="max-width:420px;margin:8px auto 0"></div>
+  <p class="catatan-kaki" style="margin-bottom:24px">Buku yang dibantu
+  terbitkan oleh sales kami, langsung dari katalog. Bisa Anda pesan dan
+  checkout seperti katalog utama.</p>
+  <div class="kisi-buku" id="karya"></div>
+
+  <footer><b>PT RajaGrafindo Persada</b> · Penerbit &amp; Percetakan Buku sejak 1980</footer>
 </main>
 <a class="tombol tombol-utama keranjang-melayang" id="tombol-keranjang" href="../#checkout">🛒 Keranjang (0)</a>
 <script src="../assets/konfigurasi.js"></script><script src="../assets/app.js"></script>
 <script>
 (function(){
-  var sales=salesDariUrl();
+  /* Biodata sales mengikuti ?sales= atau login sales;
+     alamat polos tanpa login tidak menampilkan foto sales. */
+  var sales=salesAktif();
   var wa=sales?sales.whatsapp:window.KONFIG_TOKO.whatsappAdmin;
-  document.getElementById("konsultasi").href="https://wa.me/"+wa+
-    "?text="+encodeURIComponent("Halo, saya tertarik konsultasi cetak buku profesional di Rajagrafindo Persada.");
+  var tautanWa="https://wa.me/"+wa+"?text="+encodeURIComponent(
+    "Halo, saya tertarik konsultasi cetak buku profesional di Rajagrafindo Persada.");
+  if(sales){
+    document.getElementById("profil").innerHTML=kartuProfilSales(sales,{
+      judul:"h2",tautanWa:tautanWa,
+      teksWa:"Chat WhatsApp "+sales.nama});
+  }
+  var tombol=document.getElementById("konsultasi");
+  tombol.href=tautanWa;
+  tombol.textContent=sales
+    ? "Saya Mau Konsultasi — Hubungi "+sales.nama
+    : "Saya Mau Konsultasi — Hubungi Admin";
+  document.getElementById("info-konsultasi").textContent=sales
+    ? "Anda dilayani "+sales.nama+" ("+sales.jabatan+
+      " Perwakilan Jawa Barat) — wilayah "+sales.wilayah+"."
+    : "Anda dilayani admin Rajagrafindo Persada Perwakilan Jawa Barat.";
+
   if(!backendSiap){
     document.getElementById("karya").innerHTML=
       '<div class="catatan">Buku hasil karya tampil setelah alamat backend diisi di assets/konfigurasi.js.</div>';
+    perbaruiTombolKeranjang();
     return;
   }
+  /* Karya sales checkoutable, langsung dari backend aksi "karya" */
   apiToko("karya",{sales:sales?sales.slug:""}).then(function(d){
     var list=d.karya||d.produk||[];
     document.getElementById("karya").innerHTML=list.length?list.map(function(b,i){
-      return '<article class="buku naik"><div class="sampul">'+
+      return '<article class="buku naik" style="animation-delay:'+(i%8*0.06)+'s">'+
+        '<div class="sampul">'+
         (b.foto?'<img src="'+aman(b.foto)+'" alt="Sampul '+aman(b.judul)+'" loading="lazy" referrerpolicy="no-referrer">':"")+
         (b.tahun?'<span class="label-tahun">'+aman(b.tahun)+"</span>":"")+
         '</div><div class="isi"><strong>'+aman(b.judul)+"</strong>"+
         (b.penulis?"<span>"+aman(b.penulis)+"</span>":"")+
+        (b.label==="Pre-Order"?"<span>Pre-Order</span>":"")+
         '<span class="harga">'+rupiah(b.harga)+"</span>"+
         '<button class="tombol" data-tambah="'+i+'">+ Keranjang</button></div></article>';
     }).join(""):"<p>Belum ada buku hasil karya yang ditandai.</p>";
     document.querySelectorAll("[data-tambah]").forEach(function(btn){
       btn.onclick=function(){keranjang.tambah(list[Number(btn.dataset.tambah)]);};});
-  }).catch(function(e){popupSimpan(false,e.message);});
+  }).catch(function(e){
+    document.getElementById("karya").innerHTML=
+      '<div class="catatan">Buku hasil karya belum bisa dimuat: '+aman(e.message)+"</div>";
+  });
   perbaruiTombolKeranjang();
 })();
 </script></body></html>
