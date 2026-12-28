@@ -10,7 +10,7 @@
    spreadsheet, TIDAK PERNAH ditulis di repo ini.
    ============================================================ */
 window.KONFIG_TOKO = {
-  backendUrl: "", // <-- ISI alamat /exec backend Apps Script toko di sini
+  backendUrl: "https://script.google.com/macros/s/AKfycbxQQbcrZi8qc3ar1mkUk7Kdsjf1UtxHQIumkD0UyL8NGQPvJ_d1RxiR02bZ_9KxYRYqSw/exec",
   namaToko: "Rajagrafindo Persada",
   whatsappAdmin: "6285624598883",
   sales: [
