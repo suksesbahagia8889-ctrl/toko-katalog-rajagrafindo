@@ -73,13 +73,19 @@
   var K=window.KONFIG_TOKO;
   var warnaTitik={tiktok:"#161616",shopee:"#ee4d2d",lazada:"#0f146d",blibli:"#0095da"};
 
-  /* Foto bulat berkilau 3 sales dari assets/konfigurasi.js */
+  /* Foto bulat berkilau 3 sales dari assets/konfigurasi.js.
+     Foto + nama + petunjuk bisa diklik: langsung masuk ke
+     katalog sales itu (../?sales=<slug>). Parameter sales
+     eksplisit ini tidak ditimpa penulis ulang tautan app.js. */
   document.getElementById("foto-tim").innerHTML=K.sales.map(function(s){
-    return '<div class="info-orang">'+
+    var tautan="../?sales="+encodeURIComponent(s.slug);
+    return '<a class="info-orang" href="'+tautan+
+      '" aria-label="Masuk ke katalog '+aman(s.nama)+', '+aman(s.jabatan)+'">'+
       '<div class="foto-bulat"><img src="'+aman(s.foto)+'" alt="Foto '+aman(s.nama)+
       '" referrerpolicy="no-referrer"></div>'+
       '<div class="nama">'+aman(s.nama)+'</div>'+
-      '<div class="jabatan">'+aman(s.jabatan)+'</div></div>';
+      '<div class="jabatan">'+aman(s.jabatan)+'</div>'+
+      '<span class="petunjuk-klik">Klik foto, masuk katalognya &rsaquo;</span></a>';
   }).join("");
 
   /* Kartu potongan: persen gradasi emas + bar bercahaya emas */
