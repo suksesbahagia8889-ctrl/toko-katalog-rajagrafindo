@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout — Rajagrafindo Persada</title>
+<link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
+<link rel="stylesheet" href="../assets/gaya.css"></head>
+<body data-akar="../"><div id="menu"></div>
+<main class="bungkus bungkus-sempit">
+  <div id="profil"></div>
+  <h1 class="naik">Checkout</h1>
+  <div class="garis-emas"></div>
+  <p>Periksa keranjang Anda, lalu pilih cara pengirimannya. Pesanan
+  dicatat atas nama sales penanggung jawab di atas dan invoice
+  dikirim lewat WhatsApp beliau.</p>
+
+  <section class="kartu naik" aria-label="Isi keranjang">
+    <h2>Keranjang Anda</h2><div class="garis-emas"></div>
+    <div id="isi-keranjang"></div>
+    <div id="ringkasan"></div>
+  </section>
+
+  <form id="form-checkout" novalidate>
+    <section class="kartu naik" style="margin-top:24px" aria-label="Pilihan pengiriman">
+      <h2>Cara Pengiriman</h2><div class="garis-emas"></div>
+      <div class="pilihan-kirim" role="radiogroup" aria-label="Pilihan pengiriman">
+        <label class="pilihan-mode">
+          <input type="radio" name="mode" value="ongkir" checked>
+          <span class="isi-pilihan"><strong>🚚 Pakai Ongkir</strong>
+          <small>Dikirim ekspedisi (JNE/POS/TIKI). Alamat terisi
+          otomatis bertingkat, ongkir dihitung dari berat buku.</small></span>
+        </label>
+        <label class="pilihan-mode">
+          <input type="radio" name="mode" value="diantar">
+          <span class="isi-pilihan"><strong>🤝 Diantar</strong>
+          <small>Diantar langsung oleh sales kami. Cukup nama,
+          nomor HP, dan email — tanpa ongkir.</small></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="kartu naik" style="margin-top:24px" aria-label="Data pemesan">
+      <h2>Data Pemesan</h2><div class="garis-emas"></div>
+      <label>Nama lengkap <input name="nama" required autocomplete="name"></label>
+      <label>Nomor HP / WhatsApp
+        <input name="whatsapp" required inputmode="tel" autocomplete="tel"
+          placeholder="08xxxxxxxxxx"></label>
+      <label>Email <input name="email" type="email" required autocomplete="email"></label>
+
+      <div id="blok-alamat">
+        <label>Provinsi
+          <select id="provinsi" required><option value="">⏳ Memuat provinsi…</option></select></label>
+        <label>Kabupaten / Kota
+          <select id="kabkota" required disabled><option value="">Pilih provinsi dulu</option></select></label>
+        <label>Kecamatan
+          <select id="kecamatan" required disabled><option value="">Pilih kabupaten/kota dulu</option></select></label>
+        <label>Desa / Kelurahan
+          <select id="desa" required disabled><option value="">Pilih kecamatan dulu</option></select></label>
+        <div class="baris">
+          <label style="flex:2">Alamat lengkap (jalan, nomor rumah, RT/RW)
+            <textarea name="alamat_detail" rows="2"></textarea></label>
+          <label style="flex:1">Kode pos
+            <input name="kode_pos" id="kode-pos" inputmode="numeric" maxlength="5"></label>
+        </div>
+        <div id="blok-ongkir" aria-live="polite">
+          <p class="catatan">Pilih alamat sampai desa/kelurahan, pilihan
+          ekspedisi dan ongkirnya tampil otomatis di sini.</p>
+        </div>
+      </div>
+      <p id="catatan-diantar" class="catatan" hidden>Pesanan akan
+      <strong>diantar langsung oleh <span id="nama-sales-diantar"></span></strong>.
+      Beliau menghubungi Anda lewat WhatsApp untuk mengatur waktu dan
+      tempat serah terima. Tidak ada ongkir.</p>
+    </section>
+
+    <section class="kartu naik" style="margin-top:24px" aria-label="Total pembayaran">
+      <div id="total-akhir"></div>
+      <p><button class="tombol tombol-utama tombol-besar" type="submit" id="btn-pesan">
+        Pesan Sekarang</button></p>
+      <p id="hasil-checkout" role="status"></p>
+    </section>
+  </form>
+  <footer>PT RajaGrafindo Persada — penerbit &amp; percetakan buku sejak 1980.</footer>
+</main>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js"></script>
+<script>
+(function(){
+  "use strict";
+  /* Checkout hanya dengan biodata sales penanggung jawab:
+     polos tanpa sales -> Beranda Pilih Sales, sama seperti
+     katalog dan cetak buku. */
+  var sales=salesAktif();
+  if(!sales){location.replace("../");return;}
+  document.getElementById("profil").innerHTML=kartuProfilSales(sales);
+  document.getElementById("nama-sales-diantar").textContent=sales.nama;
+
+  var mode="ongkir";            /* "ongkir" | "diantar" */
+  var layanan=[];               /* pilihan ekspedisi dari backend */
+  var layananDipilih=null;      /* {kurir,layanan,tarif,estimasi,perkiraan} */
+  var tujuanId="";              /* destination id RajaOngkir dari backend */
+  var ongkirPerkiraan=false;
+  var alamat={provinsi:"",kabkota:"",kecamatan:"",desa:"",kode_pos:""};
+  var nomorOngkir=0;            /* jaga respons ongkir basi */
+  var cacheAlamat={};           /* cache daftar alamat per tingkat+induk */
+
+  function isiKeranjang(){return keranjang.ambil();}
+  function subtotalBerat(){
+    var subtotal=0,berat=0;
+    isiKeranjang().forEach(function(i){
+      subtotal+=i.harga*i.jumlah;berat+=(i.berat||500)*i.jumlah;});
+    return {subtotal:subtotal,berat:berat};
+  }
+  function ongkirTerpilih(){
+    return mode==="ongkir"&&layananDipilih?layananDipilih.tarif:0;
+  }
+
+  function gambarKeranjang(){
+    var isi=isiKeranjang(),sb=subtotalBerat();
+    var html=isi.length?
+      "<table><tr><th>Buku</th><th>Qty</th><th>Harga</th><th></th></tr>"+
+      isi.map(function(i,x){
+        return "<tr><td><strong>"+aman(i.judul)+"</strong>"+
+          (i.penulis?"<br>"+aman(i.penulis):"")+
+          "<br><small>"+aman(i.berat||500)+" gram/eksemplar</small></td>"+
+          '<td><span class="qty"><button type="button" class="tombol qty-btn" data-kurang="'+x+
+          '" aria-label="Kurangi">−</button><strong>'+i.jumlah+
+          '</strong><button type="button" class="tombol qty-btn" data-tambah-qty="'+x+
+          '" aria-label="Tambah">+</button></span></td>'+
+          "<td>"+rupiah(i.harga*i.jumlah)+"</td>"+
+          '<td><button type="button" class="tombol" data-hapus="'+x+'">Hapus</button></td></tr>';
+      }).join("")+"</table>":
+      '<p>Keranjang masih kosong. <a href="../katalog/?sales='+
+        encodeURIComponent(sales.slug)+'">Kembali ke katalog '+aman(sales.nama)+"</a></p>";
+    document.getElementById("isi-keranjang").innerHTML=html;
+    document.getElementById("ringkasan").innerHTML=isi.length?
+      "<p><strong>Total buku: "+rupiah(sb.subtotal)+"</strong> · Total berat "+
+      sb.berat.toLocaleString("id-ID")+" gram (dihitung "+
+      Math.max(1,Math.ceil(sb.berat/1000))+" kg)</p>":"";
+    document.querySelectorAll("[data-hapus]").forEach(function(b){
+      b.onclick=function(){var i=isiKeranjang();
+        i.splice(Number(b.dataset.hapus),1);keranjang.simpan(i);
+        gambarKeranjang();hitungUlangOngkir();};});
+    document.querySelectorAll("[data-kurang]").forEach(function(b){
+      b.onclick=function(){var i=isiKeranjang(),x=Number(b.dataset.kurang);
+        i[x].jumlah=Math.max(1,i[x].jumlah-1);keranjang.simpan(i);
+        gambarKeranjang();hitungUlangOngkir();};});
+    document.querySelectorAll("[data-tambah-qty]").forEach(function(b){
+      b.onclick=function(){var i=isiKeranjang(),x=Number(b.dataset.tambahQty);
+        i[x].jumlah+=1;keranjang.simpan(i);
+        gambarKeranjang();hitungUlangOngkir();};});
+    gambarTotal();
+  }
+
+  function gambarTotal(){
+    var sb=subtotalBerat(),ongkir=ongkirTerpilih();
+    var barisOngkir=mode==="diantar"?
+      "<span>Pengiriman: diantar "+aman(sales.nama)+"</span><strong>Tanpa ongkir</strong>":
+      "<span>Ongkir"+(layananDipilih?
+        " ("+aman(layananDipilih.kurir)+" "+aman(layananDipilih.layanan)+
+        (ongkirPerkiraan?", perkiraan":"")+")":"")+"</span><strong>"+
+        (layananDipilih?rupiah(ongkir):"menunggu alamat")+"</strong>";
+    document.getElementById("total-akhir").innerHTML=
+      '<div class="baris-total"><span>Total buku</span><strong>'+
+        rupiah(sb.subtotal)+"</strong></div>"+
+      '<div class="baris-total">'+barisOngkir+"</div>"+
+      '<div class="total-pita-checkout"><span>TOTAL BAYAR</span><span>'+
+        rupiah(sb.subtotal+ongkir)+"</span></div>"+
+      (mode==="ongkir"&&ongkirPerkiraan&&layananDipilih?
+        "<p><small>Ongkir perkiraan zona, dikonfirmasi "+
+        aman(sales.nama)+" sebelum pembayaran.</small></p>":"");
+  }
+
+  /* ---------- Alamat bertingkat otomatis dari backend ---------- */
+  var tingkat=[
+    {id:"provinsi",aksi:"alamat_provinsi",induk:null,
+     label:"Pilih provinsi"},
+    {id:"kabkota",aksi:"alamat_kabkota",induk:"provinsi_id",
+     label:"Pilih kabupaten/kota"},
+    {id:"kecamatan",aksi:"alamat_kecamatan",induk:"kabkota_id",
+     label:"Pilih kecamatan"},
+    {id:"desa",aksi:"alamat_desa",induk:"kecamatan_id",
+     label:"Pilih desa/kelurahan"}
+  ];
+  function el(id){return document.getElementById(id);}
+  function isiPilihan(sel,daftar,label){
+    sel.innerHTML='<option value="">'+label+"</option>"+
+      daftar.map(function(d){
+        return '<option value="'+aman(d.id)+'" data-nama="'+aman(d.nama)+'"'+
+          (d.kode_pos?' data-kode-pos="'+aman(d.kode_pos)+'"':"")+">"+
+          aman(d.nama)+"</option>";}).join("");
+    sel.disabled=false;
+  }
+  function kosongkanDari(idx,pesan){
+    for(var i=idx;i<tingkat.length;i++){
+      var sel=el(tingkat[i].id);
+      sel.innerHTML='<option value="">'+pesan+"</option>";
+      sel.disabled=true;alamat[tingkat[i].id]="";
+    }
+    el("kode-pos").value="";alamat.kode_pos="";
+    layanan=[];layananDipilih=null;tujuanId="";ongkirPerkiraan=false;
+    gambarOngkir();gambarTotal();
+  }
+  function muatAlamat(idx,indukId){
+    var t=tingkat[idx],sel=el(t.id);
+    var kunci=t.aksi+"|"+(indukId||"");
+    sel.innerHTML='<option value="">⏳ Memuat…</option>';sel.disabled=true;
+    var janji=cacheAlamat[kunci]?
+      Promise.resolve(cacheAlamat[kunci]):
+      apiToko(t.aksi,indukId?{[t.induk]:indukId}:{}).then(function(d){
+        cacheAlamat[kunci]=d;return d;});
+    return janji.then(function(d){
+      var daftar=d.daftar||[];
+      if(!daftar.length){
+        sel.innerHTML='<option value="">Data alamat belum tersedia</option>';
+        popupSimpan(false,d.error||"Data alamat belum tersedia di backend");
+        return;
+      }
+      isiPilihan(sel,daftar,t.label);
+    }).catch(function(e){
+      sel.innerHTML='<option value="">Gagal memuat, coba lagi</option>';
+      popupSimpan(false,e.message);
+    });
+  }
+  tingkat.forEach(function(t,idx){
+    el(t.id).addEventListener("change",function(){
+      var opt=this.options[this.selectedIndex];
+      alamat[t.id]=opt?opt.getAttribute("data-nama")||"":"";
+      if(idx<tingkat.length-1){
+        kosongkanDari(idx+1,"Pilih "+t.id+" dulu");
+        if(this.value)muatAlamat(idx+1,this.value);
+      }else{
+        /* Desa dipilih: kode pos terisi otomatis, ongkir dihitung */
+        var pos=opt?opt.getAttribute("data-kode-pos")||"":"";
+        el("kode-pos").value=pos;alamat.kode_pos=pos;
+        hitungUlangOngkir();
+      }
+    });
+  });
+  el("kode-pos").addEventListener("input",function(){
+    alamat.kode_pos=this.value.trim();});
+
+  /* ---------- Ongkir RajaOngkir dari backend (berat keranjang) ---------- */
+  function gambarOngkir(pesan){
+    var blok=el("blok-ongkir");
+    if(pesan){blok.innerHTML='<p class="catatan">'+aman(pesan)+"</p>";return;}
+    if(!layanan.length){
+      blok.innerHTML='<p class="catatan">Pilih alamat sampai desa/kelurahan, '+
+        "pilihan ekspedisi dan ongkirnya tampil otomatis di sini.</p>";return;
+    }
+    blok.innerHTML="<label>Pilihan ekspedisi</label>"+
+      layanan.map(function(l,i){
+        return '<label class="pilihan-mode pilihan-kurir">'+
+          '<input type="radio" name="kurir" value="'+i+'"'+
+          (layananDipilih===l?" checked":"")+">"+
+          '<span class="isi-pilihan"><strong>'+aman(l.kurir)+" "+
+          aman(l.layanan)+"</strong> — "+rupiah(l.tarif)+
+          (l.estimasi?"<small>Estimasi "+aman(l.estimasi)+" hari</small>":"")+
+          (ongkirPerkiraan?"<small>Tarif perkiraan, dikonfirmasi sales</small>":"")+
+          "</span></label>";}).join("");
+    blok.querySelectorAll('input[name="kurir"]').forEach(function(r){
+      r.addEventListener("change",function(){
+        layananDipilih=layanan[Number(this.value)];gambarTotal();});});
+  }
+  function hitungUlangOngkir(){
+    if(mode!=="ongkir"||!alamat.desa||!isiKeranjang().length)return;
+    var nomorSaya=++nomorOngkir;
+    layanan=[];layananDipilih=null;
+    gambarOngkir("⏳ Menghitung ongkir dari berat keranjang…");gambarTotal();
+    apiToko("ongkir",{
+      tujuan:{provinsi:alamat.provinsi,kabkota:alamat.kabkota,
+        kecamatan:alamat.kecamatan,desa:alamat.desa,
+        kode_pos:alamat.kode_pos},
+      items:isiKeranjang().map(function(i){
+        return {id:i.id,jumlah:i.jumlah};})
+    }).then(function(d){
+      if(nomorSaya!==nomorOngkir)return; /* respons basi */
+      layanan=d.layanan||[];tujuanId=d.tujuan_id||"";
+      ongkirPerkiraan=!!d.perkiraan;
+      layananDipilih=layanan[0]||null;
+      gambarOngkir(layanan.length?"":"Ongkir belum bisa dihitung: "+
+        (d.error||"coba periksa alamatnya"));
+      gambarTotal();
+    }).catch(function(e){
+      if(nomorSaya!==nomorOngkir)return;
+      gambarOngkir("Ongkir belum bisa dihitung: "+e.message);
+      gambarTotal();
+    });
+  }
+
+  /* ---------- Dua pilihan pengiriman ---------- */
+  document.querySelectorAll('input[name="mode"]').forEach(function(r){
+    r.addEventListener("change",function(){
+      mode=this.value;
+      var pakaiOngkir=mode==="ongkir";
+      el("blok-alamat").hidden=!pakaiOngkir;
+      el("catatan-diantar").hidden=pakaiOngkir;
+      ["provinsi","kabkota","kecamatan","desa"].forEach(function(id){
+        el(id).required=pakaiOngkir;});
+      gambarTotal();
+      if(pakaiOngkir)hitungUlangOngkir();
+    });
+  });
+
+  /* ---------- Kirim pesanan ke backend ---------- */
+  el("form-checkout").addEventListener("submit",function(e){
+    e.preventDefault();
+    var isi=isiKeranjang();
+    if(!isi.length){popupSimpan(false,"Keranjang masih kosong");return;}
+    var f=new FormData(e.target);
+    var nama=String(f.get("nama")||"").trim(),
+        whatsapp=String(f.get("whatsapp")||"").trim(),
+        email=String(f.get("email")||"").trim();
+    if(!nama||whatsapp.replace(/\D/g,"").length<9||
+       !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+      popupSimpan(false,"Nama, nomor HP, dan email wajib diisi dengan benar");
+      return;
+    }
+    var pesanan;
+    if(mode==="diantar"){
+      /* Diantar: hanya nama, no HP, email. Backend mode "simpel"
+         (tanpa alamat/ongkir), catatan menegaskan diantar sales. */
+      pesanan={mode:"simpel",nama:nama,whatsapp:whatsapp,email:email,
+        catatan:"Diantar langsung oleh sales "+sales.nama+
+          " (tanpa ongkir). Atur waktu/tempat serah terima via WhatsApp.",
+        sales:sales.slug,
+        items:isi.map(function(i){return{id:i.id,jumlah:i.jumlah};})};
+    }else{
+      if(!alamat.provinsi||!alamat.kabkota||!alamat.kecamatan||!alamat.desa){
+        popupSimpan(false,"Alamat bertingkat wajib dipilih sampai desa/kelurahan");
+        return;
+      }
+      if(!layananDipilih){
+        popupSimpan(false,"Ongkir belum terhitung, tunggu sebentar lalu coba lagi");
+        hitungUlangOngkir();return;
+      }
+      pesanan={mode:"ongkir",nama:nama,whatsapp:whatsapp,email:email,
+        alamat_terstruktur:{
+          alamat_detail:String(f.get("alamat_detail")||"").trim(),
+          provinsi:alamat.provinsi,kabkota:alamat.kabkota,
+          kecamatan:alamat.kecamatan,desa:alamat.desa,
+          kode_pos:alamat.kode_pos},
+        kota_tujuan:alamat.kabkota,
+        ongkir:layananDipilih.tarif,
+        ongkir_kurir:layananDipilih.kurir,
+        ongkir_layanan:layananDipilih.layanan,
+        ongkir_perkiraan:ongkirPerkiraan,
+        tujuan_id:tujuanId,
+        sales:sales.slug,
+        items:isi.map(function(i){return{id:i.id,jumlah:i.jumlah};})};
+    }
+    var btn=el("btn-pesan");btn.disabled=true;btn.textContent="Mengirim pesanan…";
+    apiToko("checkout",{pesanan:pesanan}).then(function(d){
+      localStorage.setItem("pesanan_terakhir_rgp",JSON.stringify(
+        {pesanan:pesanan,hasil:d,items:isi}));
+      popupSimpan(true,"Pesanan berhasil disimpan");
+      var penerima=(d.penerima&&d.penerima.whatsapp)||sales.whatsapp;
+      var teksWa=encodeURIComponent(
+        "Halo "+sales.nama+", saya "+nama+" baru checkout di website "+
+        "Rajagrafindo Persada. Nomor pesanan: "+(d.no_order||"-")+
+        ". Total: "+rupiah(d.total||0)+
+        (mode==="diantar"?". Pengiriman: diantar langsung ya.":".")+
+        " Mohon info pembayarannya, terima kasih.");
+      el("hasil-checkout").innerHTML=
+        "<strong>Pesanan diterima"+(d.no_order?" ("+aman(d.no_order)+")":"")+
+        ".</strong> Invoice dan pembayaran dikonfirmasi lewat WhatsApp "+
+        aman(sales.nama)+'.<br><a class="tombol tombol-utama" target="_blank" '+
+        'rel="noopener" href="https://wa.me/'+aman(penerima)+"?text="+teksWa+
+        '">Kirim Invoice ke WhatsApp '+aman(sales.nama)+"</a> "+
+        '<a class="tombol" href="../invoice/?sales='+
+        encodeURIComponent(sales.slug)+'">Lihat Invoice</a>';
+      keranjang.simpan([]);gambarKeranjang();
+    }).catch(function(err){
+      popupSimpan(false,err.message);
+    }).then(function(){
+      btn.disabled=false;btn.textContent="Pesan Sekarang";
+    });
+  });
+
+  gambarKeranjang();
+  if(backendSiap)muatAlamat(0,"");
+  else el("provinsi").innerHTML='<option value="">Backend belum terhubung</option>';
+})();
+</script></body></html>

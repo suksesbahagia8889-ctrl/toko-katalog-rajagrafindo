@@ -199,6 +199,7 @@
      menyala emas; keduanya membawa ?sales= sales ini. */
   window.menuPerSales = function (s) {
     var diCetak = /\/cetak-buku(\/|$)/.test(location.pathname);
+    var diKatalog = /\/katalog(\/|$)/.test(location.pathname);
     var q = "?sales=" + encodeURIComponent(s.slug);
     function tombol(label, href, aktif) {
       return '<a class="menu-sales-tombol' + (aktif ? " aktif" : "") +
@@ -206,7 +207,7 @@
         ">" + label + "</a>";
     }
     return '<nav class="menu-per-sales" aria-label="Menu ' + aman(s.nama) + '">' +
-      tombol("📚 Katalog Buku", akar + "katalog/" + q, !diCetak) +
+      tombol("📚 Katalog Buku", akar + "katalog/" + q, diKatalog) +
       tombol("🖨️ Cetak Buku", akar + "cetak-buku/" + q, diCetak) +
       "</nav>";
   };

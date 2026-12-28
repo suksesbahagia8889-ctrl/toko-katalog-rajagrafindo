@@ -33,22 +33,18 @@
     <button class="tombol" id="berikutnya">Berikutnya →</button>
   </div>
 
-  <section class="kartu" id="checkout" style="margin-top:36px">
-    <h2>Keranjang &amp; Checkout</h2><div class="garis-emas"></div>
+  <section class="kartu" id="keranjang" style="margin-top:36px">
+    <h2>Keranjang</h2><div class="garis-emas"></div>
     <div id="isi-keranjang"></div>
-    <form id="form-checkout">
-      <label>Nama lengkap <input name="nama" required></label>
-      <label>Nomor WhatsApp <input name="whatsapp" required inputmode="tel"></label>
-      <label>Email <input name="email" type="email" required></label>
-      <label>Alamat lengkap <textarea name="alamat" rows="2"></textarea></label>
-      <label>Kota/Kabupaten tujuan <input name="kota_tujuan"></label>
-      <p><button class="tombol tombol-utama" type="submit">Pesan Sekarang</button></p>
-      <p id="hasil-checkout" role="status"></p>
-    </form>
+    <p><a class="tombol tombol-utama tombol-besar" id="btn-checkout"
+      href="../checkout/">Checkout → Pilih Pengiriman</a></p>
+    <p><small>Di halaman checkout Anda memilih: <strong>Pakai Ongkir</strong>
+    (dikirim ekspedisi, alamat terisi otomatis) atau <strong>Diantar</strong>
+    langsung oleh sales kami (cukup nama, nomor HP, email).</small></p>
   </section>
   <footer>PT RajaGrafindo Persada — penerbit &amp; percetakan buku sejak 1980.</footer>
 </main>
-<a class="tombol tombol-utama keranjang-melayang" id="tombol-keranjang" href="#checkout">🛒 Keranjang (0)</a>
+<a class="tombol tombol-utama keranjang-melayang" id="tombol-keranjang" href="../checkout/">🛒 Keranjang (0)</a>
 <script src="../assets/konfigurasi.js"></script><script src="../assets/app.js"></script>
 <script>
 (function(){
@@ -124,7 +120,7 @@
         rupiah(i.harga*i.jumlah)+'</td><td><button class="tombol" data-hapus="'+x+'">Hapus</button></td></tr>';}).join("")+
       "</table>":"<p>Keranjang masih kosong.</p>";
     html+="<p><strong>Total buku: "+rupiah(total)+"</strong> · Total berat "+
-      berat.toLocaleString("id-ID")+" gram. Ongkir dihitung backend saat pesanan masuk.</p>";
+      berat.toLocaleString("id-ID")+" gram. Ongkir dihitung di halaman checkout.</p>";
     document.getElementById("isi-keranjang").innerHTML=html;
     document.querySelectorAll("[data-hapus]").forEach(function(b){
       b.onclick=function(){var i=keranjang.ambil();i.splice(Number(b.dataset.hapus),1);
@@ -142,24 +138,6 @@
     if(halaman>1){halaman--;muat();}};
   document.getElementById("berikutnya").onclick=function(){
     if(halaman<totalHalaman){halaman++;muat();}};
-  document.getElementById("form-checkout").onsubmit=function(e){
-    e.preventDefault();
-    var f=new FormData(e.target),isi=keranjang.ambil();
-    if(!isi.length){popupSimpan(false,"Keranjang masih kosong");return;}
-    var pesanan={mode:f.get("alamat")?"ongkir":"simpel",
-      nama:f.get("nama"),whatsapp:f.get("whatsapp"),email:f.get("email"),
-      alamat:f.get("alamat"),kota_tujuan:f.get("kota_tujuan"),
-      sales:sales?sales.slug:"",
-      items:isi.map(function(i){return{id:i.id,jumlah:i.jumlah};})};
-    apiToko("checkout",{pesanan:pesanan}).then(function(d){
-      localStorage.setItem("pesanan_terakhir_rgp",JSON.stringify(
-        {pesanan:pesanan,hasil:d,items:isi}));
-      popupSimpan(true,"Pesanan berhasil disimpan");
-      document.getElementById("hasil-checkout").innerHTML=
-        'Pesanan diterima. <a href="../invoice/">Lihat invoice</a>';
-      keranjang.simpan([]);gambarKeranjang();
-    }).catch(function(err){popupSimpan(false,err.message);});
-  };
   muat();gambarKeranjang();
 })();
 </script></body></html>

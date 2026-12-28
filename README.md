@@ -10,7 +10,8 @@ tidak ada token/API key/kata sandi di repo ini.
 | Alamat | Isi |
 |---|---|
 | `/` | Beranda Pilih Sales (foto bulat); link lama `/?sales=ahmad-fauzi` langsung ke katalog sales itu |
-| `/katalog/` | Katalog + keranjang + checkout (`?sales=ahmad-fauzi` dsb. untuk profil sales) |
+| `/katalog/` | Katalog + keranjang (`?sales=ahmad-fauzi` dsb. untuk profil sales) |
+| `/checkout/` | Checkout terpisah dua pilihan: Pakai Ongkir (alamat otomatis bertingkat + ongkir RajaOngkir) atau Diantar sales (nama, no HP, email) |
 | `/info-marketplace/` | Peringatan potongan marketplace |
 | `/admin/` | Pengalihan ke beranda Pilih Sales |
 | `/login/` | Login tim + OTP email |
