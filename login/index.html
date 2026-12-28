@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login Tim — Rajagrafindo Persada</title>
+<link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
+<link rel="stylesheet" href="../assets/gaya.css"></head>
+<body data-akar="../"><div id="menu"></div>
+<main class="bungkus" style="max-width:560px">
+  <div class="baris" id="foto-tim" style="justify-content:center;margin-top:30px"></div>
+  <section class="kartu naik" style="margin-top:22px">
+    <h1 style="text-align:center">Login Tim</h1><div class="garis-emas"></div>
+    <form id="form-login">
+      <label>Nama pengguna <input name="username" required autocomplete="username"
+        placeholder="admin / ahmad-fauzi / abdul-kohar / candra"></label>
+      <label>Kata sandi <input name="password" type="password" required
+        autocomplete="current-password"></label>
+      <p><button class="tombol tombol-utama" style="width:100%" type="submit">Masuk</button></p>
+    </form>
+    <form id="form-otp" hidden>
+      <p>Kode OTP 6 digit sudah dikirim ke emailmu dari akun Google pemilik toko.
+      Berlaku 5 menit. Periksa folder Spam bila belum masuk.</p>
+      <label>Kode OTP <input name="kode" required inputmode="numeric"
+        maxlength="6" autocomplete="one-time-code" style="font-size:26px;letter-spacing:8px;text-align:center"></label>
+      <p><button class="tombol tombol-utama" style="width:100%" type="submit">Verifikasi OTP</button></p>
+    </form>
+    <p id="pesan" role="status"></p>
+    <p><small>Login pertama wajib mengganti kata sandi. Sesi berakhir otomatis
+    setelah 45 menit tidak aktif. Jangan berikan kata sandi/OTP kepada siapa pun.</small></p>
+  </section>
+  <footer>PT RajaGrafindo Persada</footer>
+</main>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js"></script>
+<script>
+(function(){
+  document.getElementById("foto-tim").innerHTML=window.KONFIG_TOKO.sales.map(function(s){
+    return '<span style="flex:0 0 auto">'+fotoBulat(s,92)+"</span>";}).join("");
+  var pengguna="";
+  function selesai(d){
+    if(d.token)sessionStorage.setItem("token_rgp",d.token);
+    if(d.username)sessionStorage.setItem("pengguna_rgp",d.username);
+    popupSimpan(true,"Login berhasil");
+    location.href="../dashboard/";
+  }
+  document.getElementById("form-login").onsubmit=function(e){
+    e.preventDefault();var f=new FormData(e.target);pengguna=f.get("username");
+    apiToko("login",{username:pengguna,password:f.get("password")}).then(function(d){
+      if(d.otp_diperlukan){
+        document.getElementById("form-login").hidden=true;
+        document.getElementById("form-otp").hidden=false;
+        document.getElementById("pesan").textContent="Masukkan kode OTP dari email.";
+      }else selesai(d);
+    }).catch(function(err){popupSimpan(false,err.message);
+      document.getElementById("pesan").textContent=err.message;});
+  };
+  document.getElementById("form-otp").onsubmit=function(e){
+    e.preventDefault();var f=new FormData(e.target);
+    apiToko("login_otp",{username:pengguna,kode:f.get("kode")}).then(selesai)
+      .catch(function(err){popupSimpan(false,err.message);
+        document.getElementById("pesan").textContent=err.message;});
+  };
+})();
+</script></body></html>

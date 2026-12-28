@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pilih Sales Anda — Rajagrafindo Persada</title>
+<link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
+<link rel="stylesheet" href="../assets/gaya.css"></head>
+<body data-akar="../"><div id="menu"></div>
+<main class="bungkus">
+  <h1 style="text-align:center;margin-top:36px" class="naik">Pilih Sales Anda</h1>
+  <div class="garis-emas"></div>
+  <p style="text-align:center">Tim Perwakilan Jawa Barat PT RajaGrafindo Persada.
+  Klik foto untuk masuk ke katalog sales tersebut.</p>
+  <div class="kisi-buku" id="daftar-sales" style="margin-top:28px"></div>
+  <footer>PT RajaGrafindo Persada — penerbit &amp; percetakan buku sejak 1980.</footer>
+</main>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js"></script>
+<script>
+document.getElementById("daftar-sales").innerHTML=
+  window.KONFIG_TOKO.sales.map(function(s,i){
+    return '<article class="kartu naik" style="text-align:center;animation-delay:'+(i*0.12)+'s">'+
+      '<a href="../?sales='+s.slug+'" aria-label="Masuk katalog '+aman(s.nama)+'">'+
+      '<span style="display:inline-block">'+fotoBulat(s,170)+"</span></a>"+
+      "<h2>"+aman(s.nama)+"</h2><p><strong>"+aman(s.jabatan)+
+      " Perwakilan Jawa Barat</strong><br>Wilayah: "+aman(s.wilayah)+"</p>"+
+      '<a class="tombol tombol-utama" href="../?sales='+s.slug+'">Masuk ke Katalog</a> '+
+      '<a class="tombol" target="_blank" rel="noopener" href="https://wa.me/'+
+      s.whatsapp+'">WhatsApp</a></article>';
+  }).join("");
+</script></body></html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard — Rajagrafindo Persada</title>
+<link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
+<link rel="stylesheet" href="../assets/gaya.css"></head>
+<body data-akar="../"><div id="menu"></div>
+<main class="bungkus">
+  <div class="baris" style="margin-top:26px">
+    <h1 style="margin:0">Dashboard</h1>
+    <span style="flex:0 0 auto"><button class="tombol" id="keluar">Keluar</button></span>
+  </div><div class="garis-emas"></div>
+  <div id="sambutan"></div>
+  <section class="kartu" style="margin-top:22px">
+    <h2>Pesanan</h2>
+    <div class="baris">
+      <button class="tombol" id="sembunyi-selesai">Sembunyikan Pesanan Selesai/Batal dari Website</button>
+      <button class="tombol" id="tampil-tersembunyi">Tampilkan Pesanan Tersembunyi</button>
+    </div>
+    <p><small>Hapus dari website hanya menyembunyikan tampilan supaya ringan.
+    Data di spreadsheet <strong>tidak dihapus</strong> dan tetap aman.</small></p>
+    <div id="daftar-pesanan">Memuat…</div>
+  </section>
+  <section class="kartu" style="margin-top:22px">
+    <h2>Profil Saya</h2>
+    <form id="form-profil">
+      <label>Nama <input name="nama"></label>
+      <label>WhatsApp <input name="wa" inputmode="tel"></label>
+      <label>Email <input name="email" type="email"></label>
+      <label>Wilayah <input name="wilayah"></label>
+      <label>Biografi singkat <textarea name="biografi" rows="2"></textarea></label>
+      <label>URL foto profil <input name="foto_url"></label>
+      <p><button class="tombol tombol-utama" type="submit">Simpan Profil</button></p>
+    </form>
+  </section>
+  <section class="kartu" style="margin-top:22px">
+    <h2>Ganti Kata Sandi</h2>
+    <form id="form-password">
+      <label>Kata sandi lama <input name="password_lama" type="password" required></label>
+      <label>Kata sandi baru <input name="password_baru" type="password" required minlength="8"></label>
+      <p><button class="tombol tombol-utama" type="submit">Simpan Kata Sandi</button></p>
+    </form>
+  </section>
+  <footer>PT RajaGrafindo Persada</footer>
+</main>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js"></script>
+<script>
+(function(){
+  var token=sessionStorage.getItem("token_rgp");
+  if(!token){location.href="../login/";return;}
+  var tampilTersembunyi=false,statusPilihan=[];
+  function simpanToken(d){if(d&&d.token){token=d.token;
+    sessionStorage.setItem("token_rgp",token);}return d;}
+  function muat(){
+    apiToko("admin_data",{token:token,tampil_tersembunyi:tampilTersembunyi})
+    .then(simpanToken).then(function(d){
+      statusPilihan=d.status_pesanan||["Belum bayar","Sudah bayar","Dikirim","Selesai","Batal"];
+      var s=window.KONFIG_TOKO.sales.filter(function(x){
+        return x.slug===d.username;})[0];
+      document.getElementById("sambutan").innerHTML=
+        '<section class="kartu profil naik">'+(s?fotoBulat(s,120):"")+
+        "<div><h2 style='margin:0'>Halo, "+aman(d.nama||d.username)+"</h2><p>"+
+        aman(d.peran==="admin"?"Admin — melihat semua pesanan":
+          "Sales — hanya pesanan milikmu")+"<br>Pesanan tampil: "+
+        (d.pesanan||[]).length+" · Tersembunyi dari website: "+
+        (d.jumlah_tersembunyi||0)+"</p></div></section>";
+      var p=d.profil||{},f=document.getElementById("form-profil");
+      ["nama","wa","email","wilayah","biografi","foto_url"].forEach(function(k){
+        if(f.elements[k])f.elements[k].value=p[k]||"";});
+      gambarPesanan(d.pesanan||[]);
+    }).catch(function(e){popupSimpan(false,e.message);
+      document.getElementById("daftar-pesanan").textContent=e.message;});
+  }
+  function gambarPesanan(list){
+    document.getElementById("daftar-pesanan").innerHTML=list.length?
+      "<table><tr><th>Pesanan</th><th>Pembeli</th><th>Total</th><th>Status</th><th>Tindakan</th></tr>"+
+      list.map(function(o){
+        return "<tr><td><strong>"+aman(o.no_order||"-")+"</strong><br>"+
+          aman(o.tanggal||o.waktu||"")+"<br>"+aman(o.sales_penerima||"")+
+          (o.tersembunyi_website?"<br><em>Tersembunyi dari website</em>":"")+
+          "</td><td>"+aman(o.nama||"")+"<br>"+aman(o.whatsapp||"")+"<br>"+
+          aman(o.kota_tujuan||o.kabkota||"")+"</td><td>"+
+          rupiah(o.total||o.total_bayar||0)+'</td><td><select data-status="'+
+          o.baris+'" data-order="'+aman(o.no_order||"")+'">'+
+          statusPilihan.map(function(st){
+            return '<option'+(st===o.status?" selected":"")+">"+aman(st)+"</option>";
+          }).join("")+'</select></td><td><button class="tombol" data-sembunyi="'+
+          o.baris+'" data-order="'+aman(o.no_order||"")+'" data-nilai="'+
+          (o.tersembunyi_website?"0":"1")+'">'+
+          (o.tersembunyi_website?"Tampilkan Lagi":"Hapus dari Website")+
+          "</button></td></tr>";}).join("")+"</table>"
+      :"<p>Belum ada pesanan yang tampil.</p>";
+    document.querySelectorAll("[data-status]").forEach(function(sel){
+      sel.onchange=function(){
+        apiToko("ubah_status",{token:token,baris:Number(sel.dataset.status),
+          no_order:sel.dataset.order,status:sel.value}).then(simpanToken)
+          .then(function(){popupSimpan(true,"Status pesanan berhasil disimpan");})
+          .catch(function(e){popupSimpan(false,e.message);muat();});};});
+    document.querySelectorAll("[data-sembunyi]").forEach(function(btn){
+      btn.onclick=function(){
+        var sembunyi=btn.dataset.nilai==="1";
+        if(sembunyi&&!confirm("Hapus pesanan ini dari tampilan website saja?\n"+
+          "Data di spreadsheet TIDAK dihapus dan tetap aman."))return;
+        apiToko("sembunyi_pesanan",{token:token,baris:Number(btn.dataset.sembunyi),
+          no_order:btn.dataset.order,sembunyi:sembunyi}).then(simpanToken)
+          .then(function(){popupSimpan(true,sembunyi?
+            "Pesanan disembunyikan dari website; data spreadsheet aman":
+            "Pesanan ditampilkan lagi");muat();})
+          .catch(function(e){popupSimpan(false,e.message);});};});
+  }
+  document.getElementById("tampil-tersembunyi").onclick=function(){
+    tampilTersembunyi=!tampilTersembunyi;
+    this.textContent=tampilTersembunyi?"Sembunyikan Lagi yang Tersembunyi":
+      "Tampilkan Pesanan Tersembunyi";muat();};
+  document.getElementById("sembunyi-selesai").onclick=function(){
+    if(!confirm("Sembunyikan semua pesanan Selesai/Batal dari website?\n"+
+      "Data di spreadsheet TIDAK dihapus."))return;
+    apiToko("sembunyi_pesanan_selesai",{token:token}).then(simpanToken)
+      .then(function(){popupSimpan(true,"Penyimpanan berhasil");muat();})
+      .catch(function(e){popupSimpan(false,e.message);});};
+  document.getElementById("form-profil").onsubmit=function(e){
+    e.preventDefault();var f=new FormData(e.target),profil={};
+    f.forEach(function(v,k){profil[k]=v;});
+    apiToko("simpan_profil",{token:token,profil:profil}).then(simpanToken)
+      .then(function(){popupSimpan(true,"Penyimpanan berhasil");})
+      .catch(function(err){popupSimpan(false,"Gagal menyimpan: "+err.message);});};
+  document.getElementById("form-password").onsubmit=function(e){
+    e.preventDefault();var f=new FormData(e.target);
+    apiToko("ganti_password",{token:token,password_lama:f.get("password_lama"),
+      password_baru:f.get("password_baru")}).then(simpanToken)
+      .then(function(){popupSimpan(true,"Kata sandi berhasil disimpan");e.target.reset();})
+      .catch(function(err){popupSimpan(false,"Gagal menyimpan: "+err.message);});};
+  document.getElementById("keluar").onclick=function(){
+    sessionStorage.removeItem("token_rgp");location.href="../login/";};
+  muat();
+})();
+</script></body></html>

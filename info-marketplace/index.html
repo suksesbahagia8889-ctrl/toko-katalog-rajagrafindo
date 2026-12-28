@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baca Dulu Sebelum Belanja — Rajagrafindo Persada</title>
+<link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
+<link rel="stylesheet" href="../assets/gaya.css"></head>
+<body data-akar="../"><div id="menu"></div>
+<main class="bungkus" style="max-width:820px">
+  <div class="baris" id="foto-tim" style="justify-content:center;margin-top:30px"></div>
+  <p style="text-align:center">Halo Kak, dari Tim Perwakilan Jawa Barat 🙏</p>
+  <h1 style="text-align:center" class="naik">Baca Dulu Sebelum Belanja di Marketplace</h1>
+  <div class="garis-emas"></div>
+  <p>Sebelum Kakak bertransaksi di marketplace, perlu diketahui bahwa harga buku
+  di sana sudah terpotong biaya admin dan pajak marketplace sebelum diskon apa pun.
+  Berikut potongannya untuk kategori buku, dengan contoh buku seharga Rp100.000:</p>
+  <div id="kartu-potongan"></div>
+  <p><small>* Keterangan data: Data potongan di atas diambil dan diperiksa dari
+  kebijakan resmi masing-masing marketplace dan DJP per Desember 2026
+  (pemeriksaan 28 Desember 2026), sudah termasuk PPh 22 sebesar 0,5% berdasarkan
+  PMK 37 Tahun 2025 yang berlaku sejak 1 Oktober 2026. Tarif dapat berubah
+  mengikuti kebijakan marketplace; angka Blibli merupakan kisaran indikatif.
+  Bila ikut program gratis ongkir marketplace, potongannya dapat bertambah.</small></p>
+  <p style="text-align:center">
+    <a class="tombol tombol-utama" href="../" style="font-size:19px;padding:16px 30px">
+    Belanja di Website Kami — Harga Lebih Menarik</a></p>
+  <p style="text-align:center;color:var(--lembut)">atau tetap belanja di marketplace resmi kami:</p>
+  <div class="baris" id="tombol-marketplace"></div>
+  <h2 style="text-align:center">Selamat berbelanja! 🛒</h2>
+  <footer>PT RajaGrafindo Persada — penerbit &amp; percetakan buku sejak 1980.</footer>
+</main>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js"></script>
+<script>
+(function(){
+  var K=window.KONFIG_TOKO;
+  document.getElementById("foto-tim").innerHTML=K.sales.map(function(s){
+    return '<div style="text-align:center;flex:0 0 auto">'+fotoBulat(s,120)+
+      "<div><strong>"+aman(s.nama)+"</strong><br>"+aman(s.jabatan)+"</div></div>";
+  }).join("");
+  document.getElementById("kartu-potongan").innerHTML=K.marketplace.map(function(m,i){
+    return '<section class="kartu naik" style="margin:16px 0;animation-delay:'+(i*0.12)+'s">'+
+      '<div class="baris"><h3 style="margin:0">'+aman(m.nama)+
+      '</h3><span class="persen" style="flex:0 0 auto">'+aman(m.persen)+"</span></div>"+
+      '<div class="bar"><i style="width:0" data-lebar="'+m.lebar+'"></i></div>'+
+      "<p>Dari Rp100.000, penjual menerima sekitar <strong>"+aman(m.contoh)+
+      "</strong> sebelum diskon.</p></section>";
+  }).join("");
+  document.getElementById("tombol-marketplace").innerHTML=K.marketplace.map(function(m){
+    return '<a class="tombol" style="text-align:center" target="_blank" rel="noopener" href="'+
+      aman(m.tautan)+'">'+aman(m.nama)+"</a>";
+  }).join("");
+  requestAnimationFrame(function(){setTimeout(function(){
+    document.querySelectorAll(".bar i").forEach(function(b){
+      b.style.width=Math.min(100,Number(b.dataset.lebar)*3.4)+"%";});
+  },250);});
+})();
+</script></body></html>

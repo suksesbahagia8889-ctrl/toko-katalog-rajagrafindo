@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cetak Buku Profesional — Rajagrafindo Persada</title>
+<link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
+<link rel="stylesheet" href="../assets/gaya.css"></head>
+<body data-akar="../"><div id="menu"></div>
+<main class="bungkus">
+  <h1 style="margin-top:34px" class="naik">Mereka sudah cetak buku di kami. Kamu kapan?</h1>
+  <div class="garis-emas"></div>
+  <p>Naskahmu jangan berhenti jadi file di laptop. Dosen, peneliti, dan penulis
+  sudah menerbitkan buku resmi ber-ISBN bersama Rajagrafindo Persada sejak 1980,
+  anggota IKAPI, dengan desain sampul &amp; layout, royalti, dan jaringan toko buku
+  termasuk Gramedia.</p>
+  <div class="kisi-buku">
+    <section class="kartu"><h2>Reguler</h2><p>Penerbitan standar penerbit untuk naskah terpilih.</p></section>
+    <section class="kartu"><h2>Co-Publishing</h2><p>Kerja sama biaya dan royalti antara penulis dan penerbit.</p></section>
+    <section class="kartu"><h2>Print on Demand</h2><p>Cetak sesuai kebutuhan, mulai dari jumlah kecil.</p></section>
+  </div>
+  <p style="margin-top:26px"><a class="tombol tombol-utama" id="konsultasi"
+    target="_blank" rel="noopener" href="#">Konsultasi Cetak Buku via WhatsApp</a></p>
+  <h2 style="margin-top:40px">Buku Hasil Karya Sales Kami</h2>
+  <div class="garis-emas"></div>
+  <div class="kisi-buku" id="karya" style="margin-top:20px"></div>
+  <footer>PT RajaGrafindo Persada — penerbit &amp; percetakan buku sejak 1980.</footer>
+</main>
+<a class="tombol tombol-utama keranjang-melayang" id="tombol-keranjang" href="../#checkout">🛒 Keranjang (0)</a>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js"></script>
+<script>
+(function(){
+  var sales=salesDariUrl();
+  var wa=sales?sales.whatsapp:window.KONFIG_TOKO.whatsappAdmin;
+  document.getElementById("konsultasi").href="https://wa.me/"+wa+
+    "?text="+encodeURIComponent("Halo, saya tertarik konsultasi cetak buku profesional di Rajagrafindo Persada.");
+  if(!backendSiap){
+    document.getElementById("karya").innerHTML=
+      '<div class="catatan">Buku hasil karya tampil setelah alamat backend diisi di assets/konfigurasi.js.</div>';
+    return;
+  }
+  apiToko("karya",{sales:sales?sales.slug:""}).then(function(d){
+    var list=d.karya||d.produk||[];
+    document.getElementById("karya").innerHTML=list.length?list.map(function(b,i){
+      return '<article class="buku naik"><div class="sampul">'+
+        (b.foto?'<img src="'+aman(b.foto)+'" alt="Sampul '+aman(b.judul)+'" loading="lazy" referrerpolicy="no-referrer">':"")+
+        (b.tahun?'<span class="label-tahun">'+aman(b.tahun)+"</span>":"")+
+        '</div><div class="isi"><strong>'+aman(b.judul)+"</strong>"+
+        (b.penulis?"<span>"+aman(b.penulis)+"</span>":"")+
+        '<span class="harga">'+rupiah(b.harga)+"</span>"+
+        '<button class="tombol" data-tambah="'+i+'">+ Keranjang</button></div></article>';
+    }).join(""):"<p>Belum ada buku hasil karya yang ditandai.</p>";
+    document.querySelectorAll("[data-tambah]").forEach(function(btn){
+      btn.onclick=function(){keranjang.tambah(list[Number(btn.dataset.tambah)]);};});
+  }).catch(function(e){popupSimpan(false,e.message);});
+  perbaruiTombolKeranjang();
+})();
+</script></body></html>

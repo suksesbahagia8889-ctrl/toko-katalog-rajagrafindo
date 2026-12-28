@@ -1,0 +1,99 @@
+/* Toko Katalog Rajagrafindo — putih + emas profesional akademisi */
+:root{
+  --emas:#b8860b; --emas-terang:#d4af37; --emas-pucat:#f7ecd0;
+  --tinta:#2b2118; --lembut:#6b5d4f; --garis:#e7d9b8; --putih:#fffdf8;
+  --gradasi-emas:linear-gradient(135deg,#f3d27a,#d4af37 45%,#b8860b);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--tinta);
+  background:radial-gradient(900px 420px at 50% -120px,#fdf3d8,transparent),var(--putih);
+  font-size:17px;line-height:1.55}
+h1,h2,h3,.serif{font-family:Newsreader,Georgia,serif}
+a{color:var(--emas)}
+.bungkus{max-width:1100px;margin:0 auto;padding:0 18px 64px}
+/* Menu navigasi sama di semua halaman */
+.menu{position:sticky;top:0;z-index:50;background:rgba(255,253,248,.94);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--garis)}
+.menu-dalam{max-width:1100px;margin:auto;display:flex;align-items:center;gap:14px;
+  padding:10px 18px;flex-wrap:wrap}
+.merek{font-family:Newsreader,Georgia,serif;font-size:22px;font-weight:700;
+  color:var(--tinta);text-decoration:none;margin-right:auto}
+.merek span{color:var(--emas)}
+.menu nav{display:flex;gap:6px;flex-wrap:wrap}
+.menu nav a{color:var(--tinta);text-decoration:none;padding:9px 13px;border-radius:999px;
+  font-weight:600;font-size:15px;transition:.25s}
+.menu nav a:hover,.menu nav a.aktif{background:var(--gradasi-emas);color:#fff;
+  box-shadow:0 4px 16px rgba(212,175,55,.45)}
+.garis-emas{height:3px;border-radius:3px;background:var(--gradasi-emas);
+  transform-origin:left;animation:garis 1.1s ease both;
+  box-shadow:0 0 12px rgba(212,175,55,.55)}
+@keyframes garis{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.naik{animation:naik .7s ease both}
+@keyframes naik{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* Foto bulat berkilau */
+.foto-bulat{position:relative;border-radius:50%;overflow:hidden;flex:none;
+  border:3px solid var(--emas-terang);box-shadow:0 8px 26px rgba(184,134,11,.35)}
+.foto-bulat img{width:100%;height:100%;object-fit:cover;display:block}
+.foto-bulat::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,236,170,.75) 50%,transparent 70%);
+  transform:translateX(-130%);animation:kilau 4.5s ease-in-out infinite}
+.foto-bulat:hover::after{animation-duration:1.1s}
+@keyframes kilau{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
+/* Tombol */
+.tombol{display:inline-block;border:1px solid var(--emas);background:#fff;color:var(--tinta);
+  padding:12px 20px;border-radius:999px;font-weight:700;font-size:16px;cursor:pointer;
+  text-decoration:none;transition:.3s;position:relative;overflow:hidden}
+.tombol:hover,.tombol:active{background:var(--gradasi-emas);color:#fff;
+  box-shadow:0 8px 22px rgba(212,175,55,.5);transform:translateY(-2px)}
+.tombol-utama{background:var(--gradasi-emas);color:#fff;border-color:transparent}
+.tombol-utama:hover{filter:brightness(1.07)}
+/* Kartu + katalog */
+.kartu{background:#fff;border:1px solid var(--garis);border-radius:20px;padding:22px;
+  box-shadow:0 10px 30px rgba(120,90,20,.08)}
+.profil{display:flex;gap:20px;align-items:center;margin:26px 0;flex-wrap:wrap}
+.profil .foto-bulat{width:150px;height:150px}
+.kisi-buku{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.buku{background:#fff;border:1px solid var(--garis);border-radius:18px;overflow:hidden;
+  transition:.3s;display:flex;flex-direction:column}
+.buku:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(184,134,11,.22)}
+.buku .sampul{position:relative;aspect-ratio:3/4;background:var(--emas-pucat)}
+.buku .sampul img{width:100%;height:100%;object-fit:cover;display:block}
+.label-tahun{position:absolute;top:10px;left:10px;background:var(--gradasi-emas);
+  color:#fff;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px}
+.buku .isi{padding:14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.harga{font-weight:800;color:var(--emas);font-size:19px}
+.buku .tombol{margin-top:auto;text-align:center}
+input,select,textarea{width:100%;padding:13px 15px;border:1.5px solid var(--garis);
+  border-radius:13px;font-size:17px;background:#fff;color:var(--tinta)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--emas-terang)}
+label{font-weight:700;display:block;margin:14px 0 6px}
+.baris{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.baris>*{flex:1}
+.catatan{background:var(--emas-pucat);border:1px solid var(--garis);border-radius:14px;
+  padding:14px 16px;margin:18px 0}
+/* Bar persentase bercahaya emas */
+.bar{height:14px;border-radius:999px;background:#f1e6c8;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--gradasi-emas);
+  box-shadow:0 0 14px rgba(212,175,55,.85);position:relative;overflow:hidden;
+  transition:width 1.2s ease}
+.bar i::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);
+  transform:translateX(-100%);animation:sapu 3.2s ease-in-out infinite}
+@keyframes sapu{0%,40%{transform:translateX(-100%)}75%,100%{transform:translateX(100%)}}
+.persen{font-family:Newsreader,Georgia,serif;font-size:40px;font-weight:800;
+  background:var(--gradasi-emas);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Popup penyimpanan */
+.popup{position:fixed;left:50%;bottom:28px;transform:translate(-50%,140%);z-index:99;
+  background:#fff;border:2px solid var(--emas-terang);color:var(--tinta);
+  padding:16px 26px;border-radius:16px;font-weight:800;font-size:18px;
+  box-shadow:0 18px 44px rgba(120,90,20,.3);transition:.45s cubic-bezier(.2,.9,.3,1.2)}
+.popup.tampil{transform:translate(-50%,0)}
+.popup.gagal{border-color:#c0392b;color:#c0392b}
+/* Keranjang melayang */
+.keranjang-melayang{position:fixed;right:18px;bottom:18px;z-index:60}
+.status{font-weight:800}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;border-bottom:1px solid var(--garis);text-align:left;vertical-align:top}
+footer{border-top:1px solid var(--garis);margin-top:48px;padding:22px 0;color:var(--lembut)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.menu,.tanpa-cetak{display:none!important}body{background:#fff}}
