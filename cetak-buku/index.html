@@ -111,11 +111,11 @@ document.documentElement.classList.add("anim-siap");</script></head>
   Sertifikasi Profesi); layanan produksi memakai teknologi terkini.</p>
 
   <div class="strip-stat" aria-label="Sekilas perusahaan">
-    <div class="geser-naik"><div class="angka">1980</div><div class="ket">Berdiri, menjadi PT sejak 1993</div></div>
-    <div class="geser-naik"><div class="angka">IKAPI</div><div class="ket">Anggota 109/DKI/88</div></div>
-    <div class="geser-naik"><div class="angka">50+</div><div class="ket">Sales profesional se-Indonesia</div></div>
-    <div class="geser-naik"><div class="angka">140+</div><div class="ket">Toko Gramedia bekerja sama</div></div>
-    <div class="geser-naik"><div class="angka">11</div><div class="ket">Perwakilan di kota besar</div></div>
+    <div class="geser-naik"><div class="angka" data-acak="1980" aria-label="1980" style="--lebar-acak:4ch"><span aria-hidden="true">1980</span></div><div class="ket">Berdiri, menjadi PT sejak <span data-acak="1993" aria-label="1993" style="--lebar-acak:4ch"><span aria-hidden="true">1993</span></span></div></div>
+    <div class="geser-naik"><div class="angka">IKAPI</div><div class="ket">Anggota <span data-acak="109/DKI/88" aria-label="109/DKI/88" style="--lebar-acak:10ch"><span aria-hidden="true">109/DKI/88</span></span></div></div>
+    <div class="geser-naik"><div class="angka" data-acak="50+" aria-label="50+" style="--lebar-acak:3ch"><span aria-hidden="true">50+</span></div><div class="ket">Sales profesional se-Indonesia</div></div>
+    <div class="geser-naik"><div class="angka" data-acak="140+" aria-label="140+" style="--lebar-acak:4ch"><span aria-hidden="true">140+</span></div><div class="ket">Toko Gramedia bekerja sama</div></div>
+    <div class="geser-naik"><div class="angka" data-acak="11" aria-label="11" style="--lebar-acak:2ch"><span aria-hidden="true">11</span></div><div class="ket">Perwakilan di kota besar</div></div>
   </div>
   <p class="catatan-kaki geser-naik">PT RajaGrafindo Persada adalah perusahaan perseroan
   yang bergerak dalam bidang penerbitan dan percetakan, berdiri tahun 1980 di
@@ -194,6 +194,64 @@ document.documentElement.classList.add("anim-siap");</script></head>
   tombol.href=tautanWa;
   tombol.textContent="Saya Mau Konsultasi — Hubungi "+sales.nama;
   document.getElementById("info-konsultasi").textContent="";
+
+  /* Statistik: digit berputar acak sekali saat strip digulir
+     masuk layar, lalu mengunci berurutan ke angka yang benar.
+     Tanpa JS / kurangi-gerak / browser lama: angka benar yang
+     sudah tertulis di HTML tetap tampil apa adanya. */
+  (function animasiAngkaStatistik(){
+    var strip=document.querySelector(".strip-stat");
+    if(!strip || !("IntersectionObserver" in window) ||
+       matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    var elemen=[].slice.call(strip.querySelectorAll("[data-acak]"));
+    /* Angka besar dulu berurutan, baru rincian kecilnya. */
+    elemen.sort(function(a,b){
+      return (b.classList.contains("angka")?1:0)-
+             (a.classList.contains("angka")?1:0);
+    });
+    function acakSatu(el,jeda){
+      var akhir=el.getAttribute("data-acak");
+      var tampil=el.querySelector("[aria-hidden='true']")||el;
+      var posisi=[];
+      akhir.split("").forEach(function(karakter,i){
+        if(/\d/.test(karakter))posisi.push(i);
+      });
+      var durasi=1050+posisi.length*90;
+      var mulai=null,emberTerakhir=-1;
+      el.classList.add("sedang-acak");
+      function bingkai(waktu){
+        if(mulai===null)mulai=waktu;
+        var jalan=waktu-mulai-jeda;
+        if(jalan<0){requestAnimationFrame(bingkai);return;}
+        var p=Math.min(jalan/durasi,1);
+        var ember=Math.floor(waktu/55);
+        if(p<1 && ember===emberTerakhir){
+          requestAnimationFrame(bingkai);return;
+        }
+        emberTerakhir=ember;
+        var terkunci=p>=1?posisi.length:
+          Math.min(posisi.length-1,
+            Math.floor(Math.pow(p,.82)*(posisi.length+1)));
+        var hasil=akhir.split("");
+        posisi.forEach(function(posisiDigit,urutan){
+          if(urutan<terkunci)return;
+          var digitAkhir=Number(akhir.charAt(posisiDigit));
+          hasil[posisiDigit]=String(
+            (digitAkhir+1+Math.floor(Math.random()*9))%10);
+        });
+        tampil.textContent=p>=1?akhir:hasil.join("");
+        if(p<1){requestAnimationFrame(bingkai);return;}
+        el.classList.remove("sedang-acak");
+      }
+      requestAnimationFrame(bingkai);
+    }
+    var pengamat=new IntersectionObserver(function(entri){
+      if(!entri.some(function(e){return e.isIntersecting;}))return;
+      pengamat.disconnect();
+      elemen.forEach(function(el,i){acakSatu(el,i*115);});
+    },{threshold:.35,rootMargin:"0px 0px -8% 0px"});
+    pengamat.observe(strip);
+  })();
 
   if(!backendSiap){
     document.getElementById("karya").innerHTML=
