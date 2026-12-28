@@ -233,22 +233,49 @@
       window.menuPerSales(s);
   };
 
-  /* Kartu naik berurutan saat digulir ke layar (stagger dummy).
-     Cadangan 1,6 detik: semua pasti tampil walau belum digulir. */
-  (function () {
-    var els = document.querySelectorAll(".geser-naik");
+  /* Kartu naik berurutan + garis emas tergambar saat digulir
+     ke layar (stagger dummy). Tanpa batas waktu "tampilkan
+     semua": yang di bawah lipatan baru beranimasi saat benar-
+     benar digulir, bukan habis diam-diam 1,6 detik setelah
+     halaman dibuka. Cadangan hanya bila IntersectionObserver
+     tidak ada / kurangi-gerak: semua langsung tampil. */
+  var kurangiGerak = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!kurangiGerak) document.documentElement.classList.add("anim-siap");
+  var pengamatMuncul = null;
+  function tandaiSelesai(el) {
+    /* Buang delay stagger setelah masuk supaya hover merespons
+       seketika; jaga-jaga bila transitionend tidak terpicu. */
+    var selesai = function () { el.classList.add("selesai"); };
+    el.addEventListener("transitionend", function h(e) {
+      if (e.propertyName === "transform") {
+        el.removeEventListener("transitionend", h); selesai();
+      }
+    });
+    setTimeout(selesai, 2200);
+  }
+  window.amatiMuncul = function (lingkup) {
+    var els = (lingkup || document)
+      .querySelectorAll(".geser-naik:not(.tampil),.garis-scroll:not(.tampil)");
     if (!els.length) return;
-    var kurangi = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function tampilkan(el) { el.classList.add("tampil"); }
-    if (!("IntersectionObserver" in window) || kurangi) {
-      els.forEach(tampilkan); return;
-    }
-    var pengamat = new IntersectionObserver(function (entri) {
-      entri.forEach(function (e) {
-        if (e.isIntersecting) { tampilkan(e.target); pengamat.unobserve(e.target); }
+    if (kurangiGerak || !("IntersectionObserver" in window)) {
+      els.forEach(function (el) {
+        el.classList.add("tampil", "selesai");
       });
-    }, { threshold: .18 });
-    els.forEach(function (el) { pengamat.observe(el); });
-    setTimeout(function () { els.forEach(tampilkan); }, 1600);
-  })();
+      return;
+    }
+    if (!pengamatMuncul) {
+      pengamatMuncul = new IntersectionObserver(function (entri) {
+        entri.forEach(function (e) {
+          if (e.isIntersecting) {
+            e.target.classList.add("tampil");
+            tandaiSelesai(e.target);
+            pengamatMuncul.unobserve(e.target);
+          }
+        });
+      }, { threshold: .12, rootMargin: "0px 0px -6% 0px" });
+    }
+    els.forEach(function (el) { pengamatMuncul.observe(el); });
+  };
+  window.amatiMuncul(document);
 })();
