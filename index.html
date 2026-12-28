@@ -52,7 +52,7 @@
 <script src="assets/konfigurasi.js"></script><script src="assets/app.js"></script>
 <script>
 (function(){
-  var halaman=1,totalHalaman=1,sales=salesDariUrl();
+  var halaman=1,totalHalaman=1,sales=salesAktif();
   if(sales){
     document.getElementById("profil").innerHTML=kartuProfilSales(sales);
   }

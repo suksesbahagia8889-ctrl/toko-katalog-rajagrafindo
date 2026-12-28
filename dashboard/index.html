@@ -47,7 +47,7 @@
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
-  if(!token){location.href="../login/";return;}
+  if(!token){location.href=tautanSales("../login/");return;}
   var tampilTersembunyi=false,statusPilihan=[];
   function simpanToken(d){if(d&&d.token){token=d.token;
     sessionStorage.setItem("token_rgp",token);}return d;}
@@ -131,7 +131,7 @@
       .then(function(){popupSimpan(true,"Kata sandi berhasil disimpan");e.target.reset();})
       .catch(function(err){popupSimpan(false,"Gagal menyimpan: "+err.message);});};
   document.getElementById("keluar").onclick=function(){
-    sessionStorage.removeItem("token_rgp");location.href="../login/";};
+    sessionStorage.removeItem("token_rgp");location.href=tautanSales("../login/");};
   muat();
 })();
 </script></body></html>

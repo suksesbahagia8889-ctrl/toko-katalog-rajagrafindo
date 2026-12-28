@@ -14,7 +14,48 @@
     });
   };
 
-  /* Menu navigasi sama di semua halaman */
+  /* Slug sales aktif: ?sales= di alamat didahulukan dan disimpan
+     (sessionStorage + localStorage "sales_rgp") supaya biodata
+     sales tetap tampil saat pindah menu walau parameter hilang.
+     Tanpa parameter dan tanpa simpanan -> tidak ada sales. */
+  function salesDariSlug(slug) {
+    return (K.sales || []).filter(function (x) { return x.slug === slug; })[0] || null;
+  }
+  var slugUrl = new URLSearchParams(location.search).get("sales") || "";
+  if (!salesDariSlug(slugUrl)) {
+    var segmen = location.pathname.split("/").filter(Boolean).pop() || "";
+    slugUrl = salesDariSlug(segmen) ? segmen : "";
+  }
+  if (slugUrl) {
+    try {
+      sessionStorage.setItem("sales_rgp", slugUrl);
+      localStorage.setItem("sales_rgp", slugUrl);
+    } catch (e) { /* penyimpanan diblokir: parameter URL tetap jalan */ }
+  }
+  window.slugSalesAktif = function () {
+    if (slugUrl) return slugUrl;
+    try {
+      var simpan = sessionStorage.getItem("sales_rgp") ||
+        localStorage.getItem("sales_rgp") ||
+        sessionStorage.getItem("pengguna_rgp") ||
+        localStorage.getItem("pengguna_rgp") || "";
+      return salesDariSlug(simpan) ? simpan : "";
+    } catch (e) { return ""; }
+  };
+  /* Tempelkan ?sales=<slug aktif> ke tautan internal yang belum
+     punya parameter sales; tautan luar/hash saja dibiarkan. */
+  window.tautanSales = function (href) {
+    var slug = window.slugSalesAktif();
+    if (!slug || !href || href.charAt(0) === "#") return href;
+    try {
+      var u = new URL(href, location.href);
+      if (u.origin !== location.origin) return href;
+      if (!u.searchParams.get("sales")) u.searchParams.set("sales", slug);
+      return u.pathname + u.search + u.hash;
+    } catch (e) { return href; }
+  };
+
+  /* Menu navigasi sama di semua halaman, ?sales= selalu terbawa */
   var menu = document.getElementById("menu");
   if (menu) {
     var tautan = [
@@ -22,10 +63,10 @@
       ["Info Marketplace", akar + "info-marketplace/"],
       ["Admin", akar + "admin/"], ["Login", akar + "login/"],
       ["Dashboard", akar + "dashboard/"]
-    ];
+    ].map(function (t) { return [t[0], window.tautanSales(t[1])]; });
     var sini = location.pathname;
     menu.innerHTML = '<div class="menu"><div class="menu-dalam">' +
-      '<a class="merek" href="' + akar + '">Rajagrafindo <span>Persada</span></a><nav>' +
+      '<a class="merek" href="' + window.tautanSales(akar) + '">Rajagrafindo <span>Persada</span></a><nav>' +
       tautan.map(function (t) {
         var aktif = sini.replace(/\/$/, "") ===
           new URL(t[1], location.href).pathname.replace(/\/$/, "");
@@ -100,9 +141,7 @@
   };
 
   window.salesDariUrl = function () {
-    var slug = new URLSearchParams(location.search).get("sales") ||
-      location.pathname.split("/").filter(Boolean).pop();
-    return (K.sales || []).filter(function (s) { return s.slug === slug; })[0] || null;
+    return slugUrl ? salesDariSlug(slugUrl) : null;
   };
   window.fotoBulat = function (s, ukuran) {
     return '<div class="foto-bulat" style="width:' + ukuran + "px;height:" + ukuran +
@@ -111,20 +150,28 @@
   };
 
   /* Sales aktif: ?sales= di alamat didahulukan; bila tidak ada,
-     pakai sales yang sedang login (sessionStorage pengguna_rgp
-     dari halaman login, atau salinannya di localStorage).
-     Alamat polos tanpa login -> null (tanpa foto sales). */
+     pakai slug sales terakhir yang tersimpan / sales yang login.
+     Alamat polos tanpa simpanan -> null (tanpa foto sales). */
   window.salesAktif = function () {
-    var dariUrl = window.salesDariUrl();
-    if (dariUrl) return dariUrl;
-    var slug = "";
-    try {
-      slug = sessionStorage.getItem("pengguna_rgp") ||
-        localStorage.getItem("pengguna_rgp") ||
-        localStorage.getItem("sales_rgp") || "";
-    } catch (e) { slug = ""; }
-    return (K.sales || []).filter(function (s) { return s.slug === slug; })[0] || null;
+    var slug = window.slugSalesAktif();
+    return slug ? salesDariSlug(slug) : null;
   };
+
+  /* Semua tautan antarhalaman mempertahankan ?sales= aktif:
+     yang sudah ada di halaman ditulis ulang sekarang, yang dibuat
+     belakangan (mis. tautan invoice) diperbaiki saat diklik. */
+  document.querySelectorAll("a[href]").forEach(function (a) {
+    var href = a.getAttribute("href");
+    var baru = window.tautanSales(href);
+    if (baru !== href) a.setAttribute("href", baru);
+  });
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = a.getAttribute("href");
+    var baru = window.tautanSales(href);
+    if (baru !== href) a.setAttribute("href", baru);
+  }, true);
 
   /* Foto bulat bingkai cincin emas, foto mengisi penuh + berkilau */
   window.fotoCincin = function (s) {

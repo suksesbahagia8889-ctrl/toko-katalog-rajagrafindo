@@ -39,7 +39,7 @@
     if(d.token)sessionStorage.setItem("token_rgp",d.token);
     if(d.username)sessionStorage.setItem("pengguna_rgp",d.username);
     popupSimpan(true,"Login berhasil");
-    location.href="../dashboard/";
+    location.href=tautanSales("../dashboard/");
   }
   document.getElementById("form-login").onsubmit=function(e){
     e.preventDefault();var f=new FormData(e.target);pengguna=f.get("username");
