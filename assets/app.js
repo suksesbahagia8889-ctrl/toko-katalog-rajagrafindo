@@ -65,9 +65,10 @@
     /* Beranda = Pilih Sales: tautannya TANPA ?sales= supaya
        konsumen selalu bisa memilih sales lagi. Menu lain
        membawa sales aktif. */
+    /* Katalog Buku & Cetak Buku bukan menu atas: keduanya menu
+       per sales di bawah biodata sales (lihat kartuProfilSales). */
     var tautan = [
       ["Beranda", akar, true],
-      ["Cetak Buku", akar + "cetak-buku/"],
       ["Info Marketplace", akar + "info-marketplace/"],
       ["Login / Dashboard", akar + (sudahLogin ? "dashboard/" : "login/")]
     ].map(function (t) {
@@ -193,7 +194,25 @@
       aman(s.nama) + '" referrerpolicy="no-referrer"></div>';
   };
 
-  /* Kartu profil/biodata sales putih-emas (katalog & cetak buku).
+  /* Menu per sales di bawah biodata: Katalog Buku | Cetak Buku,
+     karena keduanya memakai biodata sales yang sama. Yang aktif
+     menyala emas; keduanya membawa ?sales= sales ini. */
+  window.menuPerSales = function (s) {
+    var diCetak = /\/cetak-buku(\/|$)/.test(location.pathname);
+    var q = "?sales=" + encodeURIComponent(s.slug);
+    function tombol(label, href, aktif) {
+      return '<a class="menu-sales-tombol' + (aktif ? " aktif" : "") +
+        '" href="' + href + '"' + (aktif ? ' aria-current="page"' : "") +
+        ">" + label + "</a>";
+    }
+    return '<nav class="menu-per-sales" aria-label="Menu ' + aman(s.nama) + '">' +
+      tombol("📚 Katalog Buku", akar + "katalog/" + q, !diCetak) +
+      tombol("🖨️ Cetak Buku", akar + "cetak-buku/" + q, diCetak) +
+      "</nav>";
+  };
+
+  /* Kartu profil/biodata sales putih-emas (katalog & cetak buku),
+     diikuti menu per sales di bawahnya.
      opsi.judul: "h1" (katalog) atau "h2" (cetak buku).
      opsi.teksWa / opsi.tautanWa: tombol WhatsApp. */
   window.kartuProfilSales = function (s, opsi) {
@@ -210,7 +229,8 @@
       " &bull; PT RajaGrafindo Persada</div>" +
       (s.bio ? '<p class="bio">' + aman(s.bio) + "</p>" : "") +
       '<a class="tombol-wa" target="_blank" rel="noopener" href="' + aman(wa) + '">' +
-      aman(teksWa) + "</a></div></section>";
+      aman(teksWa) + "</a></div></section>" +
+      window.menuPerSales(s);
   };
 
   /* Kartu naik berurutan saat digulir ke layar (stagger dummy).

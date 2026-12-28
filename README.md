@@ -18,7 +18,10 @@ tidak ada token/API key/kata sandi di repo ini.
 | `/invoice/` | Invoice A6 putih-emas (cetak/PDF) |
 | `/cetak-buku/` | Cetak Buku Profesional + buku hasil karya |
 
-Menu navigasi sama di semua halaman.
+Menu atas sama di semua halaman: Beranda, Info Marketplace,
+Login / Dashboard. Katalog Buku & Cetak Buku adalah menu per sales
+di bawah biodata sales; keduanya hanya tampil dengan sales
+penanggung jawabnya (polos tanpa sales → Beranda Pilih Sales).
 
 ## Menghubungkan backend
 

@@ -11,8 +11,9 @@
 <body data-akar="../"><div id="menu"></div>
 <main class="bungkus bungkus-lebar">
 
-  <!-- Biodata sales: tampil mengikuti ?sales= atau sales yang
-       sedang login; alamat polos tanpa login = tanpa foto sales -->
+  <!-- Biodata sales + menu per sales (Katalog Buku | Cetak Buku):
+       cetak buku hanya tampil dengan sales penanggung jawabnya,
+       dibuka polos tanpa sales -> Beranda Pilih Sales -->
   <div id="profil"></div>
 
   <div class="cetak-kepala naik">
@@ -175,24 +176,21 @@
 <script src="../assets/konfigurasi.js"></script><script src="../assets/app.js"></script>
 <script>
 (function(){
-  /* Biodata sales mengikuti ?sales= atau login sales;
-     alamat polos tanpa login tidak menampilkan foto sales. */
+  /* Cetak buku hanya tampil dengan biodata sales penanggung
+     jawab: dibuka polos tanpa sales aktif/simpanan -> ke
+     Beranda Pilih Sales dulu, sama seperti katalog. */
   var sales=salesAktif();
-  var wa=sales?sales.whatsapp:window.KONFIG_TOKO.whatsappAdmin;
-  var tautanWa="https://wa.me/"+wa+"?text="+encodeURIComponent(
+  if(!sales){location.replace("../");return;}
+  var tautanWa="https://wa.me/"+sales.whatsapp+"?text="+encodeURIComponent(
     "Halo, saya tertarik konsultasi cetak buku profesional di Rajagrafindo Persada.");
-  if(sales){
-    document.getElementById("profil").innerHTML=kartuProfilSales(sales,{
-      judul:"h2",tautanWa:tautanWa,
-      teksWa:"Chat WhatsApp"});
-    document.getElementById("judul-karya").textContent=
-      "Buku-buku Hasil Kerja Keras "+sales.nama;
-  }
+  document.getElementById("profil").innerHTML=kartuProfilSales(sales,{
+    judul:"h2",tautanWa:tautanWa,
+    teksWa:"Chat WhatsApp"});
+  document.getElementById("judul-karya").textContent=
+    "Buku-buku Hasil Kerja Keras "+sales.nama;
   var tombol=document.getElementById("konsultasi");
   tombol.href=tautanWa;
-  tombol.textContent=sales
-    ? "Saya Mau Konsultasi — Hubungi "+sales.nama
-    : "Saya Mau Konsultasi — Hubungi Admin";
+  tombol.textContent="Saya Mau Konsultasi — Hubungi "+sales.nama;
   document.getElementById("info-konsultasi").textContent="";
 
   if(!backendSiap){
