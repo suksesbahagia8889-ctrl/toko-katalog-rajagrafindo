@@ -5,8 +5,15 @@
   var K = window.KONFIG_TOKO || {};
   var akar = document.body.getAttribute("data-akar") || "./";
 
+  /* Harga katalog Reguler tersimpan ribuan (88 = Rp88.000).
+     Normalisasi di sini supaya tampilan/WA/invoice tidak pernah
+     menampilkan Rp88 untuk buku Rp88.000. */
+  window.hargaPenuh = function (n) {
+    var v = Number(n || 0);
+    return v > 0 && v < 1000 ? Math.round(v * 1000) : Math.round(v);
+  };
   window.rupiah = function (n) {
-    return "Rp" + Number(n || 0).toLocaleString("id-ID");
+    return "Rp" + hargaPenuh(n).toLocaleString("id-ID");
   };
   window.aman = function (s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -279,4 +286,32 @@
     els.forEach(function (el) { pengamatMuncul.observe(el); });
   };
   window.amatiMuncul(document);
+
+  /* Tombol panah ke atas melayang (semua halaman): muncul
+     setelah gulir ke bawah, satu klik halus kembali ke atas.
+     Posisinya di atas keranjang melayang, tidak menutupinya. */
+  var tombolAtas = document.createElement("button");
+  tombolAtas.type = "button";
+  tombolAtas.className = "tombol-ke-atas";
+  tombolAtas.setAttribute("aria-label", "Kembali ke atas");
+  tombolAtas.title = "Kembali ke atas";
+  tombolAtas.innerHTML = '<span aria-hidden="true">\u2191</span>';
+  tombolAtas.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: kurangiGerak ? "auto" : "smooth" });
+  });
+  document.body.appendChild(tombolAtas);
+  var gulirTerjadwal = false;
+  function perbaruiTombolAtas() {
+    gulirTerjadwal = false;
+    var adaKeranjang = !!document.querySelector(".keranjang-melayang");
+    tombolAtas.classList.toggle("di-atas-keranjang", adaKeranjang);
+    tombolAtas.classList.toggle("tampil", window.scrollY > 500);
+  }
+  window.addEventListener("scroll", function () {
+    if (!gulirTerjadwal) {
+      gulirTerjadwal = true;
+      requestAnimationFrame(perbaruiTombolAtas);
+    }
+  }, { passive: true });
+  perbaruiTombolAtas();
 })();

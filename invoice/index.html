@@ -31,7 +31,7 @@
   var d=data||contoh,p=d.pesanan||{},hasil=d.hasil||{},items=d.items||[];
   var sales=window.KONFIG_TOKO.sales.filter(function(s){
     return s.slug===(p.sales||hasil.sales_penerima);})[0]||window.KONFIG_TOKO.sales[1];
-  var subtotal=items.reduce(function(a,i){return a+i.harga*i.jumlah;},0);
+  var subtotal=items.reduce(function(a,i){return a+hargaPenuh(i.harga)*i.jumlah;},0);
   var ongkir=Number(hasil.ongkir||0),total=Number(hasil.total||subtotal+ongkir);
   document.getElementById("invoice").innerHTML=
     '<div class="baris"><div><div class="serif" style="font-size:26px;font-weight:800">'+
@@ -41,16 +41,21 @@
     '<div class="garis-emas" style="margin:16px 0"></div>'+
     '<div class="baris"><div><strong>Ditagihkan Kepada</strong><br>'+aman(p.nama||"")+
     "<br>"+aman(p.whatsapp||"")+"<br>"+aman(p.email||"")+"<br>"+aman(p.kota_tujuan||"")+
-    '</div><div style="flex:0 0 auto;text-align:center">'+fotoBulat(sales,92)+
-    "<div><strong>"+aman(sales.nama)+"</strong><br>"+aman(sales.jabatan)+
-    " Jawa Barat</div></div></div>"+
+    '</div><div style="flex:0 0 auto;text-align:right">'+
+    "<strong>Sales Penanggung Jawab</strong><br><strong>"+
+    aman(sales.nama)+"</strong><br>"+aman(sales.jabatan)+
+    " Jawa Barat<br>WA "+aman(sales.whatsapp)+"</div></div>"+
     "<table style='margin-top:18px'><tr><th>Buku</th><th>Qty</th><th>Harga</th><th>Jumlah</th></tr>"+
     items.map(function(i){return "<tr><td><strong>"+aman(i.judul)+"</strong>"+
       (i.penulis?"<br>"+aman(i.penulis):"")+(i.isbn?"<br>ISBN "+aman(i.isbn):"")+
       (i.tahun?"<br>Terbit "+aman(i.tahun):"")+"</td><td>"+i.jumlah+"</td><td>"+
-      rupiah(i.harga)+"</td><td>"+rupiah(i.harga*i.jumlah)+"</td></tr>";}).join("")+
-    "</table><p>Subtotal: <strong>"+rupiah(subtotal)+"</strong><br>Ongkir: <strong>"+
-    (ongkir?rupiah(ongkir):"dikonfirmasi penerima")+"</strong></p>"+
+      rupiah(i.harga)+"</td><td>"+rupiah(hargaPenuh(i.harga)*i.jumlah)+"</td></tr>";}).join("")+
+    "</table>"+
+    '<div class="baris-total"><span class="label-total">Subtotal buku</span>'+
+    '<strong class="angka-total">'+rupiah(subtotal)+"</strong></div>"+
+    '<div class="baris-total"><span class="label-total">Ongkir</span>'+
+    '<strong class="angka-total">'+(ongkir?rupiah(ongkir):"dikonfirmasi penerima")+
+    "</strong></div>"+
     '<div class="total-pita"><span>TOTAL BAYAR</span><span>'+rupiah(total)+"</span></div>"+
     "<p>Pembayaran dikonfirmasi melalui WhatsApp sales penerima: <strong>"+
     aman(sales.whatsapp)+"</strong>. Terima kasih sudah belanja buku asli.</p>"+
