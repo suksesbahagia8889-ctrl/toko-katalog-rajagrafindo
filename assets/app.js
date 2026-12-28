@@ -58,18 +58,25 @@
   /* Menu navigasi sama di semua halaman, ?sales= selalu terbawa */
   var menu = document.getElementById("menu");
   if (menu) {
+    /* Login + Dashboard satu menu saja: belum login -> halaman
+       login, sudah login (token_rgp ada) -> dashboard. */
+    var sudahLogin = false;
+    try { sudahLogin = !!sessionStorage.getItem("token_rgp"); } catch (e) { }
     var tautan = [
       ["Katalog", akar], ["Cetak Buku", akar + "cetak-buku/"],
       ["Info Marketplace", akar + "info-marketplace/"],
-      ["Admin", akar + "admin/"], ["Login", akar + "login/"],
-      ["Dashboard", akar + "dashboard/"]
+      ["Admin", akar + "admin/"],
+      ["Login / Dashboard", akar + (sudahLogin ? "dashboard/" : "login/")]
     ].map(function (t) { return [t[0], window.tautanSales(t[1])]; });
     var sini = location.pathname;
     menu.innerHTML = '<div class="menu"><div class="menu-dalam">' +
       '<a class="merek" href="' + window.tautanSales(akar) + '">Rajagrafindo <span>Persada</span></a><nav>' +
       tautan.map(function (t) {
-        var aktif = sini.replace(/\/$/, "") ===
-          new URL(t[1], location.href).pathname.replace(/\/$/, "");
+        var jalurSini = sini.replace(/\/$/, "");
+        var aktif = jalurSini ===
+          new URL(t[1], location.href).pathname.replace(/\/$/, "") ||
+          (t[0] === "Login / Dashboard" &&
+            /\/(login|dashboard)$/.test(jalurSini));
         return '<a href="' + t[1] + '"' + (aktif ? ' class="aktif"' : "") + ">" + t[0] + "</a>";
       }).join("") + "</nav></div></div>";
   }
