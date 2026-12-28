@@ -1,47 +1,10 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin — Pilih Sales Anda | Rajagrafindo Persada</title>
-<link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css"></head>
-<body data-akar="../"><div id="menu"></div>
-<main class="bungkus bungkus-lebar">
-  <div class="admin-kepala">
-    <p class="admin-brand">PT RajaGrafindo Persada<b>Perwakilan Jawa Barat</b></p>
-    <div class="garis-emas" style="max-width:760px;margin:24px auto"></div>
-    <p class="kicker">Halaman Admin</p>
-    <h1>Pilih Sales Anda</h1>
-    <p class="sub">Klik foto atau nama sales untuk masuk ke alamat katalog sales
-    tersebut. Setiap sales melayani wilayahnya masing-masing di Jawa Barat.</p>
-  </div>
-
-  <!-- 3 kartu di tengah presisi: grid justify-content:center +
-       max-width + margin auto; mobile bertumpuk di tengah -->
-  <section class="kisi-admin" id="daftar-sales"
-    aria-label="Daftar sales Perwakilan Jawa Barat"></section>
-
-  <footer><b>PT RajaGrafindo Persada</b> · Penerbit &amp; Percetakan Buku sejak 1980</footer>
-</main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js"></script>
-<script>
-document.getElementById("daftar-sales").innerHTML=
-  window.KONFIG_TOKO.sales.map(function(s,i){
-    var tautan="../?sales="+s.slug;
-    return '<article class="kartu-admin" style="--d:'+(0.25+i*0.18)+'s">'+
-      '<a class="foto-cincin" href="'+tautan+
-      '" aria-label="Masuk ke katalog '+aman(s.nama)+'">'+
-      '<img src="'+aman(s.foto)+'" alt="Foto '+aman(s.nama)+
-      '" referrerpolicy="no-referrer"></a>'+
-      '<p class="peran">'+aman(s.jabatan)+' · Perwakilan Jawa Barat</p>'+
-      '<h2><a href="'+tautan+'">'+aman(s.nama)+'</a></h2>'+
-      '<p class="wilayah">'+aman(s.wilayah)+'</p>'+
-      '<div class="tombol-admin">'+
-      '<a class="tombol tombol-utama" href="'+tautan+'">Masuk ke Katalog</a>'+
-      '<a class="tombol" target="_blank" rel="noopener" href="https://wa.me/'+
-      s.whatsapp+'">WhatsApp</a></div>'+
-      '<p class="alamat">?sales='+aman(s.slug)+'</p></article>';
-  }).join("");
-</script></body></html>
+<title>Pilih Sales Anda — Rajagrafindo Persada</title>
+<script>location.replace("../"+location.search+location.hash);</script>
+<meta http-equiv="refresh" content="0;url=../">
+</head><body>
+<p>Halaman Pilih Sales sekarang menjadi beranda.
+<a href="../">Klik di sini bila tidak berpindah otomatis.</a></p>
+</body></html>

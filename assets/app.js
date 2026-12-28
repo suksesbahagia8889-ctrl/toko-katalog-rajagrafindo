@@ -62,22 +62,28 @@
        login, sudah login (token_rgp ada) -> dashboard. */
     var sudahLogin = false;
     try { sudahLogin = !!sessionStorage.getItem("token_rgp"); } catch (e) { }
+    /* Beranda = Pilih Sales: tautannya TANPA ?sales= supaya
+       konsumen selalu bisa memilih sales lagi. Menu lain
+       membawa sales aktif. */
     var tautan = [
-      ["Katalog", akar], ["Cetak Buku", akar + "cetak-buku/"],
+      ["Beranda", akar, true], ["Katalog", akar + "katalog/"],
+      ["Cetak Buku", akar + "cetak-buku/"],
       ["Info Marketplace", akar + "info-marketplace/"],
-      ["Admin", akar + "admin/"],
       ["Login / Dashboard", akar + (sudahLogin ? "dashboard/" : "login/")]
-    ].map(function (t) { return [t[0], window.tautanSales(t[1])]; });
+    ].map(function (t) {
+      return [t[0], t[2] ? t[1] : window.tautanSales(t[1]), t[2]];
+    });
     var sini = location.pathname;
     menu.innerHTML = '<div class="menu"><div class="menu-dalam">' +
-      '<a class="merek" href="' + window.tautanSales(akar) + '">Rajagrafindo <span>Persada</span></a><nav>' +
+      '<a class="merek" data-tanpa-sales href="' + akar + '">Rajagrafindo <span>Persada</span></a><nav>' +
       tautan.map(function (t) {
         var jalurSini = sini.replace(/\/$/, "");
         var aktif = jalurSini ===
           new URL(t[1], location.href).pathname.replace(/\/$/, "") ||
           (t[0] === "Login / Dashboard" &&
             /\/(login|dashboard)$/.test(jalurSini));
-        return '<a href="' + t[1] + '"' + (aktif ? ' class="aktif"' : "") + ">" + t[0] + "</a>";
+        return '<a href="' + t[1] + '"' + (t[2] ? " data-tanpa-sales" : "") +
+          (aktif ? ' class="aktif"' : "") + ">" + t[0] + "</a>";
       }).join("") + "</nav></div></div>";
   }
 
@@ -168,13 +174,14 @@
      yang sudah ada di halaman ditulis ulang sekarang, yang dibuat
      belakangan (mis. tautan invoice) diperbaiki saat diklik. */
   document.querySelectorAll("a[href]").forEach(function (a) {
+    if (a.hasAttribute("data-tanpa-sales")) return;
     var href = a.getAttribute("href");
     var baru = window.tautanSales(href);
     if (baru !== href) a.setAttribute("href", baru);
   });
   document.addEventListener("click", function (e) {
     var a = e.target.closest ? e.target.closest("a[href]") : null;
-    if (!a) return;
+    if (!a || a.hasAttribute("data-tanpa-sales")) return;
     var href = a.getAttribute("href");
     var baru = window.tautanSales(href);
     if (baru !== href) a.setAttribute("href", baru);

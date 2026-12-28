@@ -9,9 +9,10 @@ tidak ada token/API key/kata sandi di repo ini.
 
 | Alamat | Isi |
 |---|---|
-| `/` | Katalog + keranjang + checkout (`?sales=ahmad-fauzi` dsb. untuk profil sales) |
+| `/` | Beranda Pilih Sales (foto bulat); link lama `/?sales=ahmad-fauzi` langsung ke katalog sales itu |
+| `/katalog/` | Katalog + keranjang + checkout (`?sales=ahmad-fauzi` dsb. untuk profil sales) |
 | `/info-marketplace/` | Peringatan potongan marketplace |
-| `/admin/` | Pilih Sales (foto bulat) |
+| `/admin/` | Pengalihan ke beranda Pilih Sales |
 | `/login/` | Login tim + OTP email |
 | `/dashboard/` | Pesanan, profil, ganti kata sandi |
 | `/invoice/` | Invoice A6 putih-emas (cetak/PDF) |

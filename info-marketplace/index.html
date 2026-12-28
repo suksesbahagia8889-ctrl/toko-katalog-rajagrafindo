@@ -46,7 +46,7 @@
   supaya Kakak tahu ke mana uangnya pergi. <span class="hati">♥</span></p>
 
   <section class="cta-tengah">
-    <a class="btn-utama-besar" href="../admin/">
+    <a class="btn-utama-besar" data-tanpa-sales href="../">
       <span class="judul">Belanja di Website Kami</span>
       <span class="sub">Harga akhir lebih menarik, tanpa potongan sebesar itu!</span>
     </a>
@@ -75,10 +75,10 @@
 
   /* Foto bulat berkilau 3 sales dari assets/konfigurasi.js.
      Foto + nama + petunjuk bisa diklik: langsung masuk ke
-     katalog sales itu (../?sales=<slug>). Parameter sales
+     katalog sales itu (../katalog/?sales=<slug>). Parameter sales
      eksplisit ini tidak ditimpa penulis ulang tautan app.js. */
   document.getElementById("foto-tim").innerHTML=K.sales.map(function(s){
-    var tautan="../?sales="+encodeURIComponent(s.slug);
+    var tautan="../katalog/?sales="+encodeURIComponent(s.slug);
     return '<a class="info-orang" href="'+tautan+
       '" aria-label="Masuk ke katalog '+aman(s.nama)+', '+aman(s.jabatan)+'">'+
       '<div class="foto-bulat"><img src="'+aman(s.foto)+'" alt="Foto '+aman(s.nama)+
