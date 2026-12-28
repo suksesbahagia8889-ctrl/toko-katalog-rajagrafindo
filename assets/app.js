@@ -66,7 +66,7 @@
        konsumen selalu bisa memilih sales lagi. Menu lain
        membawa sales aktif. */
     var tautan = [
-      ["Beranda", akar, true], ["Katalog", akar + "katalog/"],
+      ["Beranda", akar, true],
       ["Cetak Buku", akar + "cetak-buku/"],
       ["Info Marketplace", akar + "info-marketplace/"],
       ["Login / Dashboard", akar + (sudahLogin ? "dashboard/" : "login/")]

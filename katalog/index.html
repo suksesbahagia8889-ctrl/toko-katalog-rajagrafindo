@@ -53,9 +53,11 @@
 <script>
 (function(){
   var halaman=1,totalHalaman=1,sales=salesAktif();
-  if(sales){
-    document.getElementById("profil").innerHTML=kartuProfilSales(sales);
-  }
+  /* Katalog hanya tampil dengan biodata sales penanggung jawab:
+     dibuka polos tanpa sales aktif/simpanan -> ke Beranda
+     Pilih Sales dulu. */
+  if(!sales){location.replace("../");return;}
+  document.getElementById("profil").innerHTML=kartuProfilSales(sales);
   if(!backendSiap){
     document.getElementById("peringatan").innerHTML=
       '<div class="catatan"><strong>Backend belum terhubung.</strong> '+
