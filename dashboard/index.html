@@ -21,6 +21,20 @@
     Data di spreadsheet <strong>tidak dihapus</strong> dan tetap aman.</small></p>
     <div id="daftar-pesanan">Memuat…</div>
   </section>
+  <section class="kartu" style="margin-top:22px" id="bagian-karya">
+    <h2>Buku Hasil Karya Saya</h2>
+    <p><small>Buku hasil cetak yang dibantu terbitkan, tampil di halaman Cetak Buku
+    per sales. Tandai dari katalog, atur urutannya, atau hapus tandanya.</small></p>
+    <div id="pilih-sales-karya"></div>
+    <h3 id="judul-daftar-karya">Hasil karya</h3>
+    <div id="daftar-karya">Memuat…</div>
+    <h3 style="margin-top:26px">Cari Buku dari Katalog</h3>
+    <div class="alat-cari">
+      <input type="search" id="cari-karya" placeholder="Ketik judul, penulis, atau ISBN…" autocomplete="off">
+    </div>
+    <div class="indikator-cari" id="indikator-karya"></div>
+    <div id="hasil-cari-karya"></div>
+  </section>
   <section class="kartu" style="margin-top:22px">
     <h2>Profil Saya</h2>
     <form id="form-profil">
@@ -130,8 +144,128 @@
       password_baru:f.get("password_baru")}).then(simpanToken)
       .then(function(){popupSimpan(true,"Kata sandi berhasil disimpan");e.target.reset();})
       .catch(function(err){popupSimpan(false,"Gagal menyimpan: "+err.message);});};
+
+  /* ===== Buku Hasil Karya per sales ===== */
+  var karyaTarget="",karyaSales=[],karyaTimer=null,karyaCariTerakhir="";
+  function sampulKecil(b){
+    return b.foto?'<img src="'+aman(b.foto)+'" alt="" loading="lazy" '+
+      'style="width:54px;height:72px;object-fit:cover;border-radius:8px;'+
+      'border:1px solid #eee0b3" onerror="this.remove()">':
+      '<span style="display:inline-block;width:54px;height:72px;'+
+      'border-radius:8px;background:#faf3dd"></span>';
+  }
+  function barisBukuKarya(b,aksi){
+    return "<tr><td>"+sampulKecil(b)+"</td><td><strong>"+aman(b.judul||"-")+
+      "</strong><br>"+aman(b.penulis||"")+(b.tahun?" · "+aman(b.tahun):"")+
+      "<br><small>ISBN "+aman(b.isbn||"-")+"</small>"+
+      (b.hilang?'<br><em style="color:#b3261e">Tidak ada di katalog — periksa</em>':"")+
+      "</td><td>"+rupiah(b.harga||0)+"</td><td>"+aksi+"</td></tr>";
+  }
+  function gambarKarya(list){
+    var el=document.getElementById("daftar-karya");
+    el.innerHTML=list.length?
+      "<table><tr><th></th><th>Buku</th><th>Harga</th><th>Tindakan</th></tr>"+
+      list.map(function(b,i){
+        var id=aman(b.produk_id||b.id||""),isbn=aman(b.isbn||"");
+        return barisBukuKarya(b,
+          '<div class="baris" style="flex-wrap:nowrap">'+
+          '<button class="tombol" data-karya-naik data-id="'+id+'" data-isbn="'+isbn+'"'+
+          (i===0?" disabled":"")+'>↑ Naik</button>'+
+          '<button class="tombol" data-karya-turun data-id="'+id+'" data-isbn="'+isbn+'"'+
+          (i===list.length-1?" disabled":"")+'>↓ Turun</button>'+
+          '<button class="tombol" data-karya-hapus data-id="'+id+'" data-isbn="'+isbn+
+          '">Hapus Tanda</button></div>');
+      }).join("")+"</table>"
+      :"<p>Belum ada buku hasil karya yang ditandai. Cari dari katalog di bawah, lalu klik + Hasil Karya.</p>";
+    el.querySelectorAll("[data-karya-naik]").forEach(function(btn){
+      btn.onclick=function(){aksiKarya("pindah_karya",btn,{arah:"naik"},
+        "Urutan hasil karya diperbarui");};});
+    el.querySelectorAll("[data-karya-turun]").forEach(function(btn){
+      btn.onclick=function(){aksiKarya("pindah_karya",btn,{arah:"turun"},
+        "Urutan hasil karya diperbarui");};});
+    el.querySelectorAll("[data-karya-hapus]").forEach(function(btn){
+      btn.onclick=function(){
+        if(!confirm("Hapus tanda hasil karya buku ini?\nBukunya tetap ada di katalog."))
+          return;
+        aksiKarya("hapus_karya",btn,{},"Tanda hasil karya dihapus");};});
+  }
+  function aksiKarya(aksi,btn,tambahan,pesanSukses){
+    var data={token:token,username:karyaTarget,
+      id:btn.dataset.id,isbn:btn.dataset.isbn};
+    Object.keys(tambahan||{}).forEach(function(k){data[k]=tambahan[k];});
+    btn.disabled=true;
+    apiToko(aksi,data).then(simpanToken).then(function(d){
+      popupSimpan(true,d.pesan||pesanSukses||"Penyimpanan berhasil");
+      gambarKarya(d.karya||[]);
+      if(karyaCariTerakhir)cariKarya(karyaCariTerakhir,true);
+    }).catch(function(e){btn.disabled=false;
+      popupSimpan(false,"Gagal menyimpan: "+e.message);});
+  }
+  function gambarHasilCari(list){
+    var el=document.getElementById("hasil-cari-karya");
+    el.innerHTML=list.length?
+      "<table><tr><th></th><th>Buku</th><th>Harga</th><th>Tindakan</th></tr>"+
+      list.map(function(b){
+        return barisBukuKarya(b,b.sudah_ditandai?
+          '<button class="tombol" disabled>✓ Sudah Hasil Karya</button>':
+          '<button class="tombol tombol-utama" data-karya-tambah data-id="'+
+          aman(b.id||b.produk_id||"")+'" data-isbn="'+aman(b.isbn||"")+
+          '">+ Hasil Karya</button>');
+      }).join("")+"</table>"
+      :"<p>Tidak ada buku yang cocok. Coba kata judul, penulis, atau ISBN lain.</p>";
+    el.querySelectorAll("[data-karya-tambah]").forEach(function(btn){
+      btn.onclick=function(){aksiKarya("tambah_karya",btn,{},
+        "Buku ditandai sebagai hasil karya");};});
+  }
+  function cariKarya(kata,diam){
+    kata=String(kata||"").trim();karyaCariTerakhir=kata;
+    var ind=document.getElementById("indikator-karya");
+    if(!kata){document.getElementById("hasil-cari-karya").innerHTML="";
+      ind.textContent="";return;}
+    if(!karyaTarget){popupSimpan(false,"Pilih sales dulu");return;}
+    if(!diam)ind.innerHTML='<span class="putar"></span> Mencari buku…';
+    apiToko("cari_karya",{token:token,username:karyaTarget,cari:kata})
+      .then(simpanToken).then(function(d){
+        if(karyaCariTerakhir!==kata)return;
+        ind.textContent=(d.hasil||[]).length+" buku ditemukan";
+        gambarHasilCari(d.hasil||[]);
+      }).catch(function(e){ind.textContent="";
+        popupSimpan(false,"Gagal mencari: "+e.message);});
+  }
+  function muatKarya(){
+    apiToko("karya_admin",{token:token,username:karyaTarget||undefined})
+      .then(simpanToken).then(function(d){
+        if((d.sales||[]).length&&!karyaSales.length){
+          karyaSales=d.sales;
+          var pilih=document.getElementById("pilih-sales-karya");
+          pilih.innerHTML='<label>Pilih Sales <select id="sales-karya">'+
+            karyaSales.map(function(s){
+              return '<option value="'+aman(s.slug)+'">'+aman(s.nama||s.slug)+
+                "</option>";}).join("")+"</select></label>";
+          var sel=document.getElementById("sales-karya");
+          karyaTarget=sel.value;
+          sel.onchange=function(){karyaTarget=sel.value;
+            document.getElementById("cari-karya").value="";
+            karyaCariTerakhir="";
+            document.getElementById("hasil-cari-karya").innerHTML="";
+            muatKarya();};
+          muatKarya();return;
+        }
+        karyaTarget=d.username||karyaTarget;
+        var nama=(karyaSales.filter(function(s){
+          return s.slug===karyaTarget;})[0]||{}).nama;
+        document.getElementById("judul-daftar-karya").textContent=
+          "Hasil karya"+(nama?" "+nama:" saya")+" ("+(d.karya||[]).length+" buku)";
+        gambarKarya(d.karya||[]);
+      }).catch(function(e){
+        document.getElementById("daftar-karya").textContent=e.message;
+        popupSimpan(false,e.message);});
+  }
+  document.getElementById("cari-karya").addEventListener("input",function(){
+    var kata=this.value;clearTimeout(karyaTimer);
+    karyaTimer=setTimeout(function(){cariKarya(kata);},350);});
   document.getElementById("keluar").onclick=function(){
     sessionStorage.removeItem("token_rgp");location.href=tautanSales("../login/");};
-  muat();
+  muat();muatKarya();
 })();
 </script></body></html>
