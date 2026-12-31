@@ -2230,24 +2230,31 @@
     }
     el.innerHTML=list.map(function(a){
       var thumb=a.file_id?"https://drive.google.com/thumbnail?id="+
-        encodeURIComponent(a.file_id)+"&sz=w240":"";
-      return '<div class="baris-sample-ringkas">'+
-        (thumb?'<a href="'+aman(a.url)+'" target="_blank" rel="noopener">'+
-          '<img class="sampul-sample-kecil" src="'+aman(thumb)+
-          '" alt="Foto absensi '+aman(a.sales_nama)+'"></a>':"")+
-        '<div class="isi-sample-ringkas"><strong>'+
+        encodeURIComponent(a.file_id)+"&sz=w160":"";
+      /* Ringkas seperti SPR: satu baris ke samping, detail terlipat,
+         klik baris untuk membuka keterangan dan tombol. */
+      return '<details class="baris-sample-ringkas" '+
+        'style="display:block;padding:8px 2px">'+
+        '<summary style="display:flex;gap:10px;align-items:center;'+
+        'cursor:pointer;list-style:none">'+
+        (thumb?'<img src="'+aman(thumb)+'" alt="Foto absensi '+
+          aman(a.sales_nama)+'" style="width:42px;height:56px;'+
+          'object-fit:cover;border-radius:7px;flex:0 0 auto">':"")+
+        '<span style="flex:1;min-width:0"><strong style="font-size:15px">'+
         aman(a.sales_nama||namaSalesAbsensi(a.username))+" · "+
-        aman(a.jenis)+"</strong><br><small>"+
+        aman(a.jenis)+'</strong><br><small>'+
         aman(tanggalCantikPos({waktu:a.waktu}))+
-        (a.keterangan?" · "+aman(a.keterangan):"")+
-        (a.alamat?"<br>"+aman(a.alamat):"")+
-        "<br>Kode: "+aman(a.kode_foto)+"</small></div>"+
-        '<div class="aksi-sample-ringkas">'+
+        '</small></span><span aria-hidden="true">›</span></summary>'+
+        '<div style="margin:8px 0 2px 52px"><small>'+
+        (a.keterangan?aman(a.keterangan)+"<br>":"")+
+        (a.alamat?aman(a.alamat)+"<br>":"")+
+        "Kode: "+aman(a.kode_foto)+"</small>"+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+
         (a.url?'<a class="tombol" href="'+aman(a.url)+
           '" target="_blank" rel="noopener">Lihat Foto</a>':"")+
         '<button class="tombol tombol-hapus" type="button" '+
         'data-hapus-absensi="'+aman(a.kode_foto)+'">Hapus</button>'+
-        "</div></div>";
+        "</div></div></details>";
     }).join("");
     el.querySelectorAll("[data-hapus-absensi]").forEach(function(b){
       b.onclick=function(){
