@@ -1402,14 +1402,20 @@
               rupiah(r.harga)+"</div></div>"+
               '<strong>'+rupiah(r.subtotal||r.harga*r.jumlah)+
               "</strong></div>";}).join("")+"</div>";
-        return '<div class="baris-sample-ringkas"><div class="isi-ringkas">'+
-          '<div class="judul-ringkas">'+aman(t.no_transaksi)+" · "+
-          rupiah(t.total||0)+
+        return '<details class="transaksi-pos-lipat">'+
+          '<summary><span class="patokan-pos">'+
+          aman(t.acara||"Pameran Buku")+
+          (t.pembeli?" · "+aman(t.pembeli):"")+"</span>"+
+          '<span class="ringkas-pos-lipat">'+aman(t.no_transaksi)+" · "+
+          (t.jumlah_buku||0)+" buku · "+rupiah(t.total||0)+
           (t.status==="Batal"
             ?' <span class="label-status label-manual">Batal</span>':"")+
-          '</div><div class="meta-ringkas">'+aman(tanggalCantikPos(t))+" · "+
-          aman(t.sales_nama||t.username||"")+
-          (t.acara?" · "+aman(t.acara):"")+"</div>"+rincian+
+          "</span>"+
+          '<span class="petunjuk-lipat">Klik untuk lihat detail</span>'+
+          "</summary>"+
+          '<div class="isi-ringkas">'+
+          '<div class="meta-ringkas">'+aman(tanggalCantikPos(t))+" · "+
+          aman(t.sales_nama||t.username||"")+"</div>"+rincian+
           '<div class="meta-ringkas">'+
           "Subtotal "+rupiah(t.subtotal||0)+
           ((t.diskon_persen||0)>0
@@ -1424,7 +1430,7 @@
           (t.whatsapp?" "+aman(t.whatsapp):"")+"</button>"+
           (t.status!=="Batal"
             ?'<button class="tombol" data-pos-batal="'+i+'" type="button">Batalkan</button>':"")+
-          "</div></div></div>";
+          "</div></div></details>";
       }).join("")+"</div>"
       :"<p class='kosong-ringkas'>Belum ada transaksi POS pada periode ini.</p>";
     el.querySelectorAll("[data-pos-struk]").forEach(function(btn){
@@ -1496,15 +1502,33 @@
             '<div class="isi-ringkas"><div class="judul-ringkas">'+
             aman(b.judul||"-")+'</div><div class="meta-ringkas">'+
             aman(b.penulis||"")+"<br>ISBN "+aman(b.isbn||"-")+" · "+
-            rupiah(b.harga||0)+'</div><div class="aksi-ringkas">'+
+            rupiah(b.harga||0)+'</div>'+
+            '<div class="qty-cari-pos"><span>Qty</span>'+
+            '<button class="tombol" data-pos-qty-kurang="'+i+'" type="button">−</button>'+
+            '<strong data-pos-qty="'+i+'">1</strong>'+
+            '<button class="tombol" data-pos-qty-tambah="'+i+'" type="button">+</button></div>'+
+            '<div class="aksi-ringkas">'+
             '<button class="tombol tombol-utama" data-pos-pilih="'+i+
             '" type="button">Tambah ke Keranjang</button></div></div></div>';
         }).join("")+"</div>"
         :"<p>Tidak ketemu di katalog. Coba kata lain, atau input manual.</p>";
+      el.querySelectorAll("[data-pos-qty-kurang]").forEach(function(btn){
+        btn.onclick=function(){
+          var q=el.querySelector('[data-pos-qty="'+
+            btn.dataset.posQtyKurang+'"]');
+          q.textContent=Math.max(1,Number(q.textContent)-1);};});
+      el.querySelectorAll("[data-pos-qty-tambah]").forEach(function(btn){
+        btn.onclick=function(){
+          var q=el.querySelector('[data-pos-qty="'+
+            btn.dataset.posQtyTambah+'"]');
+          q.textContent=Number(q.textContent)+1;};});
       el.querySelectorAll("[data-pos-pilih]").forEach(function(btn){
         btn.onclick=function(){
-          tambahKeranjangPos(d.hasil[Number(btn.dataset.posPilih)],1);
-          popupSimpan(true,"Buku masuk keranjang POS");};});
+          var i=Number(btn.dataset.posPilih);
+          var qty=Number(el.querySelector(
+            '[data-pos-qty="'+i+'"]').textContent)||1;
+          tambahKeranjangPos(d.hasil[i],qty);
+          popupSimpan(true,qty+" buku masuk keranjang POS");};});
     }).catch(function(e){ind.textContent="";
       document.getElementById("hasil-cari-pos").innerHTML=
         "<p>"+aman(e.message)+"</p>";});
@@ -1810,17 +1834,33 @@
             (bukuScan.kategori&&bukuScan.kategori.length
               ?"<br>"+aman([].concat(bukuScan.kategori).join(", ")):"")+
             "<br>"+aman(bukuScan.status_buku||"Reguler")+
-            "</span><b>"+rupiah(bukuScan.harga||0)+"</b></div></div>"+
+            "</span><b>"+rupiah(bukuScan.harga||0)+"</b>"+
+            '<div class="qty-scan-pos"><span>Qty</span>'+
+            '<button class="tombol" id="btn-qty-kurang" type="button">−</button>'+
+            '<strong id="qty-scan-pos">1</strong>'+
+            '<button class="tombol" id="btn-qty-tambah" type="button">+</button>'+
+            '<span id="subtotal-scan-pos">'+rupiah(bukuScan.harga||0)+
+            "</span></div></div></div>"+
             '<div class="scan-aksi">'+
             '<button class="tombol tombol-utama tombol-besar" id="btn-pos-keranjang" type="button">🛒 Tambah ke Keranjang</button>'+
             '<button class="tombol tombol-besar" id="btn-scan-lagi" type="button">📷 Scan Berikutnya</button>'+
             tombolBatalScan()+
             '<button class="tombol tombol-besar" id="btn-scan-tutup" type="button">✓ Selesai</button></div>');
           pasangTombolPanelScan();
+          var qtyScan=1;
+          function gambarQtyScan(){
+            document.getElementById("qty-scan-pos").textContent=qtyScan;
+            document.getElementById("subtotal-scan-pos").textContent=
+              rupiah((bukuScan.harga||0)*qtyScan);}
+          document.getElementById("btn-qty-kurang").onclick=function(){
+            if(qtyScan>1)qtyScan--;gambarQtyScan();};
+          document.getElementById("btn-qty-tambah").onclick=function(){
+            qtyScan++;gambarQtyScan();};
           document.getElementById("btn-pos-keranjang").onclick=function(){
-            tambahKeranjangPos(bukuScan,1);
-            popupSimpan(true,"Buku masuk keranjang POS");
-            panelScan('<p class="scan-sukses">✓ '+aman(bukuScan.judul||"Buku")+
+            tambahKeranjangPos(bukuScan,qtyScan);
+            popupSimpan(true,qtyScan+" buku masuk keranjang POS");
+            panelScan('<p class="scan-sukses">✓ '+qtyScan+" × "+
+              aman(bukuScan.judul||"Buku")+
               " masuk keranjang</p>"+tombolScanBerikutnya(true));
             pasangTombolPanelScan();};
           return;

@@ -910,3 +910,20 @@ body.sedang-scan{overflow:hidden}
 #daftar-pos .aksi-ringkas{display:grid;grid-template-columns:1fr;gap:9px}
 #daftar-pos .aksi-ringkas .tombol{width:100%;white-space:normal;
   overflow-wrap:anywhere}
+.qty-scan-pos{display:flex;align-items:center;gap:9px;margin-top:10px;
+  font-size:17px}
+.qty-scan-pos .tombol{min-width:48px;min-height:48px;font-size:22px;
+  padding:6px 12px}
+.qty-scan-pos strong{min-width:34px;text-align:center;font-size:22px}
+.qty-cari-pos{display:flex;align-items:center;gap:8px;margin-top:9px}
+.qty-cari-pos .tombol{min-width:44px;min-height:44px;font-size:20px;
+  padding:5px 10px}
+.qty-cari-pos strong{min-width:30px;text-align:center;font-size:18px}
+.transaksi-pos-lipat{border-bottom:1px solid var(--garis);padding:12px 2px}
+.transaksi-pos-lipat summary{cursor:pointer;list-style:none}
+.transaksi-pos-lipat summary::-webkit-details-marker{display:none}
+.patokan-pos{display:block;font-weight:900;font-size:17px;line-height:1.4}
+.ringkas-pos-lipat{display:block;color:#6b5d2e;margin-top:3px}
+.petunjuk-lipat{display:block;color:#8a6d1d;font-size:13px;font-weight:700;
+  margin-top:5px}
+.transaksi-pos-lipat[open] .petunjuk-lipat{display:none}
