@@ -1375,6 +1375,8 @@
           (t.pembeli?" · Pembeli: "+aman(t.pembeli):"")+"</div>"+
           '<div class="aksi-ringkas">'+
           '<button class="tombol" data-pos-struk="'+i+'" type="button">Struk PDF</button>'+
+          '<button class="tombol" data-pos-wa="'+i+'" type="button">Kirim ke WhatsApp'+
+          (t.whatsapp?" "+aman(t.whatsapp):"")+"</button>"+
           (t.status!=="Batal"
             ?'<button class="tombol" data-pos-batal="'+i+'" type="button">Batalkan</button>':"")+
           "</div></div></div>";
@@ -1382,6 +1384,8 @@
       :"<p class='kosong-ringkas'>Belum ada transaksi POS pada periode ini.</p>";
     el.querySelectorAll("[data-pos-struk]").forEach(function(btn){
       btn.onclick=function(){buatStrukPos(tampil[Number(btn.dataset.posStruk)]);};});
+    el.querySelectorAll("[data-pos-wa]").forEach(function(btn){
+      btn.onclick=function(){kirimWaPos(tampil[Number(btn.dataset.posWa)]);};});
     el.querySelectorAll("[data-pos-batal]").forEach(function(btn){
       btn.onclick=function(){
         var t=tampil[Number(btn.dataset.posBatal)];
@@ -1453,6 +1457,58 @@
     }).catch(function(e){ind.textContent="";
       document.getElementById("hasil-cari-pos").innerHTML=
         "<p>"+aman(e.message)+"</p>";});
+  }
+
+  function nomorWaPos(nomor){
+    var n=String(nomor||"").replace(/[^0-9]/g,"");
+    if(n.indexOf("620")===0)n="62"+n.slice(3);
+    else if(n.indexOf("0")===0)n="62"+n.slice(1);
+    else if(n.indexOf("8")===0)n="62"+n;
+    return n;
+  }
+  function teksStrukWaPos(t){
+    var baris=["*RAJAGRAFINDO PERSADA*",
+      t.acara||"Pameran Buku — Booth Rajagrafindo","",
+      "No. Transaksi: "+t.no_transaksi,
+      "Tanggal: "+(t.waktu||""),
+      "Sales: "+(t.sales_nama||t.username||"")];
+    if(t.pembeli)baris.push("Pembeli: "+t.pembeli);
+    baris.push("");
+    (t.rincian||[]).forEach(function(r){
+      baris.push(r.judul);
+      if(r.isbn)baris.push(r.isbn);
+      baris.push(r.jumlah+" x "+rupiah(r.harga)+" = "+
+        rupiah(r.subtotal||r.harga*r.jumlah));
+    });
+    baris.push("","Subtotal ("+(t.jumlah_buku||0)+" buku): "+
+      rupiah(t.subtotal||0),
+      "Diskon pameran "+(t.diskon_persen||0)+"%: −"+
+      rupiah(t.diskon_rupiah||0),
+      "*TOTAL: "+rupiah(t.total||0)+"*",
+      (t.metode_bayar||"Tunai")+": "+
+      rupiah(t.uang_diterima||t.total||0));
+    if((t.kembalian||0)>0)
+      baris.push("Kembalian: "+rupiah(t.kembalian));
+    baris.push("","Terima kasih sudah berbelanja.",
+      "*Ilmu asli, buku asli.*",
+      "Simpan pesan ini sebagai bukti pembelian.");
+    return baris.join("\n");
+  }
+  function kirimWaPos(t){
+    var nomor=nomorWaPos(t.whatsapp);
+    if(nomor.length<10){
+      var isi=prompt("Masukkan nomor WhatsApp pembeli tujuan "+
+        "(contoh 081234567890):","");
+      if(isi===null)return;
+      nomor=nomorWaPos(isi);
+      if(nomor.length<10){
+        popupSimpan(false,"Nomor WhatsApp tujuan tidak valid.");
+        return;
+      }
+      t.whatsapp=isi;
+    }
+    window.open("https://wa.me/"+nomor+"?text="+
+      encodeURIComponent(teksStrukWaPos(t)),"_blank");
   }
   function buatStrukPos(t){
     var rincian=(t.rincian||[]).map(function(r){
@@ -1560,23 +1616,19 @@
         document.getElementById("pos-pembeli").value="";
         document.getElementById("pos-wa").value="";
         document.getElementById("pos-uang").value="";
-        var wa=String(d.transaksi.whatsapp||"").replace(/[^0-9]/g,"");
-        if(wa.indexOf("0")===0)wa="62"+wa.slice(1);
         document.getElementById("struk-pos").innerHTML=
           '<div class="kotak-scan"><p><strong>✓ Transaksi '+
           aman(d.transaksi.no_transaksi)+" tersimpan — "+
           rupiah(d.transaksi.total)+'</strong></p>'+
           '<p class="baris" style="flex-wrap:wrap">'+
           '<button class="tombol tombol-utama" id="btn-struk-pos" type="button">📄 Struk PDF / Cetak</button>'+
-          (wa?'<a class="tombol" target="_blank" rel="noopener" href="https://wa.me/'+
-            wa+"?text="+encodeURIComponent(
-              "Terima kasih sudah berbelanja di Rajagrafindo Persada. "+
-              "No. transaksi "+d.transaksi.no_transaksi+", total "+
-              rupiah(d.transaksi.total)+". Ilmu asli, buku asli.")+
-            '">Kirim ke WhatsApp</a>':"")+
-          "</p></div>";
+          '<button class="tombol" id="btn-wa-pos" type="button">Kirim ke WhatsApp'+
+          (d.transaksi.whatsapp?" "+aman(d.transaksi.whatsapp):"")+
+          "</button></p></div>";
         document.getElementById("btn-struk-pos").onclick=function(){
           buatStrukPos(d.transaksi);};
+        document.getElementById("btn-wa-pos").onclick=function(){
+          kirimWaPos(d.transaksi);};
         muatPos();
       }).catch(function(e){
         popupSimpan(false,"Gagal menyimpan POS: "+e.message);})
