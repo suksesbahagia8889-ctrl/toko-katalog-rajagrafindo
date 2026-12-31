@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101b">
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101c">
 <style>
 .halaman-haki{font-size:15px}
 .halaman-haki h1{font-size:32px;margin:16px 0 6px}
@@ -35,7 +35,56 @@
   <p>Hak Kekayaan Intelektual karya Anda. Urutannya: isi data,
   cetak dan tanda tangani suratnya, lalu unggah dokumen PDF dan kirim.</p>
 
-  <section class="kartu" id="langkah-1">
+
+  <section class="kartu" id="pengantar-haki">
+    <p>Sebelum mulai, siapkan dulu data dan dokumennya supaya pengisian
+    berjalan lancar dan tidak terputus di tengah.</p>
+    <div class="sub-haki">
+      <div class="kepala-sub"><span class="huruf-sub">1</span>
+        <strong>Data yang perlu disiapkan</strong></div>
+      <ul style="line-height:1.65">
+        <li><strong>Penulis pertama:</strong> nama lengkap sesuai KTP, NIK,
+        alamat lengkap, email, nomor NPWP, dan nomor HP</li>
+        <li><strong>Judul karya</strong> yang didaftarkan, tahun terbit,
+        dan institusi penulis</li>
+        <li>Pilihan jenis karya, misalnya Buku, Buku Pelajaran, e-Book,
+        atau Modul</li>
+      </ul>
+    </div>
+    <div class="sub-haki">
+      <div class="kepala-sub"><span class="huruf-sub">2</span>
+        <strong>Dokumen yang perlu disiapkan</strong></div>
+      <ul style="line-height:1.65">
+        <li>Scan atau foto <strong>KTP</strong> dalam format PDF</li>
+        <li>Scan atau foto <strong>NPWP</strong> dalam format PDF</li>
+        <li><strong>Materai 10.000</strong> untuk Surat Pernyataan</li>
+      </ul>
+      <p><small>Surat Pernyataan dan Surat Permohonan Soft File tidak perlu
+      dibuat sendiri. Suratnya terisi otomatis dari data yang Anda
+      masukkan, tinggal dicetak dan ditandatangani. Naskah lengkap tidak
+      wajib diunggah di sini, sales kami yang akan memintanya dengan surat
+      permohonan soft file tersebut.</small></p>
+    </div>
+    <div class="sub-haki">
+      <div class="kepala-sub"><span class="huruf-sub">3</span>
+        <strong>Jika penulisnya lebih dari satu</strong></div>
+      <ul style="line-height:1.65">
+        <li>Siapkan <strong>nama, NIK, dan alamat</strong> setiap penulis</li>
+        <li>Siapkan scan atau foto <strong>KTP dan NPWP setiap penulis</strong>
+        dalam format PDF</li>
+        <li><strong>Semua penulis wajib tanda tangan</strong> Surat Pernyataan
+        di atas materai</li>
+        <li>Surat Permohonan Soft File cukup ditandatangani
+        <strong>penulis pertama</strong></li>
+        <li>KTP semua penulis dan NPWP semua penulis akan
+        <strong>digabungkan otomatis</strong> menjadi dua file PDF</li>
+      </ul>
+    </div>
+    <p style="margin-top:16px"><button class="tombol tombol-utama tombol-besar"
+      id="btn-mulai-haki" type="button">Mulai Pengisian dan Upload Data →</button></p>
+  </section>
+
+  <section class="kartu" id="langkah-1" hidden>
     <h2>Langkah 1 · Data Pendaftar</h2><div class="garis-emas"></div>
     <div class="sub-haki">
       <div class="kepala-sub"><span class="huruf-sub">A</span><strong>Data Penulis</strong></div>
@@ -121,7 +170,7 @@
       <div class="kepala-sub"><span class="huruf-sub">C</span>
         <strong>Naskah</strong></div>
       <label class="dokumen-haki"><span style="font-size:22px">📄</span>
-        <span style="flex:1"><strong>Naskah Lengkap</strong><br>
+        <span style="flex:1"><strong>Naskah Lengkap</strong> (tidak wajib, boleh dikosongkan)<br>
         <span class="nama-file" id="nama-naskah">Ketuk untuk pilih file PDF</span></span>
         <strong style="color:#b98a16">Unggah</strong>
         <input type="file" id="file-naskah" accept="application/pdf"></label>
@@ -135,7 +184,7 @@
   <footer>PT RajaGrafindo Persada — penerbit &amp; percetakan buku sejak 1980.</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101b"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101c"></script>
 <script>
 (function(){
   var sales=salesAktif();
@@ -455,6 +504,11 @@
     cekSuratDitandatangani;
   document.getElementById("cek-softfile").onchange=
     cekSuratDitandatangani;
+  document.getElementById("btn-mulai-haki").onclick=function(){
+    document.getElementById("pengantar-haki").hidden=true;
+    document.getElementById("langkah-1").hidden=false;
+    document.getElementById("langkah-1").scrollIntoView({behavior:"smooth"});
+  };
   document.getElementById("btn-lanjut-surat").onclick=function(){
     if(!dataLengkap())return;
     gambarPratinjauSurat();
@@ -490,7 +544,8 @@
         bacaBlob(gabungan[0].blob,gabungan[0].nama),
         bacaBlob(gabungan[1].blob,gabungan[1].nama),
         bacaFile("file-pernyataan"),bacaFile("file-permohonan"),
-        bacaFile("file-naskah")]);
+        document.getElementById("file-naskah").files[0]
+          ?bacaFile("file-naskah"):Promise.resolve(null)]);
     }).then(function(dok){
       return apiToko("haki_kirim",{sales:sales.slug,penulis:penulis,
         nama:penulis[0].nama,nik:penulis[0].nik,alamat:penulis[0].alamat,
