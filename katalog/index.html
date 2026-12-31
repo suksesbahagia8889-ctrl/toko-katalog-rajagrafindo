@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231k">
+<link rel="stylesheet" href="../assets/gaya.css?v=20261231l">
 <style>
 /* Katalog: stagger kartu 40ms (cap di JS), morph tombol keranjang,
    bottom sheet keranjang naik pegas. Inline khusus halaman ini. */
@@ -22,30 +22,30 @@
 .latar-sheet{position:fixed;inset:0;background:rgba(43,32,4,.45);z-index:90;
   opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
 .latar-sheet.tampil{opacity:1;visibility:visible}
-.sheet-keranjang{position:fixed;left:50%;bottom:0;z-index:91;width:min(560px,100%);
+.sheet-keranjang{font-size:14.5px;position:fixed;left:50%;bottom:0;z-index:91;width:min(560px,100%);
   max-height:86vh;overflow:auto;background:#fffdf6;border:1px solid var(--garis);
-  border-bottom:0;border-radius:26px 26px 0 0;padding:10px 22px 26px;
+  border-bottom:0;border-radius:22px 22px 0 0;padding:8px 16px 18px;
   box-shadow:0 -18px 60px rgba(120,90,20,.35);
   transform:translate(-50%,105%);visibility:hidden;
   transition:transform .55s cubic-bezier(.22,1.36,.36,1),visibility .55s}
 .sheet-keranjang.tampil{transform:translate(-50%,0);visibility:visible}
 .sheet-gagang{width:52px;height:5px;border-radius:99px;background:#e3cf8f;margin:2px auto 14px}
 .sheet-kepala{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.sheet-kepala h2{margin:0;font-size:26px}
-.sheet-tutup{border:1px solid var(--garis);background:#fff;width:42px;height:42px;
+.sheet-kepala h2{margin:0;font-size:21px}
+.sheet-tutup{border:1px solid var(--garis);background:#fff;width:36px;height:36px;
   border-radius:50%;font-size:20px;font-weight:800;cursor:pointer;color:var(--tinta)}
-.baris-sheet{display:flex;align-items:center;gap:12px;padding:13px 0;
+.baris-sheet{display:flex;align-items:center;gap:9px;padding:10px 0;
   border-bottom:1px solid var(--garis)}
 .baris-sheet .info-sheet{flex:1;min-width:0}
-.baris-sheet .info-sheet strong{display:block;line-height:1.35}
+.baris-sheet .info-sheet strong{display:block;line-height:1.3;font-size:14.5px}
 .baris-sheet .info-sheet span{color:var(--emas-gelap);font-weight:800}
 .atur-qty{display:flex;align-items:center;gap:6px}
-.atur-qty button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--emas);
+.atur-qty button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--emas);
   background:#fff;color:var(--emas-gelap);font-size:18px;font-weight:800;cursor:pointer}
 .atur-qty b{min-width:22px;text-align:center}
 .hapus-sheet{border:0;background:none;color:#c0392b;font-weight:800;cursor:pointer;padding:6px}
-.total-sheet{display:flex;justify-content:space-between;gap:12px;font-size:19px;
-  font-weight:800;margin:18px 0 6px}
+.total-sheet{display:flex;justify-content:space-between;gap:12px;font-size:16px;
+  font-weight:800;margin:13px 0 4px}
 .ket-sheet{color:var(--lembut);margin:0 0 16px}
 #btn-checkout-sheet{display:block;text-align:center}
 #btn-checkout-sheet.nonaktif{opacity:.45;pointer-events:none}
@@ -54,6 +54,10 @@
   .buku .tombol[data-tambah],.latar-sheet,.sheet-keranjang{transition:none}
   .buku .tombol[data-tambah].memasukkan,.buku .tombol[data-tambah].masuk{transform:none}
 }
+#keranjang{font-size:14.5px;padding:16px}
+#keranjang h2{font-size:21px;margin:2px 0 8px}
+#keranjang .tombol-besar{font-size:15.5px;padding:12px 16px}
+#btn-checkout-sheet{font-size:15.5px;padding:12px 16px}
 </style></head>
 <body data-akar="../"><div id="menu"></div>
 <main class="bungkus">
@@ -111,7 +115,7 @@
   <a class="tombol tombol-utama tombol-besar" id="btn-checkout-sheet"
     href="../checkout/">Checkout → Pilih Pengiriman</a>
 </section>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231k"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231l"></script>
 <script>
 (function(){
   var halaman=1,totalHalaman=1,sales=salesAktif();
@@ -331,11 +335,14 @@
   }
   function gambarKeranjang(){
     var isi=keranjang.ambil(),total=0,berat=0;
-    var html=isi.length?"<table><tr><th>Buku</th><th>Qty</th><th>Harga</th><th></th></tr>"+
-      isi.map(function(i,x){total+=i.harga*i.jumlah;berat+= (i.berat||500)*i.jumlah;
-        return "<tr><td>"+aman(i.judul)+"</td><td>"+i.jumlah+"</td><td>"+
-        rupiah(i.harga*i.jumlah)+'</td><td><button class="tombol" data-hapus="'+x+'">Hapus</button></td></tr>';}).join("")+
-      "</table>":"<p>Keranjang masih kosong.</p>";
+    var html=isi.length?isi.map(function(i,x){
+        total+=i.harga*i.jumlah;berat+=(i.berat||500)*i.jumlah;
+        return '<div class="baris-sheet"><div class="info-sheet"><strong>'+
+          aman(i.judul)+'</strong><span>Qty '+i.jumlah+" · "+
+          rupiah(i.harga*i.jumlah)+'</span></div>'+
+          '<button type="button" class="hapus-sheet" data-hapus="'+x+
+          '">Hapus</button></div>';}).join("")
+      :"<p>Keranjang masih kosong.</p>";
     html+="<p><strong>Total buku: "+rupiah(total)+"</strong> · Total berat "+
       berat.toLocaleString("id-ID")+" gram. Ongkir dihitung di halaman checkout.</p>";
     document.getElementById("isi-keranjang").innerHTML=html;
