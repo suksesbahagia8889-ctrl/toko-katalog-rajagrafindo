@@ -1108,6 +1108,17 @@
       return;
     }
     var btn=document.getElementById("btn-wa-gudang");
+    /* Buka tab WhatsApp SEKARANG selagi klik masih segar: browser
+       HP memblokir tab baru yang dibuka setelah proses async
+       selesai, jadi tab kosong ini diarahkan ke wa.me begitu
+       link PDF siap. */
+    var jendelaWa=window.open("","_blank");
+    if(jendelaWa){
+      try{jendelaWa.document.write(
+        "<p style='font-family:sans-serif;padding:24px'>"+
+        "Membuat link PDF untuk Mas Slamet, tunggu sebentar…</p>");
+        jendelaWa.document.close();}catch(e){}
+    }
     btn.disabled=true;btn.textContent="Membuat link PDF…";
     var namaFile="spr-"+(sampleTarget||bukti.namaSales.toLowerCase()
       .replace(/[^a-z0-9]+/g,"-"))+"-"+
@@ -1123,13 +1134,32 @@
           bukti.list.length+" buku\nTotal nilai: "+
           rupiah(bukti.total)+"\n\nUnduh PDF-nya di sini:\n"+
           d.url_unduh+"\n\nTerima kasih.";
-        var wa=document.createElement("a");
-        wa.href="https://wa.me/"+WA_GUDANG+"?text="+
+        var alamatWa="https://wa.me/"+WA_GUDANG+"?text="+
           encodeURIComponent(teks);
-        wa.target="_blank";wa.rel="noopener";
-        document.body.appendChild(wa);wa.click();wa.remove();
+        if(jendelaWa&&!jendelaWa.closed){
+          jendelaWa.location.href=alamatWa;
+        }else{
+          var lama=document.getElementById("overlay-wa-gudang");
+          if(lama)lama.remove();
+          var ov=document.createElement("div");
+          ov.id="overlay-wa-gudang";
+          ov.innerHTML='<div class="kotak-buku-besar">'+
+            "<strong>Link PDF siap</strong>"+
+            "<span>"+aman(namaFile)+"</span>"+
+            '<a class="tombol tombol-utama tombol-besar" href="'+
+            alamatWa+'" target="_blank" rel="noopener">'+
+            "Buka WhatsApp Mas Slamet</a>"+
+            '<button class="tombol tombol-besar" id="btn-tutup-wa-gudang" type="button">✕ Tutup</button></div>';
+          ov.style.cssText="position:fixed;inset:0;z-index:1000;"+
+            "background:rgba(20,16,4,.72);display:flex;"+
+            "align-items:center;justify-content:center;padding:16px";
+          document.body.appendChild(ov);
+          document.getElementById("btn-tutup-wa-gudang").onclick=
+            function(){ov.remove();};
+        }
         popupSimpan(true,"Link PDF siap, chat Mas Slamet dibuka");
       }).catch(function(e){
+        if(jendelaWa&&!jendelaWa.closed)jendelaWa.close();
         btn.disabled=false;
         btn.textContent="Kirim Link PDF ke Mas Slamet (WhatsApp)";
         popupSimpan(false,"Gagal membuat link PDF: "+e.message+
