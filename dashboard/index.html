@@ -2308,8 +2308,18 @@
         encodeURIComponent(lokasiAbsensi.lat)+"&lon="+
         encodeURIComponent(lokasiAbsensi.lng))
       .then(function(r){return r.json();}).then(function(d){
-        if(d&&d.display_name)
-          document.getElementById("alamat-absensi").value=d.display_name;
+        var a=(d&&d.address)||{};
+        var jalan=[a.road,a.house_number].filter(Boolean).join(" ");
+        var pendek=[jalan,a.suburb||a.village||a.neighbourhood,
+          a.city_district,a.city||a.town||a.county,a.postcode]
+          .filter(Boolean).join(", ");
+        if(pendek)document.getElementById("alamat-absensi").value=pendek;
+        var ket=document.getElementById("keterangan-absensi");
+        if(!ket.value.trim()){
+          ket.value=(d&&d.name)||a.amenity||a.building||a.office||
+            a.tourism||[jalan,a.suburb||a.village].filter(Boolean)
+            .join(", ");
+        }
         gambarPratinjauAbsensi();
       }).catch(function(){gambarPratinjauAbsensi();});
     },function(){
@@ -2424,8 +2434,21 @@
     var ket=document.getElementById("keterangan-absensi").value.trim();
     c.font="400 18px Arial,sans-serif";
     var barisAlamat=(ket?ket+" — ":"")+alamat;
-    if(barisAlamat.length>78)barisAlamat=barisAlamat.slice(0,78)+"…";
-    c.fillText(barisAlamat,44,1082);
+    /* Alamat dibatasi sampai tengah foto (lebar maks 406px),
+       dibungkus maksimal 2 baris kecil. */
+    var kata=barisAlamat.split(/\s+/),baris=[],kiniBaris="";
+    kata.forEach(function(k){
+      var coba=kiniBaris?kiniBaris+" "+k:k;
+      if(c.measureText(coba).width>406&&kiniBaris){
+        baris.push(kiniBaris);kiniBaris=k;
+      }else kiniBaris=coba;
+    });
+    if(kiniBaris)baris.push(kiniBaris);
+    baris=baris.slice(0,2);
+    if(baris.length===2&&kata.join(" ").length>
+        baris.join(" ").length)
+      baris[1]=baris[1].replace(/,?\s*[^,]*$/,"")+"…";
+    baris.forEach(function(b,i){c.fillText(b,44,1082+i*22);});
     c.strokeStyle="#ffffff";c.beginPath();
     c.moveTo(24,1148);c.lineTo(876,1148);c.stroke();
     c.font="400 19px Arial,sans-serif";
