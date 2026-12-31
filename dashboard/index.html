@@ -1864,6 +1864,12 @@
         popupSimpan(false,"Kamera tidak bisa dibuka — pakai jalan lain di bawah");
       });
   }
+  /* Layar scan harus di luar panel accordion: panel bab lain
+     berstatus inert, jadi overlay di dalamnya tidak bisa diklik
+     dan halaman terasa macet saat scan dari POS. */
+  document.body.appendChild(document.getElementById("layar-scan"));
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&sedangScan)berhentiScan();});
   document.getElementById("btn-scan").onclick=function(){mulaiScan("sample");};
   document.getElementById("btn-stop-scan").onclick=berhentiScan;
   document.getElementById("btn-selesai-scan").onclick=berhentiScan;

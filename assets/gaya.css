@@ -753,7 +753,7 @@ font-weight:800;font-size:14px;white-space:nowrap}
 .popup{max-width:min(92vw,560px);text-align:center;line-height:1.45}
 .popup.gagal{background:#fff5f5}
 body.sedang-scan{overflow:hidden}
-#layar-scan{position:fixed;inset:0;z-index:200;background:#0d0b06;color:#fff}
+#layar-scan{position:fixed;inset:0;z-index:999;background:#0d0b06;color:#fff}
 #layar-scan[hidden]{display:none}
 #video-scan-layar{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #pemindai-cadangan-layar{position:absolute;inset:0}
