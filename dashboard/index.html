@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231p"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20261231q"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -379,7 +379,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231p"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231q"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -949,7 +949,8 @@
   var sampleSemua=[],sampleTampil=[],sampleRingkasan=[],sampleTimer=null,sampleCariTerakhir="";
   var samplePeriode="hari",sampleNilaiPeriode="";
   var aliranKamera=null,detektorBarcode=null,sedangScan=false,pemindaiCadangan=null;
-  function bisaUbahSample(){return peranSaya!=="admin_gudang";}
+  function bisaUbahSample(){return true;}
+  function bisaHapusSample(){return peranSaya==="admin_gudang";}
   function namaSalesSample(slug){
     return (sampleSales.filter(function(s){return s.slug===slug;})[0]||{}).nama||slug;
   }
@@ -1073,11 +1074,16 @@
     document.getElementById("ringkasan-filter-sample").innerHTML=
       "<span><strong>"+tersaring.length+"</strong> buku</span>"+
       "<span>Total <strong>"+rupiah(totalFilter)+"</strong></span>"+
-      "<span>"+belumFilter+" belum diisi</span>";
-    var tampil=urutkanSample(tersaring);sampleTampil=tampil;
+      "<span>"+belumFilter+" belum diisi</span>"+
+      (lengkapFilter?"<span>"+lengkapFilter+
+        " sudah lengkap, tidak ditampilkan</span>":"");
+    var lengkapFilter=tersaring.length-belumFilter;
+    var tampil=urutkanSample(tersaring.filter(function(b){
+      return b.status_penerima!=="Lengkap";}));
+    sampleTampil=tampil;
     var el=document.getElementById("daftar-sample");
     document.getElementById("bilah-sample").hidden=
-      !tampil.length||!bisaUbahSample();
+      !tampil.length||!bisaHapusSample();
     el.innerHTML=tampil.length?
       '<div class="daftar-sample-ringkas">'+
       tampil.map(function(b,i){
@@ -1085,16 +1091,15 @@
         var penerima=p.nama
           ? aman(p.nama)+(p.perguruan_tinggi?" — "+aman(p.perguruan_tinggi):"")
           : "<em>Belum diisi</em>";
-        var tindakan=bisaUbahSample()?
-          '<div class="aksi-ringkas">'+
+        var tindakan='<div class="aksi-ringkas">'+
           '<button class="tombol" data-isi-penerima data-idx="'+i+'">'+
-          (b.status_penerima==="Lengkap"?"Lihat Penerima":"Isi Penerima")+
-          "</button>"+
-          '<button class="tombol" data-sample-hapus data-idx="'+i+
-          '">Hapus</button></div>'
-          :"";
+          "Isi Penerima</button>"+
+          (bisaHapusSample()
+            ?'<button class="tombol" data-sample-hapus data-idx="'+i+
+             '">Hapus</button>'
+            :"")+"</div>";
         return '<div class="baris-sample-ringkas">'+
-          (bisaUbahSample()
+          (bisaHapusSample()
             ?"<label class='kotak-pilih'><input type='checkbox' "+
              "data-pilih-sample data-idx='"+i+
              "' aria-label='Pilih sample ini'></label>":"")+
@@ -1118,9 +1123,9 @@
             "Tidak ada di katalog — periksa</em>":"")+
           "</div>"+tindakan+"</div></div>";
       }).join("")+"</div>"
-      :"<p class='kosong-ringkas'>Tidak ada sample pada periode "+
-       aman(labelPeriodeSample())+". Pilih periode lain atau klik "+
-       "📷 Scan Buku untuk menambah.</p>";
+      :"<p class='kosong-ringkas'>Tidak ada sample yang belum diisi "+
+       "pada periode "+aman(labelPeriodeSample())+
+       ". Yang sudah lengkap tidak ditampilkan di daftar ini.</p>";
     massalSample.perbarui();
     el.querySelectorAll("[data-isi-penerima]").forEach(function(btn){
       btn.onclick=function(){tampilFormPenerima(tampil[Number(btn.dataset.idx)]);};});
