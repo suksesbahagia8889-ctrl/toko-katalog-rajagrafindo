@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231w">
+<link rel="stylesheet" href="../assets/gaya.css?v=20261231x">
 <style>
 .halaman-haki{font-size:15px}
 .halaman-haki h1{font-size:32px;margin:16px 0 6px}
@@ -29,6 +29,8 @@
     <div id="daftar-penulis"></div>
     <p><button class="tombol" id="btn-tambah-penulis" type="button">＋ Tambah Penulis</button>
     <small> Semua penulis wajib diisi dan ikut tanda tangan surat pernyataan.</small></p>
+    <label>Jenis ciptaan <select id="haki-jenis" disabled><option>Karya Tulis</option></select></label>
+    <label>Pilihan buku / sub-jenis ciptaan DJKI <select id="haki-subjenis"><option>Atlas</option><option>Biografi</option><option>Booklet</option><option selected>Buku</option><option>Buku Mewarnai</option><option>Buku Panduan/Petunjuk</option><option>Buku Pelajaran</option><option>Buku Saku</option><option>Bunga Rampai</option><option>Catatan Harian/Jurnal/Diary</option><option>Cerita Bergambar</option><option>Diktat</option><option>Dongeng</option><option>e-Book</option><option>Ensiklopedia</option><option>Jurnal</option><option>Kamus</option><option>Karya Ilmiah</option><option>Karya Tulis</option><option>Karya Tulis (Artikel)</option><option>Karya Tulis (Disertasi)</option><option>Karya Tulis (Skripsi)</option><option>Karya Tulis (Tesis)</option><option>Karya Tulis Lainnya</option><option>Komik</option><option>Laporan Penelitian</option><option>Majalah</option><option>Makalah</option><option>Modul</option><option>Naskah Drama/Pertunjukan</option><option>Naskah Film</option><option>Naskah Karya Siaran</option><option>Naskah Karya Sinematografi</option><option>Novel</option><option>Perwajahan Karya Tulis</option><option>Proposal Penelitian</option><option>Puisi</option><option>Resensi</option><option>Resume/Ringkasan</option><option>Saduran</option><option>Sinopsis</option><option>Tafsir</option><option>Terjemahan</option></select></label>
     <label>Judul karya <input id="haki-judul" placeholder="Judul buku / karya yang didaftarkan"></label>
     <label>Tahun terbit <input id="haki-tahun" inputmode="numeric" placeholder="2025"></label>
     <label>Institusi penulis <input id="haki-institusi" placeholder="Nama kampus / instansi"></label>
@@ -78,7 +80,7 @@
   </section>
   <footer>PT RajaGrafindo Persada — penerbit &amp; percetakan buku sejak 1980.</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231w"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231x"></script>
 <script>
 (function(){
   var sales=salesAktif();
@@ -192,7 +194,7 @@
       "</td></tr></table>";
     }).join("")+
     "<p>Dengan ini menyatakan bahwa:</p>"+
-    "<p>1. Karya Cipta yang saya mohonkan:<br>Berupa: Buku<br>Berjudul: <b>"+
+    "<p>1. Karya Cipta yang saya mohonkan:<br>Berupa: "+aman(v("haki-subjenis"))+"<br>Berjudul: <b>"+
     aman(v("haki-judul")||"....................")+"</b></p>"+
     "<ul><li>Tidak meniru dan tidak sama secara esensial dengan Karya Cipta milik pihak lain atau obyek kekayaan intelektual lainnya sebagaimana dimaksud dalam Pasal 68 ayat (2);</li>"+
     "<li>Bukan merupakan Ekspresi Budaya Tradisional sebagaimana dimaksud dalam Pasal 38;</li>"+
@@ -308,7 +310,7 @@
       return apiToko("haki_kirim",{sales:sales.slug,penulis:penulis,
         nama:penulis[0].nama,nik:penulis[0].nik,alamat:penulis[0].alamat,
         email:penulis[0].email,npwp:penulis[0].npwp,hp:penulis[0].hp,
-        judul:v("haki-judul"),tahun_terbit:v("haki-tahun"),
+        judul:v("haki-judul"),jenis_ciptaan:"Karya Tulis",sub_jenis_ciptaan:v("haki-subjenis"),tahun_terbit:v("haki-tahun"),
         institusi:v("haki-institusi"),tanggal_surat:v("haki-tanggal"),
         dokumen:{ktp_npwp:ktpNpwp,
           pernyataan:dok[jumlahPenulis*2],
