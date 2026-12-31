@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231v">
+<link rel="stylesheet" href="../assets/gaya.css?v=20261231w">
 <style>
 .halaman-haki{font-size:15px}
 .halaman-haki h1{font-size:32px;margin:16px 0 6px}
@@ -26,18 +26,13 @@
 
   <section class="kartu">
     <h2>Langkah 1 · Data Pendaftar</h2><div class="garis-emas"></div>
-    <label>1. Nama lengkap <input id="haki-nama" autocomplete="name" placeholder="Sesuai KTP"></label>
-    <label>2. Nomor Induk Kependudukan (NIK)
-      <input id="haki-nik" inputmode="numeric" maxlength="16" placeholder="16 digit sesuai KTP"></label>
-    <label>3. Alamat lengkap
-      <textarea id="haki-alamat" rows="2" placeholder="Jalan, RT/RW, kelurahan, kecamatan, kota, kode pos"></textarea></label>
-    <label>4. Email <input id="haki-email" type="email" autocomplete="email" placeholder="nama@email.com"></label>
-    <label>5. No. NPWP <input id="haki-npwp" placeholder="00.000.000.0-000.000"></label>
-    <label>6. No. HP <input id="haki-hp" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx"></label>
-    <label>7. Judul karya <input id="haki-judul" placeholder="Judul buku / karya yang didaftarkan"></label>
-    <label>8. Tahun terbit <input id="haki-tahun" inputmode="numeric" placeholder="2025"></label>
-    <label>9. Institusi penulis <input id="haki-institusi" placeholder="Nama kampus / instansi"></label>
-    <label>10. Tanggal surat <input id="haki-tanggal" type="date"></label>
+    <div id="daftar-penulis"></div>
+    <p><button class="tombol" id="btn-tambah-penulis" type="button">＋ Tambah Penulis</button>
+    <small> Semua penulis wajib diisi dan ikut tanda tangan surat pernyataan.</small></p>
+    <label>Judul karya <input id="haki-judul" placeholder="Judul buku / karya yang didaftarkan"></label>
+    <label>Tahun terbit <input id="haki-tahun" inputmode="numeric" placeholder="2025"></label>
+    <label>Institusi penulis <input id="haki-institusi" placeholder="Nama kampus / instansi"></label>
+    <label>Tanggal surat <input id="haki-tanggal" type="date"></label>
   </section>
 
   <section class="kartu" style="margin-top:22px">
@@ -56,30 +51,21 @@
     <p><small>Kirim scan atau foto dokumen berikut, format PDF,
     masing-masing maksimal sekitar 10 MB.</small></p>
     <div style="display:grid;gap:10px">
+      <div id="dokumen-penulis" style="display:grid;gap:10px"></div>
       <label class="dokumen-haki"><span style="font-size:22px">📄</span>
-        <span style="flex:1"><strong>1. KTP</strong><br>
-        <span class="nama-file" id="nama-ktp">Ketuk untuk pilih file PDF</span></span>
-        <strong style="color:#b98a16">Unggah</strong>
-        <input type="file" id="file-ktp" accept="application/pdf"></label>
-      <label class="dokumen-haki"><span style="font-size:22px">📄</span>
-        <span style="flex:1"><strong>2. NPWP</strong><br>
-        <span class="nama-file" id="nama-npwp">Ketuk untuk pilih file PDF</span></span>
-        <strong style="color:#b98a16">Unggah</strong>
-        <input type="file" id="file-npwp" accept="application/pdf"></label>
-      <label class="dokumen-haki"><span style="font-size:22px">📄</span>
-        <span style="flex:1"><strong>3. Surat Pernyataan Keaslian</strong>
+        <span style="flex:1"><strong>Surat Pernyataan Keaslian</strong>
         (sudah diisi dan ditandatangani)<br>
         <span class="nama-file" id="nama-pernyataan">Ketuk untuk pilih file PDF</span></span>
         <strong style="color:#b98a16">Unggah</strong>
         <input type="file" id="file-pernyataan" accept="application/pdf"></label>
       <label class="dokumen-haki"><span style="font-size:22px">📄</span>
-        <span style="flex:1"><strong>4. Surat Permohonan Soft File Buku</strong>
+        <span style="flex:1"><strong>Surat Permohonan Soft File Buku</strong>
         (sudah diisi dan ditandatangani)<br>
         <span class="nama-file" id="nama-permohonan">Ketuk untuk pilih file PDF</span></span>
         <strong style="color:#b98a16">Unggah</strong>
         <input type="file" id="file-permohonan" accept="application/pdf"></label>
       <label class="dokumen-haki"><span style="font-size:22px">📄</span>
-        <span style="flex:1"><strong>5. Naskah Lengkap</strong><br>
+        <span style="flex:1"><strong>Naskah Lengkap</strong><br>
         <span class="nama-file" id="nama-naskah">Ketuk untuk pilih file PDF</span></span>
         <strong style="color:#b98a16">Unggah</strong>
         <input type="file" id="file-naskah" accept="application/pdf"></label>
@@ -92,7 +78,7 @@
   </section>
   <footer>PT RajaGrafindo Persada — penerbit &amp; percetakan buku sejak 1980.</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231v"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231w"></script>
 <script>
 (function(){
   var sales=salesAktif();
@@ -103,6 +89,90 @@
     kini.getFullYear()+"-"+String(kini.getMonth()+1).padStart(2,"0")+
     "-"+String(kini.getDate()).padStart(2,"0");
   function v(id){return document.getElementById(id).value.trim();}
+
+  var jumlahPenulis=1;
+  function kolomPenulis(i,field,label,attrs,area){
+    var id="penulis-"+i+"-"+field;
+    var isi=area?'<textarea id="'+id+'" rows="2" '+(attrs||"")+"></textarea>"
+      :'<input id="'+id+'" '+(attrs||"")+">";
+    return "<label>"+label+" "+isi+"</label>";
+  }
+  function gambarPenulis(nilai){
+    nilai=nilai||[];
+    var html="";
+    for(var i=0;i<jumlahPenulis;i++){
+      html+='<div style="border:1px solid #ead9a0;border-radius:14px;'+
+        'padding:12px;margin-bottom:12px"><div style="display:flex;'+
+        'justify-content:space-between;align-items:center">'+
+        "<strong>Penulis "+(i+1)+"</strong>"+
+        (jumlahPenulis>1?'<button type="button" class="tombol" '+
+          'data-hapus-penulis="'+i+'">Hapus</button>':"")+"</div>"+
+        kolomPenulis(i,"nama","Nama lengkap",'autocomplete="name" placeholder="Sesuai KTP"')+
+        kolomPenulis(i,"nik","Nomor Induk Kependudukan (NIK)",
+          'inputmode="numeric" maxlength="16" placeholder="16 digit sesuai KTP"')+
+        kolomPenulis(i,"alamat","Alamat lengkap",
+          'placeholder="Jalan, RT/RW, kelurahan, kecamatan, kota, kode pos"',true)+
+        kolomPenulis(i,"email","Email",'type="email" placeholder="nama@email.com"')+
+        kolomPenulis(i,"npwp","No. NPWP",'placeholder="00.000.000.0-000.000"')+
+        kolomPenulis(i,"hp","No. HP",'inputmode="tel" placeholder="08xxxxxxxxxx"')+
+        "</div>";
+    }
+    document.getElementById("daftar-penulis").innerHTML=html;
+    nilai.forEach(function(x,i){
+      ["nama","nik","alamat","email","npwp","hp"].forEach(function(f){
+        var el=document.getElementById("penulis-"+i+"-"+f);
+        if(el)el.value=x[f]||"";
+      });
+    });
+    document.querySelectorAll("[data-hapus-penulis]").forEach(function(b){
+      b.onclick=function(){
+        var data=dataPenulis();data.splice(+b.dataset.hapusPenulis,1);
+        jumlahPenulis--;gambarPenulis(data);gambarDokumenPenulis();
+      };
+    });
+    gambarDokumenPenulis();
+  }
+  function dataPenulis(){
+    var hasil=[];
+    for(var i=0;i<jumlahPenulis;i++){
+      var x={};
+      ["nama","nik","alamat","email","npwp","hp"].forEach(function(f){
+        var el=document.getElementById("penulis-"+i+"-"+f);
+        x[f]=el?el.value.trim():"";
+      });
+      hasil.push(x);
+    }
+    return hasil;
+  }
+  function gambarDokumenPenulis(){
+    var html="";
+    for(var i=0;i<jumlahPenulis;i++){
+      ["ktp","npwp"].forEach(function(k){
+        html+='<label class="dokumen-haki"><span style="font-size:22px">📄</span>'+
+          '<span style="flex:1"><strong>'+k.toUpperCase()+" Penulis "+(i+1)+
+          '</strong><br><span class="nama-file" id="nama-'+k+"-"+i+
+          '">Ketuk untuk pilih file PDF</span></span>'+
+          '<strong style="color:#b98a16">Unggah</strong>'+
+          '<input type="file" id="file-'+k+"-"+i+
+          '" accept="application/pdf"></label>';
+      });
+    }
+    document.getElementById("dokumen-penulis").innerHTML=html;
+    for(var j=0;j<jumlahPenulis;j++)(function(i){
+      ["ktp","npwp"].forEach(function(k){
+        document.getElementById("file-"+k+"-"+i).onchange=function(){
+          var f=this.files[0];
+          document.getElementById("nama-"+k+"-"+i).textContent=f
+            ?f.name+" ("+(f.size/1048576).toFixed(1)+" MB)"
+            :"Ketuk untuk pilih file PDF";
+        };
+      });
+    })(j);
+  }
+  document.getElementById("btn-tambah-penulis").onclick=function(){
+    var data=dataPenulis();jumlahPenulis++;gambarPenulis(data);
+  };
+  gambarPenulis();
   function tgl(){
     var p=v("haki-tanggal").split("-");
     if(p.length!==3)return "....................";
@@ -112,11 +182,15 @@
   function suratPernyataan(){
     return '<div style="text-align:center;font-weight:900;font-size:15pt">SURAT PERNYATAAN</div>'+
     "<p>Yang bertanda tangan di bawah ini, pemegang hak cipta:</p>"+
-    '<table style="border-collapse:collapse">'+
-    '<tr><td style="padding-right:14px">Nama</td><td>: <b>'+aman(v("haki-nama")||"....................")+"</b></td></tr>"+
-    "<tr><td>NIK</td><td>: "+aman(v("haki-nik")||"....................")+"</td></tr>"+
-    "<tr><td>Kewarganegaraan</td><td>: Indonesia</td></tr>"+
-    "<tr><td>Alamat</td><td>: "+aman(v("haki-alamat")||"....................")+"</td></tr></table>"+
+    dataPenulis().map(function(x,i){
+      return '<table style="border-collapse:collapse;margin-bottom:10px">'+
+      '<tr><td style="padding-right:14px">Nama '+(i+1)+'</td><td>: <b>'+
+      aman(x.nama||"....................")+"</b></td></tr>"+
+      "<tr><td>NIK</td><td>: "+aman(x.nik||"....................")+"</td></tr>"+
+      "<tr><td>Kewarganegaraan</td><td>: Indonesia</td></tr>"+
+      "<tr><td>Alamat</td><td>: "+aman(x.alamat||"....................")+
+      "</td></tr></table>";
+    }).join("")+
     "<p>Dengan ini menyatakan bahwa:</p>"+
     "<p>1. Karya Cipta yang saya mohonkan:<br>Berupa: Buku<br>Berjudul: <b>"+
     aman(v("haki-judul")||"....................")+"</b></p>"+
@@ -133,10 +207,14 @@
     "<li>Karya Cipta yang telah terdaftar dalam Daftar Umum Ciptaan Direktorat Hak Cipta, Direktorat Jenderal Hak Kekayaan Intelektual, Kementerian Hukum dan Hak Asasi Manusia R.I. dihapuskan sesuai dengan ketentuan perundang-undangan yang berlaku;</li>"+
     "<li>Dalam hal kepemilikan Hak Cipta yang dimohonkan secara elektronik sedang dalam berperkara dan/atau sedang dalam gugatan di Pengadilan maka status kepemilikan surat pencatatan elektronik tersebut ditangguhkan menunggu putusan Pengadilan yang berkekuatan hukum tetap.</li></ol>"+
     "<p>Demikian surat pernyataan ini saya/kami buat dengan sebenarnya dan untuk dipergunakan sebagaimana mestinya.</p>"+
-    '<div style="text-align:right;margin-top:26px">Bandung, '+tgl()+
-    '<br><br><span style="display:inline-block;border:1px dashed #999;'+
-    'padding:12px 18px;color:#888;font-size:10pt">Materai 10.000<br>dan tanda tangan</span>'+
-    "<br><br>(<b>"+aman(v("haki-nama")||"....................")+"</b>)<br>Pemegang Hak Cipta</div>"+
+    '<div style="text-align:right;margin-top:26px">Bandung, '+tgl()+"</div>"+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px;margin-top:18px;text-align:center">'+
+    dataPenulis().map(function(x,i){
+      return "<div>Pemegang Hak Cipta "+(i+1)+
+      '<br><br><span style="display:inline-block;border:1px dashed #999;'+
+      'padding:12px 18px;color:#888;font-size:10pt">Materai 10.000<br>dan tanda tangan</span>'+
+      "<br><br>(<b>"+aman(x.nama||"....................")+"</b>)</div>";
+    }).join("")+"</div>"+
     '<p style="font-size:10pt">* Semua pemegang hak cipta agar menandatangani di atas materai.</p>';
   }
   function suratSoftFile(){
@@ -150,16 +228,18 @@
     ", sebagai bagian dari pemenuhan data pendukung kegiatan akademik dan laporan kinerja dosen (BKD), <b>serta untuk keperluan pendaftaran Hak Kekayaan Intelektual (HAKI)</b>, bersama ini kami bermaksud mengajukan permohonan kepada PT Rajagrafindo Persada untuk dapat memberikan soft file buku:</p>"+
     '<table style="border-collapse:collapse">'+
     '<tr><td style="padding-right:14px">Judul Buku</td><td>: <b>'+aman(v("haki-judul")||"....................")+"</b></td></tr>"+
-    "<tr><td>Penulis</td><td>: "+aman(v("haki-nama")||"....................")+"</td></tr>"+
+    "<tr><td>Penulis</td><td>: "+aman(dataPenulis().map(function(x){
+      return x.nama;}).filter(Boolean).join(", ")||"....................")+"</td></tr>"+
     "<tr><td>Tahun terbit</td><td>: "+aman(v("haki-tahun")||"....................")+"</td></tr></table>"+
     "<p>Softfile buku tersebut akan digunakan secara terbatas untuk kepentingan akademik, integrasi data publikasi pada sistem internal "+institusi+
     ", <b>dan sebagai dokumen pendukung pendaftaran HAKI</b>, serta tetap menghormati dan mematuhi ketentuan hak cipta yang berlaku.</p>"+
     "<p>Demikian permohonan ini disampaikan, atas perhatian dan kerjasama yang baik, kami ucapkan terima kasih.</p>"+
     '<div style="text-align:right;margin-top:26px"><i>Wassalam,</i> Penulis Buku,<br><br><br><br><b>'+
-    aman(v("haki-nama")||"....................")+"</b></div>";
+    aman(dataPenulis().map(function(x){return x.nama;})
+      .filter(Boolean).join(", ")||"....................")+"</b></div>";
   }
   function cetakSurat(judul,isi){
-    if(!v("haki-nama")||!v("haki-judul")){
+    if(!dataPenulis()[0].nama||!v("haki-judul")){
       popupSimpan(false,"Isi nama lengkap dan judul karya dulu.");return;
     }
     var w=window.open("","_blank");
@@ -177,7 +257,7 @@
     cetakSurat("Surat Pernyataan Hak Cipta",suratPernyataan());};
   document.getElementById("btn-surat-softfile").onclick=function(){
     cetakSurat("Surat Permohonan Soft File Buku",suratSoftFile());};
-  ["ktp","npwp","pernyataan","permohonan","naskah"].forEach(function(k){
+  ["pernyataan","permohonan","naskah"].forEach(function(k){
     document.getElementById("file-"+k).onchange=function(){
       var f=this.files[0];
       document.getElementById("nama-"+k).textContent=f
@@ -199,24 +279,41 @@
   }
   document.getElementById("btn-kirim-haki").onclick=function(){
     var btn=this;
-    if(!v("haki-nama")||!v("haki-alamat")||!v("haki-email")||
-       !v("haki-npwp")||!v("haki-hp")||!v("haki-judul")){
-      popupSimpan(false,"Lengkapi semua data pendaftaran HAKI.");return;
-    }
-    if(v("haki-nik").replace(/\D/g,"").length!==16){
-      popupSimpan(false,"NIK harus 16 digit sesuai KTP.");return;
+    var penulis=dataPenulis();
+    for(var i=0;i<penulis.length;i++){
+      var x=penulis[i];
+      if(!x.nama||!x.alamat||!x.email||!x.npwp||!x.hp||!v("haki-judul")){
+        popupSimpan(false,"Lengkapi data Penulis "+(i+1)+" dan judul karya.");
+        return;
+      }
+      if(x.nik.replace(/\D/g,"").length!==16){
+        popupSimpan(false,"NIK Penulis "+(i+1)+" harus 16 digit sesuai KTP.");
+        return;
+      }
     }
     btn.disabled=true;btn.textContent="Mengirim pendaftaran…";
-    Promise.all([bacaFile("file-ktp"),bacaFile("file-npwp"),
-      bacaFile("file-pernyataan"),bacaFile("file-permohonan"),
-      bacaFile("file-naskah")])
-    .then(function(dok){
-      return apiToko("haki_kirim",{sales:sales.slug,
-        nama:v("haki-nama"),nik:v("haki-nik"),alamat:v("haki-alamat"),
-        email:v("haki-email"),npwp:v("haki-npwp"),hp:v("haki-hp"),
+    var janji=[];
+    for(var j=0;j<jumlahPenulis;j++){
+      janji.push(bacaFile("file-ktp-"+j));
+      janji.push(bacaFile("file-npwp-"+j));
+    }
+    janji.push(bacaFile("file-pernyataan"));
+    janji.push(bacaFile("file-permohonan"));
+    janji.push(bacaFile("file-naskah"));
+    Promise.all(janji).then(function(dok){
+      var ktpNpwp=[];
+      for(var k=0;k<jumlahPenulis;k++){
+        ktpNpwp.push({ktp:dok[k*2],npwp:dok[k*2+1]});
+      }
+      return apiToko("haki_kirim",{sales:sales.slug,penulis:penulis,
+        nama:penulis[0].nama,nik:penulis[0].nik,alamat:penulis[0].alamat,
+        email:penulis[0].email,npwp:penulis[0].npwp,hp:penulis[0].hp,
         judul:v("haki-judul"),tahun_terbit:v("haki-tahun"),
         institusi:v("haki-institusi"),tanggal_surat:v("haki-tanggal"),
-        dokumen:{ktp:dok[0],npwp:dok[1],pernyataan:dok[2],permohonan:dok[3],naskah:dok[4]}});
+        dokumen:{ktp_npwp:ktpNpwp,
+          pernyataan:dok[jumlahPenulis*2],
+          permohonan:dok[jumlahPenulis*2+1],
+          naskah:dok[jumlahPenulis*2+2]}});
     }).then(function(d){
       btn.textContent="Kirim Pendaftaran HAKI";btn.disabled=false;
       document.getElementById("hasil-haki").innerHTML=
