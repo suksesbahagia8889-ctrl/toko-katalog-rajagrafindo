@@ -1557,57 +1557,58 @@
   }
   function buatStrukPos(t){
     var rincian=(t.rincian||[]).map(function(r){
-      return "<div class='judul'>"+aman(r.judul)+"</div>"+
-        (r.isbn?"<div class='baris'><span>"+aman(r.isbn)+"</span></div>":"")+
-        "<div class='baris'><span>"+r.jumlah+" × "+rupiah(r.harga)+
+      return "<div class='struk-judul'>"+aman(r.judul)+"</div>"+
+        (r.isbn?"<div class='struk-baris'><span>"+aman(r.isbn)+"</span></div>":"")+
+        "<div class='struk-baris'><span>"+r.jumlah+" × "+rupiah(r.harga)+
         "</span><span>"+rupiah(r.subtotal||r.harga*r.jumlah)+"</span></div>";
     }).join("");
-    var html="<!doctype html><html lang='id'><head><meta charset='utf-8'>"+
-      "<meta name='viewport' content='width=device-width,initial-scale=1'>"+
-      "<title>Struk "+aman(t.no_transaksi)+"</title><style>"+
-      "@page{size:80mm auto;margin:4mm}"+
-      "body{font-family:'Courier New',monospace;color:#111;width:72mm;"+
-      "margin:0 auto;padding:8px 2px;font-size:12.5px}"+
-      ".tengah{text-align:center}.nama{font-size:17px;font-weight:900;"+
-      "letter-spacing:1px}.garis{border-top:1px dashed #555;margin:9px 0}"+
-      ".baris{display:flex;justify-content:space-between;gap:10px;"+
-      "line-height:1.55}.judul{font-weight:700;line-height:1.45;margin-top:7px}"+
-      ".total{font-size:16px;font-weight:900}"+
-      ".barcode{text-align:center;font-size:26px;letter-spacing:4px}"+
-      "</style></head><body>"+
-      "<div class='tengah'><div class='nama'>RAJAGRAFINDO PERSADA</div>"+
+    var isi=
+      "<div class='struk-tengah'><div class='struk-nama'>RAJAGRAFINDO PERSADA</div>"+
       "Penerbit &amp; Percetakan Buku<br>"+
       aman(t.acara||"Pameran Buku — Booth Rajagrafindo")+"<br>"+
-      "Bandung, Jawa Barat</div><div class='garis'></div>"+
+      "Bandung, Jawa Barat</div><div class='struk-garis'></div>"+
       "<div>No. Transaksi : "+aman(t.no_transaksi)+"<br>"+
       "Tanggal : "+aman(t.waktu||"")+"<br>"+
       "Sales : "+aman(t.sales_nama||t.username||"")+
       (t.pembeli?"<br>Pembeli : "+aman(t.pembeli):"")+"</div>"+
-      "<div class='garis'></div>"+rincian+"<div class='garis'></div>"+
-      "<div class='baris'><span>Subtotal ("+(t.jumlah_buku||0)+
+      "<div class='struk-garis'></div>"+rincian+
+      "<div class='struk-garis'></div>"+
+      "<div class='struk-baris'><span>Subtotal ("+(t.jumlah_buku||0)+
       " buku)</span><span>"+rupiah(t.subtotal||0)+"</span></div>"+
-      "<div class='baris'><span>Diskon pameran "+
+      "<div class='struk-baris'><span>Diskon pameran "+
       (t.diskon_persen||0)+"%</span><span>−"+
       rupiah(t.diskon_rupiah||0)+"</span></div>"+
-      "<div class='baris total'><span>TOTAL</span><span>"+
+      "<div class='struk-baris struk-total'><span>TOTAL</span><span>"+
       rupiah(t.total||0)+"</span></div>"+
-      "<div class='baris'><span>"+aman(t.metode_bayar||"Tunai")+
+      "<div class='struk-baris'><span>"+aman(t.metode_bayar||"Tunai")+
       "</span><span>"+rupiah(t.uang_diterima||t.total||0)+"</span></div>"+
       ((t.kembalian||0)>0
-        ?"<div class='baris'><span>Kembalian</span><span>"+
+        ?"<div class='struk-baris'><span>Kembalian</span><span>"+
          rupiah(t.kembalian)+"</span></div>":"")+
-      "<div class='garis'></div><div class='tengah'>"+
+      "<div class='struk-garis'></div><div class='struk-tengah'>"+
       "Terima kasih sudah berbelanja.<br><b>Ilmu asli, buku asli.</b><br>"+
       "Simpan struk ini sebagai bukti pembelian."+
-      "<div class='barcode'>||||| || ||||| | ||||</div>"+
-      aman(t.no_transaksi)+"</div>"+
-      "<script>window.onload=function(){setTimeout(function(){"+
-      "window.print();},350);};<\/script></body></html>";
-    var url=URL.createObjectURL(new Blob([html],{type:"text/html"}));
-    var a=document.createElement("a");
-    a.href=url;a.target="_blank";a.rel="noopener";
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(function(){URL.revokeObjectURL(url);},60000);
+      "<div class='struk-barcode'>||||| || ||||| | ||||</div>"+
+      aman(t.no_transaksi)+"</div>";
+    var lama=document.getElementById("overlay-struk-pos");
+    if(lama)lama.remove();
+    var ov=document.createElement("div");
+    ov.id="overlay-struk-pos";
+    ov.innerHTML='<div class="kertas-struk-pos" id="kertas-struk-pos">'+
+      isi+"</div>"+
+      '<div class="aksi-struk-pos">'+
+      '<button class="tombol tombol-utama tombol-besar" id="btn-cetak-struk-pos" type="button">🖨 Cetak / Simpan PDF</button>'+
+      '<button class="tombol tombol-besar" id="btn-wa-struk-pos" type="button">Kirim ke WhatsApp'+
+      (t.whatsapp?" "+aman(t.whatsapp):"")+"</button>"+
+      '<button class="tombol tombol-besar" id="btn-tutup-struk-pos" type="button">✕ Tutup</button></div>';
+    document.body.appendChild(ov);
+    document.body.classList.add("sedang-scan");
+    document.getElementById("btn-tutup-struk-pos").onclick=function(){
+      ov.remove();document.body.classList.remove("sedang-scan");};
+    document.getElementById("btn-wa-struk-pos").onclick=function(){
+      kirimWaPos(t);};
+    document.getElementById("btn-cetak-struk-pos").onclick=function(){
+      window.print();};
   }
   document.getElementById("btn-scan-pos").onclick=function(){
     if(!wajibSalesPos())return;

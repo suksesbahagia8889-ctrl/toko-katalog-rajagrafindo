@@ -879,3 +879,24 @@ body.sedang-scan{overflow:hidden}
   .panel-bab,.bab-accordion.terbuka .panel-bab{transition:none!important}
   .panah-bab{transition:none!important}
 }
+#overlay-struk-pos{position:fixed;inset:0;z-index:1000;background:rgba(20,16,4,.72);
+  overflow:auto;padding:18px 12px 28px}
+.kertas-struk-pos{background:#fff;color:#111;width:min(92vw,340px);margin:0 auto;
+  padding:18px 16px;font-family:'Courier New',monospace;font-size:13.5px;
+  border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.struk-tengah{text-align:center}
+.struk-nama{font-size:17px;font-weight:900;letter-spacing:1px}
+.struk-garis{border-top:1px dashed #555;margin:10px 0}
+.struk-baris{display:flex;justify-content:space-between;gap:10px;line-height:1.55}
+.struk-judul{font-weight:700;line-height:1.45;margin-top:8px}
+.struk-total{font-size:16px;font-weight:900}
+.struk-barcode{text-align:center;font-size:26px;letter-spacing:4px;margin-top:8px}
+.aksi-struk-pos{width:min(92vw,340px);margin:14px auto 0;display:grid;gap:10px}
+@media print{
+  body:has(>#overlay-struk-pos)>*{display:none!important}
+  body:has(>#overlay-struk-pos)>#overlay-struk-pos{display:block!important;position:static;
+    background:#fff;padding:0;overflow:visible}
+  .aksi-struk-pos{display:none!important}
+  .kertas-struk-pos{box-shadow:none;width:72mm;margin:0 auto;padding:4mm 2mm}
+  @page{size:80mm auto;margin:4mm}
+}
