@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231l"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20261231m"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -254,6 +254,7 @@
         </select></label>
       <button class="tombol tombol-utama" id="btn-pdf-sample" type="button">📄 Buat PDF Bukti untuk Gudang</button>
       <button class="tombol tombol-utama" id="btn-wa-gudang" type="button">Kirim Link PDF ke Mas Slamet (WhatsApp)</button>
+      <button class="tombol tombol-utama" id="btn-bagikan-pdf-sample" type="button">📤 Bagikan PDF</button>
       <button class="tombol" id="btn-unduh-excel" type="button">⬇ Unduh Excel Sample</button>
     </div>
     <div class="bilah-massal" id="bilah-sample" hidden>
@@ -379,7 +380,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231l"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231m"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -1404,6 +1405,57 @@
       });
   }
   document.getElementById("btn-wa-gudang").onclick=kirimPdfGudang;
+  /* Bagikan PDF seperti Bagikan Link & QR Promo: file PDF ikut
+     terkirim lewat menu bagikan HP, teks + link unduh menyertai. */
+  function bagikanPdfSample(){
+    var bukti=htmlBuktiSample();
+    if(!bukti){
+      popupSimpan(false,"Tidak ada sample pada periode "+
+        labelPeriodeSample()+" untuk dibagikan");
+      return;
+    }
+    var btn=document.getElementById("btn-bagikan-pdf-sample");
+    btn.disabled=true;btn.textContent="Membuat PDF…";
+    var namaFile="spr-"+(sampleTarget||bukti.namaSales.toLowerCase()
+      .replace(/[^a-z0-9]+/g,"-"))+"-"+
+      tanggalHariIniSample()+".pdf";
+    apiToko("sample_pdf_link",{token:token,nama_file:namaFile,
+      folder_sales:bukti.namaSales,
+      html:bukti.html}).then(simpanToken).then(function(d){
+        btn.disabled=false;btn.textContent="📤 Bagikan PDF";
+        var teks="Assalamualaikum Mas Slamet, berikut bukti "+
+          "pengambilan sample promosi.\n\nSales: "+bukti.namaSales+
+          "\nPeriode: "+labelPeriodeSample()+"\nJumlah: "+
+          bukti.list.length+" buku\nTotal nilai: "+
+          rupiah(bukti.total)+"\n\nUnduh PDF-nya di sini:\n"+
+          d.url_unduh+"\n\nTerima kasih.";
+        var berkas=null;
+        try{
+          var biner=atob(d.pdf_base64||"");
+          var byte=new Uint8Array(biner.length);
+          for(var i=0;i<biner.length;i++)byte[i]=biner.charCodeAt(i);
+          berkas=new File([byte],d.nama_file||namaFile,
+            {type:"application/pdf"});
+        }catch(e){}
+        if(berkas&&navigator.canShare&&
+           navigator.canShare({files:[berkas]})){
+          return navigator.share({title:"Bukti Sample Promosi",
+            text:teks,url:d.url_unduh,files:[berkas]});
+        }
+        if(navigator.share){
+          return navigator.share({title:"Bukti Sample Promosi",
+            text:teks,url:d.url_unduh});
+        }
+        window.open("https://wa.me/"+WA_GUDANG+"?text="+
+          encodeURIComponent(teks),"_blank");
+      }).catch(function(e){
+        btn.disabled=false;btn.textContent="📤 Bagikan PDF";
+        if(e&&e.name==="AbortError")return;
+        popupSimpan(false,"Gagal membagikan PDF: "+e.message);
+      });
+  }
+  document.getElementById("btn-bagikan-pdf-sample").onclick=
+    bagikanPdfSample;
 
 
   /* Unduh Excel (.xls) dari data server yang sedang tampil. */
