@@ -1007,3 +1007,30 @@ body.sedang-scan{overflow:hidden}
 /* Keranjang pindah ke menu atas sebagai ikon; tombol melayang
    disembunyikan, sheet keranjang tetap dibuka dari ikon menu. */
 .keranjang-melayang{display:none!important}
+
+/* Checkout ringkas responsif seperti data dashboard:
+   huruf tidak terlalu besar, kartu rapat, tabel tidak meluber. */
+.halaman-checkout{font-size:15px;line-height:1.5}
+.halaman-checkout .bungkus{padding-left:14px;padding-right:14px}
+.halaman-checkout h1{font-size:30px;margin:14px 0 6px}
+.halaman-checkout h2{font-size:21px;margin:4px 0 8px}
+.halaman-checkout h3{font-size:17px}
+.halaman-checkout .profil-sales h1,
+.halaman-checkout .profil-sales h2{font-size:28px}
+.halaman-checkout .kartu{padding:16px;border-radius:18px}
+.halaman-checkout label{font-size:14px}
+.halaman-checkout input,.halaman-checkout select,
+.halaman-checkout textarea{font-size:15px;padding:10px 12px}
+.halaman-checkout table{font-size:14px}
+.halaman-checkout th,.halaman-checkout td{padding:8px 6px}
+.halaman-checkout .tombol{font-size:14.5px;padding:10px 16px}
+.halaman-checkout .tombol-besar{font-size:16px;padding:13px 18px;width:100%}
+.halaman-checkout .pilihan-mode{padding:12px;gap:10px}
+.halaman-checkout .baris{flex-wrap:wrap}
+.halaman-checkout .menu-sales-tombol{font-size:15px;padding:12px 8px}
+@media(max-width:640px){
+  .halaman-checkout h1{font-size:26px}
+  .halaman-checkout .profil-sales h1,
+  .halaman-checkout .profil-sales h2{font-size:24px}
+  .halaman-checkout .kartu{padding:14px}
+}
