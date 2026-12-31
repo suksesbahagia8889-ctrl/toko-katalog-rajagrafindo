@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231r"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20261231s"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -318,6 +318,45 @@
     <div id="daftar-absensi">Memuat…</div>
     </div></div></div>
   </section>
+
+  <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-label">
+    <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-label" aria-expanded="false" aria-controls="panel-label">
+      <span class="judul-bab">Label Pengiriman</span>
+      <span class="ringkasan-bab" id="ringkasan-bab-label">A4 · 8 label</span>
+      <span class="panah-bab" aria-hidden="true"></span></button></h2>
+    <div class="panel-bab" id="panel-label" role="region" aria-labelledby="kepala-label" aria-hidden="true" inert>
+    <div class="panel-bab-dalam"><div class="panel-bab-isi">
+    <p><small>Pengirim otomatis nama dan nomor telepon sales,
+    alamat kantor Bandung. Pilih ukuran kertas, jumlah label
+    per lembar terhitung yang paling pas dan tetap terbaca.</small></p>
+    <div id="pilih-sales-label"></div>
+    <label>Nama penerima <input id="label-nama" autocomplete="name"></label>
+    <label>Alamat penerima <textarea id="label-alamat" rows="2"></textarea></label>
+    <label>No. HP penerima <input id="label-hp" inputmode="tel" placeholder="08xxxxxxxxxx"></label>
+    <label>Jumlah label <input id="label-jumlah" type="number" value="8" min="1"></label>
+    <div class="filter-periode" id="label-kertas" role="group" aria-label="Ukuran kertas"></div>
+    <div class="baris" id="label-custom-kertas" style="flex-wrap:wrap" hidden>
+      <label style="margin:0">Lebar kertas (mm)
+        <input id="label-lebar-kertas" type="number" value="210"></label>
+      <label style="margin:0">Tinggi kertas (mm)
+        <input id="label-tinggi-kertas" type="number" value="297"></label>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center">
+      <input type="checkbox" id="label-custom-ukuran" style="width:auto">
+      Ukuran label custom</label>
+    <div class="baris" id="label-custom-box" style="flex-wrap:wrap" hidden>
+      <label style="margin:0">Lebar label (mm)
+        <input id="label-lebar" type="number" value="100"></label>
+      <label style="margin:0">Tinggi label (mm)
+        <input id="label-tinggi" type="number" value="70"></label>
+    </div>
+    <div class="ringkasan-filter" id="label-info"></div>
+    <div id="label-pratinjau" style="background:#fff;border:1px solid #e8d9a8;
+      border-radius:8px;padding:8px"></div>
+    <p><button class="tombol tombol-utama tombol-besar" id="btn-cetak-label"
+      type="button">🖨 Cetak / Simpan PDF Label</button></p>
+    </div></div></div>
+  </section>
   <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-akun-gudang" hidden>
     <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-akun-gudang" aria-expanded="false" aria-controls="panel-akun-gudang">
       <span class="judul-bab">Akun Admin Gudang</span>
@@ -379,7 +418,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231r"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231s"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -417,6 +456,7 @@
     ["bagian-karya","📚","Hasil Karya","karya"],
     ["bagian-sample","🎁","Sample Promosi","sample"],
     ["bagian-absensi","🤳","Foto Absensi","absensi"],
+    ["bagian-label","🏷️","Label Pengiriman","label"],
     ["bagian-akun-gudang","🏬","Admin Gudang","akun-gudang"],
     ["bagian-profil","👤","Profil Sales","profil"],
     ["bagian-password","🔐","Kata Sandi","password"]
@@ -3164,6 +3204,145 @@
     if(e.key==="Enter")document.getElementById("btn-isbn-manual").click();});
 
   /* Keluar sekarang ikon di menu utama atas, sejajar ikon masuk. */
+
+  /* ---------- Label Pengiriman ---------- */
+  var kertasLabel={A4:[210,297],F4:[215,330],B5:[176,250],
+    A5:[148,210],A6:[105,148],Letter:[216,279],Legal:[216,356],
+    Custom:[210,297]};
+  var kertasLabelAktif="A4",salesLabel="";
+  function pengirimLabel(){
+    var daftar=(window.KONFIG_TOKO&&window.KONFIG_TOKO.sales)||[];
+    var slug=peranSaya==="sales"?usernameSaya:
+      (salesLabel||"ahmad-fauzi");
+    var s=daftar.filter(function(x){return x.slug===slug;})[0]||{};
+    var hp=String(s.whatsapp||"");
+    if(hp.indexOf("62")===0)hp="0"+hp.slice(2);
+    return {nama:s.nama||slug,hp:hp};
+  }
+  function hitungLabel(){
+    var W=kertasLabelAktif==="Custom"
+      ?Number(document.getElementById("label-lebar-kertas").value)||210
+      :kertasLabel[kertasLabelAktif][0];
+    var H=kertasLabelAktif==="Custom"
+      ?Number(document.getElementById("label-tinggi-kertas").value)||297
+      :kertasLabel[kertasLabelAktif][1];
+    var margin=5,jarak=4,kolom,baris,lebar,tinggi;
+    if(document.getElementById("label-custom-ukuran").checked){
+      lebar=Number(document.getElementById("label-lebar").value)||100;
+      tinggi=Number(document.getElementById("label-tinggi").value)||70;
+      kolom=Math.max(1,Math.floor((W-margin*2+jarak)/(lebar+jarak)));
+      baris=Math.max(1,Math.floor((H-margin*2+jarak)/(tinggi+jarak)));
+    }else{
+      kolom=Math.max(1,Math.floor((W-margin*2+jarak)/(85+jarak)));
+      baris=Math.max(1,Math.floor((H-margin*2+jarak)/(55+jarak)));
+      lebar=Math.floor((W-margin*2-jarak*(kolom-1))/kolom);
+      tinggi=Math.floor((H-margin*2-jarak*(baris-1))/baris);
+    }
+    return {W:W,H:H,kolom:kolom,baris:baris,lebar:lebar,tinggi:tinggi,
+      per:kolom*baris,margin:margin,jarak:jarak};
+  }
+  function isiLabelHtml(){
+    var pengirim=pengirimLabel();
+    return "<strong>Kepada: "+
+      aman(document.getElementById("label-nama").value||"-")+"</strong><br>"+
+      aman(document.getElementById("label-alamat").value||"-")+"<br>"+
+      "HP: "+aman(document.getElementById("label-hp").value||"-")+
+      '<hr style="border:0;border-top:1px solid #e8d9a8;margin:5px 0">'+
+      '<span style="color:#8a6d1d">Pengirim: Rajagrafindo Persada · '+
+      aman(pengirim.nama)+"<br>HP: "+aman(pengirim.hp||"-")+"<br>"+
+      "Jl. Kurdi Timur No. 6, Astanaanyar, Kota Bandung 40243</span>";
+  }
+  function gambarLabel(){
+    var pilih=document.getElementById("pilih-sales-label");
+    if(peranSaya!=="sales"&&!pilih.innerHTML){
+      var daftar=(window.KONFIG_TOKO&&window.KONFIG_TOKO.sales)||[];
+      pilih.innerHTML="<label>Pengirim (sales) <select id='sales-label'>"+
+        daftar.map(function(x){
+          return "<option value='"+aman(x.slug)+"'>"+aman(x.nama)+
+            "</option>";}).join("")+"</select></label>";
+      salesLabel="ahmad-fauzi";
+      document.getElementById("sales-label").onchange=function(){
+        salesLabel=this.value;gambarLabel();};
+    }
+    document.getElementById("label-kertas").innerHTML=
+      Object.keys(kertasLabel).map(function(k){
+        return '<button type="button" class="chip-periode'+
+          (k===kertasLabelAktif?" aktif":"")+
+          '" data-kertas-label="'+k+'">'+k+"</button>";
+      }).join("");
+    document.querySelectorAll("[data-kertas-label]").forEach(function(b){
+      b.onclick=function(){kertasLabelAktif=b.dataset.kertasLabel;
+        gambarLabel();};});
+    document.getElementById("label-custom-kertas").hidden=
+      kertasLabelAktif!=="Custom";
+    document.getElementById("label-custom-box").hidden=
+      !document.getElementById("label-custom-ukuran").checked;
+    var h=hitungLabel();
+    var jumlah=Math.max(1,
+      Number(document.getElementById("label-jumlah").value)||1);
+    ringkasanBab("label",kertasLabelAktif+" · "+h.per+" label");
+    document.getElementById("label-info").innerHTML=
+      "<span><strong>"+kertasLabelAktif+"</strong> ("+h.W+" × "+h.H+
+      " mm)</span><span>"+h.kolom+" × "+h.baris+" = <strong>"+h.per+
+      " label/lembar</strong></span><span>±"+h.lebar+" × "+h.tinggi+
+      " mm</span><span>"+jumlah+" label = <strong>"+
+      Math.ceil(jumlah/h.per)+" lembar</strong></span>";
+    var sel="";
+    for(var i=0;i<h.per;i++)
+      sel+='<div style="border:1.5px dashed #b98a16;border-radius:8px;'+
+        'padding:7px;color:#222;font-size:10.5px;line-height:1.4;'+
+        'min-height:70px">'+
+        (i<jumlah?isiLabelHtml():'<span style="color:#bbb">kosong</span>')+
+        "</div>";
+    document.getElementById("label-pratinjau").innerHTML=
+      '<div style="display:grid;grid-template-columns:repeat('+
+      h.kolom+',1fr);gap:6px">'+sel+"</div>";
+  }
+  ["label-nama","label-alamat","label-hp","label-jumlah",
+   "label-lebar-kertas","label-tinggi-kertas","label-lebar",
+   "label-tinggi"].forEach(function(id){
+    document.getElementById(id).addEventListener("input",gambarLabel);});
+  document.getElementById("label-custom-ukuran")
+    .addEventListener("change",gambarLabel);
+  document.getElementById("btn-cetak-label").onclick=function(){
+    if(!document.getElementById("label-nama").value.trim()||
+       !document.getElementById("label-alamat").value.trim()){
+      popupSimpan(false,"Isi nama dan alamat penerima dulu.");return;
+    }
+    var h=hitungLabel();
+    var jumlah=Math.max(1,
+      Number(document.getElementById("label-jumlah").value)||1);
+    var lembar=Math.ceil(jumlah/h.per),halaman="";
+    for(var l=0;l<lembar;l++){
+      var sel="";
+      for(var i=0;i<h.per;i++){
+        var idx=l*h.per+i;
+        sel+='<div class="label">'+
+          (idx<jumlah?isiLabelHtml():"")+"</div>";
+      }
+      halaman+='<div class="lembar">'+sel+"</div>";
+    }
+    var w=window.open("","_blank");
+    if(!w){popupSimpan(false,"Izinkan popup untuk mencetak label.");return;}
+    w.document.write("<!DOCTYPE html><html><head><meta charset='utf-8'>"+
+      "<title>Label Pengiriman</title><style>"+
+      "@page{size:"+h.W+"mm "+h.H+"mm;margin:0}"+
+      "body{margin:0;font-family:Arial,sans-serif}"+
+      ".lembar{width:"+h.W+"mm;height:"+h.H+"mm;padding:"+h.margin+
+      "mm;box-sizing:border-box;display:grid;grid-template-columns:"+
+      "repeat("+h.kolom+","+h.lebar+"mm);grid-template-rows:"+
+      "repeat("+h.baris+","+h.tinggi+"mm);gap:"+h.jarak+"mm;"+
+      "page-break-after:always}"+
+      ".label{border:1.2px dashed #b98a16;border-radius:3mm;"+
+      "padding:3mm;box-sizing:border-box;font-size:10pt;"+
+      "line-height:1.4;overflow:hidden}"+
+      "</style></head><body>"+halaman+
+      "<script>window.onload=function(){window.print();}<\/script>"+
+      "</body></html>");
+    w.document.close();
+  };
+  gambarLabel();
+
   muat();
 })();
 </script>
