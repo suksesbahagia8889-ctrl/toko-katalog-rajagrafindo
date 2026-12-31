@@ -2191,6 +2191,11 @@
       }else{
         absensiTarget=usernameSaya;
       }
+      /* Pilih dari Galeri hanya untuk Ahmad Fauzi dan Admin;
+         sales lain wajib foto langsung dari kamera. */
+      var bolehGaleri=peranSaya==="admin"||
+        usernameSaya==="ahmad-fauzi";
+      document.getElementById("btn-galeri-absensi").hidden=!bolehGaleri;
       gambarAbsensi();ambilLokasiAbsensi();
     }).catch(function(e){
       document.getElementById("daftar-absensi").textContent=e.message;
