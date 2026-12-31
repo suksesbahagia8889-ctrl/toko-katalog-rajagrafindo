@@ -1109,8 +1109,8 @@
     }
     var btn=document.getElementById("btn-wa-gudang");
     btn.disabled=true;btn.textContent="Membuat link PDF…";
-    var namaFile="bukti-sample-"+bukti.namaSales.toLowerCase()
-      .replace(/[^a-z0-9]+/g,"-")+"-"+
+    var namaFile="spr-"+(sampleTarget||bukti.namaSales.toLowerCase()
+      .replace(/[^a-z0-9]+/g,"-"))+"-"+
       tanggalHariIniSample()+".pdf";
     apiToko("sample_pdf_link",{token:token,nama_file:namaFile,
       html:bukti.html}).then(simpanToken).then(function(d){
