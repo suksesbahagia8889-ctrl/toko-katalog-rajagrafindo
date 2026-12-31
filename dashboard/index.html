@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231s"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20261231t"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -418,7 +418,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231s"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231t"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -3214,6 +3214,8 @@
     var daftar=(window.KONFIG_TOKO&&window.KONFIG_TOKO.sales)||[];
     var slug=peranSaya==="sales"?usernameSaya:
       (salesLabel||"ahmad-fauzi");
+    if(slug==="slamet-radian")
+      return {nama:"Slamet Radian",hp:"0818-0929-5111"};
     var s=daftar.filter(function(x){return x.slug===slug;})[0]||{};
     var hp=String(s.whatsapp||"");
     if(hp.indexOf("62")===0)hp="0"+hp.slice(2);
@@ -3256,10 +3258,12 @@
     var pilih=document.getElementById("pilih-sales-label");
     if(peranSaya!=="sales"&&!pilih.innerHTML){
       var daftar=(window.KONFIG_TOKO&&window.KONFIG_TOKO.sales)||[];
-      pilih.innerHTML="<label>Pengirim (sales) <select id='sales-label'>"+
+      pilih.innerHTML="<label>Pengirim <select id='sales-label'>"+
         daftar.map(function(x){
           return "<option value='"+aman(x.slug)+"'>"+aman(x.nama)+
-            "</option>";}).join("")+"</select></label>";
+            "</option>";}).join("")+
+        "<option value='slamet-radian'>Slamet Radian</option>"+
+        "</select></label>";
       salesLabel="ahmad-fauzi";
       document.getElementById("sales-label").onchange=function(){
         salesLabel=this.value;gambarLabel();};
