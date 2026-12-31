@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231u">
+<link rel="stylesheet" href="../assets/gaya.css?v=20261231v">
 <style>
 .halaman-haki{font-size:15px}
 .halaman-haki h1{font-size:32px;margin:16px 0 6px}
@@ -73,7 +73,13 @@
         <strong style="color:#b98a16">Unggah</strong>
         <input type="file" id="file-pernyataan" accept="application/pdf"></label>
       <label class="dokumen-haki"><span style="font-size:22px">📄</span>
-        <span style="flex:1"><strong>4. Naskah Lengkap</strong><br>
+        <span style="flex:1"><strong>4. Surat Permohonan Soft File Buku</strong>
+        (sudah diisi dan ditandatangani)<br>
+        <span class="nama-file" id="nama-permohonan">Ketuk untuk pilih file PDF</span></span>
+        <strong style="color:#b98a16">Unggah</strong>
+        <input type="file" id="file-permohonan" accept="application/pdf"></label>
+      <label class="dokumen-haki"><span style="font-size:22px">📄</span>
+        <span style="flex:1"><strong>5. Naskah Lengkap</strong><br>
         <span class="nama-file" id="nama-naskah">Ketuk untuk pilih file PDF</span></span>
         <strong style="color:#b98a16">Unggah</strong>
         <input type="file" id="file-naskah" accept="application/pdf"></label>
@@ -86,7 +92,7 @@
   </section>
   <footer>PT RajaGrafindo Persada — penerbit &amp; percetakan buku sejak 1980.</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231u"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231v"></script>
 <script>
 (function(){
   var sales=salesAktif();
@@ -171,7 +177,7 @@
     cetakSurat("Surat Pernyataan Hak Cipta",suratPernyataan());};
   document.getElementById("btn-surat-softfile").onclick=function(){
     cetakSurat("Surat Permohonan Soft File Buku",suratSoftFile());};
-  ["ktp","npwp","pernyataan","naskah"].forEach(function(k){
+  ["ktp","npwp","pernyataan","permohonan","naskah"].forEach(function(k){
     document.getElementById("file-"+k).onchange=function(){
       var f=this.files[0];
       document.getElementById("nama-"+k).textContent=f
@@ -202,14 +208,15 @@
     }
     btn.disabled=true;btn.textContent="Mengirim pendaftaran…";
     Promise.all([bacaFile("file-ktp"),bacaFile("file-npwp"),
-      bacaFile("file-pernyataan"),bacaFile("file-naskah")])
+      bacaFile("file-pernyataan"),bacaFile("file-permohonan"),
+      bacaFile("file-naskah")])
     .then(function(dok){
       return apiToko("haki_kirim",{sales:sales.slug,
         nama:v("haki-nama"),nik:v("haki-nik"),alamat:v("haki-alamat"),
         email:v("haki-email"),npwp:v("haki-npwp"),hp:v("haki-hp"),
         judul:v("haki-judul"),tahun_terbit:v("haki-tahun"),
         institusi:v("haki-institusi"),tanggal_surat:v("haki-tanggal"),
-        dokumen:{ktp:dok[0],npwp:dok[1],pernyataan:dok[2],naskah:dok[3]}});
+        dokumen:{ktp:dok[0],npwp:dok[1],pernyataan:dok[2],permohonan:dok[3],naskah:dok[4]}});
     }).then(function(d){
       btn.textContent="Kirim Pendaftaran HAKI";btn.disabled=false;
       document.getElementById("hasil-haki").innerHTML=
