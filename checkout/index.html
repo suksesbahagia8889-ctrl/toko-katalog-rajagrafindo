@@ -3,7 +3,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Checkout — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css"></head>
+<link rel="stylesheet" href="../assets/gaya.css">
+<style>
+/* Angka total bergulir: lebar digit tetap supaya tidak goyang */
+.angka-gulir{font-variant-numeric:tabular-nums}
+</style></head>
 <body data-akar="../"><div id="menu"></div>
 <main class="bungkus bungkus-sempit">
   <div id="profil"></div>
@@ -120,6 +124,63 @@
     return mode==="ongkir"&&layananDipilih?layananDipilih.tarif:0;
   }
 
+  /* ---------- Angka bergulir (rolling numbers) ----------
+     Total buku, ongkir, dan TOTAL BAYAR bergulir dari angka yang
+     sedang tampil ke angka baru tiap qty/mode/kurir berubah.
+     Format rupiah penuh, angka akhir persis. Render pertama dan
+     prefers-reduced-motion: langsung angka akhir. Ongkir yang
+     masih menunggu alamat tetap teks (target null), lalu bergulir
+     dari 0 begitu tarifnya tampil. */
+  var nilaiTampil={buku:null,ongkir:null,total:null};
+  var gulirPertama=true,animGulir=null;
+  function teksAwal(kunci,target){
+    return rupiah(Math.round(gulirPertama?target:
+      (nilaiTampil[kunci]==null?0:nilaiTampil[kunci])));
+  }
+  function gulirkan(target){
+    var kunci=["buku","ongkir","total"];
+    if(animGulir){cancelAnimationFrame(animGulir);animGulir=null;}
+    function tulis(nilai){
+      kunci.forEach(function(k){
+        if(nilai[k]==null)return;
+        document.querySelectorAll('[data-gulir="'+k+'"]').forEach(function(el){
+          el.textContent=rupiah(Math.round(nilai[k]));});
+      });
+    }
+    var dari={},perlu=false;
+    kunci.forEach(function(k){
+      dari[k]=gulirPertama?target[k]:
+        (nilaiTampil[k]==null?0:nilaiTampil[k]);
+      if(target[k]!=null&&dari[k]!==target[k])perlu=true;
+    });
+    gulirPertama=false;
+    var kurangiGerak=window.matchMedia&&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(!perlu||kurangiGerak||!window.requestAnimationFrame){
+      kunci.forEach(function(k){nilaiTampil[k]=target[k];});
+      tulis(target);return;
+    }
+    var mulai=null,durasi=650;
+    function langkah(waktu){
+      if(!mulai)mulai=waktu;
+      var p=Math.min((waktu-mulai)/durasi,1);
+      var halus=1-Math.pow(1-p,3); /* ease-out */
+      var kini={};
+      kunci.forEach(function(k){
+        kini[k]=target[k]==null?null:dari[k]+(target[k]-dari[k])*halus;
+        nilaiTampil[k]=kini[k];
+      });
+      tulis(kini);
+      if(p<1){animGulir=requestAnimationFrame(langkah);}
+      else{
+        animGulir=null;
+        kunci.forEach(function(k){nilaiTampil[k]=target[k];});
+        tulis(target); /* angka akhir persis */
+      }
+    }
+    animGulir=requestAnimationFrame(langkah);
+  }
+
   function gambarKeranjang(){
     var isi=isiKeranjang(),sb=subtotalBerat();
     var html=isi.length?
@@ -139,7 +200,8 @@
         encodeURIComponent(sales.slug)+'">Kembali ke katalog '+aman(sales.nama)+"</a></p>";
     document.getElementById("isi-keranjang").innerHTML=html;
     document.getElementById("ringkasan").innerHTML=isi.length?
-      "<p><strong>Total buku: "+rupiah(sb.subtotal)+"</strong> · Total berat "+
+      '<p><strong>Total buku: <span class="angka-gulir" data-gulir="buku">'+
+      teksAwal("buku",sb.subtotal)+"</span></strong> · Total berat "+
       sb.berat.toLocaleString("id-ID")+" gram (dihitung "+
       Math.max(1,Math.ceil(sb.berat/1000))+" kg)</p>":"";
     var ket=document.getElementById("keterangan-ekspedisi");
@@ -175,6 +237,7 @@
     var sb=hasilAkhir?{subtotal:hasilAkhir.subtotal}:subtotalBerat();
     var ongkir=hasilAkhir?hasilAkhir.ongkir:ongkirTerpilih();
     var total=hasilAkhir?hasilAkhir.total:sb.subtotal+ongkir;
+    var ongkirAngka=mode==="ongkir"&&(layananDipilih||hasilAkhir);
     var barisOngkir=mode==="diantar"?
       '<span class="label-total">Pengiriman</span>'+
       '<strong class="angka-total">Diantar '+aman(sales.nama)+' · Tanpa ongkir</strong>':
@@ -182,16 +245,20 @@
         ' <small>'+aman(labelLayanan(layananDipilih))+
         (ongkirPerkiraan?" · perkiraan zona":"")+"</small>":"")+"</span>"+
       '<strong class="angka-total">'+
-        (layananDipilih||hasilAkhir?rupiah(ongkir):"menunggu alamat")+"</strong>";
+        (ongkirAngka?'<span class="angka-gulir" data-gulir="ongkir">'+
+          teksAwal("ongkir",ongkir)+"</span>":"menunggu alamat")+"</strong>";
     document.getElementById("total-akhir").innerHTML=
       '<div class="baris-total"><span class="label-total">Total buku</span>'+
-        '<strong class="angka-total">'+rupiah(sb.subtotal)+"</strong></div>"+
+        '<strong class="angka-total"><span class="angka-gulir" data-gulir="buku">'+
+        teksAwal("buku",sb.subtotal)+"</span></strong></div>"+
       '<div class="baris-total">'+barisOngkir+"</div>"+
       '<div class="total-pita-checkout"><span>TOTAL BAYAR</span>'+
-        '<span class="angka-total">'+rupiah(total)+"</span></div>"+
+        '<span class="angka-total"><span class="angka-gulir" data-gulir="total">'+
+        teksAwal("total",total)+"</span></span></div>"+
       (mode==="ongkir"&&ongkirPerkiraan&&layananDipilih&&!hasilAkhir?
         '<p class="catatan-total"><small>Ongkir perkiraan zona, dikonfirmasi '+
         aman(sales.nama)+" sebelum pembayaran.</small></p>":"");
+    gulirkan({buku:sb.subtotal,ongkir:ongkirAngka?ongkir:null,total:total});
   }
 
   /* ---------- Alamat bertingkat otomatis dari backend ---------- */

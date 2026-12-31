@@ -795,3 +795,44 @@ body.sedang-scan{overflow:hidden}
   .ringkasan-sample strong{font-size:21px}
 }
 @media(prefers-reduced-motion:reduce){.bingkai-barcode span{animation:none}}
+
+/* Dashboard accordion: bab kartu buka/tutup, satu terbuka.
+   Kepala = tombol (judul + ringkasan angka + panah), panel
+   dianimasikan grid-template-rows 0fr -> 1fr. */
+.halaman-dashboard .bab-accordion{padding:0}
+.halaman-dashboard .kepala-bab{margin:0}
+.tombol-kepala-bab{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;
+  width:100%;min-height:66px;padding:18px 22px;background:none;border:0;
+  border-radius:20px;cursor:pointer;font:inherit;text-align:left;color:var(--tinta)}
+.tombol-kepala-bab:hover{background:#fffaf0}
+.tombol-kepala-bab:focus-visible{outline:3px solid var(--emas-terang);outline-offset:-3px}
+.judul-bab{flex:1 1 220px;min-width:0;line-height:1.2}
+.ringkasan-bab{flex:0 1 auto;max-width:100%;font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  font-size:15px;font-weight:800;line-height:1.35;color:var(--emas-gelap);
+  background:#fff8e1;border:1.5px solid var(--garis);border-radius:999px;
+  padding:5px 14px;overflow-wrap:anywhere}
+.panah-bab{flex:0 0 auto;width:12px;height:12px;margin-right:4px;
+  border-right:3.5px solid var(--emas-gelap);border-bottom:3.5px solid var(--emas-gelap);
+  transform:rotate(45deg);transition:transform .4s ease}
+.bab-accordion.terbuka .panah-bab{transform:rotate(225deg)}
+.bab-accordion.terbuka .tombol-kepala-bab{border-bottom:1.5px dashed var(--garis);
+  border-radius:20px 20px 0 0}
+.panel-bab{display:grid;grid-template-rows:0fr;visibility:hidden;
+  transition:grid-template-rows .45s ease,visibility 0s linear .45s}
+.bab-accordion.terbuka .panel-bab{grid-template-rows:1fr;visibility:visible;
+  transition:grid-template-rows .45s ease,visibility 0s}
+.panel-bab-dalam{overflow:hidden;min-height:0}
+.panel-bab-isi{padding:6px 22px 22px}
+.tombol-batal-scan{border-color:#e5a3a3;color:#8f1d1d}
+.tombol-batal-scan:hover,.tombol-batal-scan:focus-visible,.tombol-batal-scan:active{
+  background:#b3261e;color:#fff;border-color:transparent}
+@media(max-width:760px){
+  .tombol-kepala-bab{min-height:60px;padding:15px 14px;gap:8px 10px}
+  .judul-bab{flex-basis:170px}
+  .ringkasan-bab{font-size:14px;padding:4px 11px}
+  .panel-bab-isi{padding:4px 14px 18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .panel-bab,.bab-accordion.terbuka .panel-bab{transition:none!important}
+  .panah-bab{transition:none!important}
+}

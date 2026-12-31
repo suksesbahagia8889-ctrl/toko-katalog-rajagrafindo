@@ -8,6 +8,60 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/gaya.css">
+<style>
+/* Cetak buku: split hero + split-flap + spotlight emas.
+   Inline khusus halaman ini; isi di bawah hero tidak berubah. */
+.hero-cetak{position:relative;overflow:hidden;margin-top:30px;
+  border:1px solid var(--garis);border-radius:30px;
+  background:linear-gradient(135deg,#fffdf4,#faf0d2 58%,#f3e2ac);
+  box-shadow:var(--bayangan);padding:clamp(26px,4.5vw,52px)}
+.hero-cetak::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(420px circle at var(--sx,72%) var(--sy,28%),
+    rgba(238,210,124,.55),rgba(238,210,124,.16) 42%,transparent 68%);
+  transition:opacity .3s ease}
+.hero-dalam{position:relative;display:grid;grid-template-columns:1.12fr .88fr;
+  gap:clamp(24px,4vw,54px);align-items:center}
+.hero-kiri .cetak-kepala{text-align:left;margin-top:0}
+.hero-kiri .kicker{text-align:left}
+.hero-kiri .cetak-kepala h1{margin-left:0}
+.hero-kiri .garis-berlian{justify-content:flex-start}
+.hero-kiri .cetak-hook,.hero-kiri .cetak-lead{margin-left:0}
+.papan-flap{margin:24px 0 4px;font-family:"Playfair Display",serif;
+  font-weight:800;font-size:clamp(21px,3.1vw,32px);line-height:1.55}
+.papan-flap .kata{display:inline-block;white-space:nowrap;margin-right:.34em}
+.papan-flap .huruf{display:inline-block;min-width:.66em;text-align:center;
+  padding:.04em .05em;margin:0 .015em;border-radius:6px;color:#f5df8e;
+  background:linear-gradient(180deg,#3a2d08 49%,#241b03 50%,#33270a);
+  box-shadow:inset 0 -1px 0 rgba(245,223,142,.35),0 4px 10px rgba(60,44,4,.25)}
+.papan-flap .huruf.aksen{color:#fff;background:linear-gradient(180deg,#b98a16 49%,#8a6d1c 50%,#a37f14)}
+.hero-visual{position:relative;min-height:340px;display:grid;place-items:center}
+.tumpuk-buku{position:relative;width:min(320px,82%);aspect-ratio:3/3.7}
+.buku-hero{position:absolute;inset:0;border-radius:10px 22px 22px 10px;
+  padding:30px 28px;color:#fff;box-shadow:0 30px 60px rgba(90,64,8,.35);
+  display:flex;flex-direction:column;gap:10px}
+.buku-hero::before{content:"";position:absolute;left:14px;top:0;bottom:0;
+  width:2px;background:rgba(255,255,255,.45)}
+.buku-hero small{letter-spacing:.24em;font-weight:800;text-transform:uppercase}
+.buku-hero strong{font-family:"Playfair Display",serif;font-size:34px;line-height:1.15}
+.buku-hero span{line-height:1.6;opacity:.92}
+.buku-hero.belakang{transform:rotate(-8deg) translate(-34px,14px);
+  background:linear-gradient(150deg,#7a5c10,#b98a16)}
+.buku-hero.tengah{transform:rotate(5deg) translate(30px,6px);
+  background:linear-gradient(150deg,#2e4a3a,#1e7a34)}
+.buku-hero.depan{background:linear-gradient(150deg,#3a2d08,#8a6d1c)}
+.lencana-hero{position:absolute;right:2%;bottom:6%;z-index:2;background:#fff;
+  border:1px solid var(--garis);border-radius:18px;padding:12px 16px;
+  box-shadow:0 18px 40px rgba(120,90,20,.28);font-weight:800;line-height:1.45}
+.lencana-hero b{color:var(--emas-gelap)}
+@media(max-width:820px){
+  .hero-dalam{grid-template-columns:1fr}
+  .hero-visual{min-height:300px;order:2}
+  .papan-flap{font-size:clamp(19px,5.6vw,26px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-cetak::before{transition:none}
+}
+</style>
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)
 document.documentElement.classList.add("anim-siap");</script></head>
 <body data-akar="../"><div id="menu"></div>
@@ -18,20 +72,44 @@ document.documentElement.classList.add("anim-siap");</script></head>
        dibuka polos tanpa sales -> Beranda Pilih Sales -->
   <div id="profil"></div>
 
-  <div class="cetak-kepala naik">
-    <p class="kicker">Layanan Penerbitan &amp; Percetakan Buku</p>
-    <h1>Cetak Buku <span class="teks-emas">Profesional</span></h1>
-    <div class="garis-berlian" aria-hidden="true">
-      <span class="garis-sisi"></span><span class="berlian"></span><span class="garis-sisi"></span>
+  <!-- Split hero: hook + split-flap di kiri, visual buku di kanan
+       (desktop); menumpuk di mobile. Spotlight emas mengikuti
+       kursor/jari. Narasi existing dipertahankan utuh. -->
+  <section class="hero-cetak naik" id="hero-cetak">
+   <div class="hero-dalam">
+    <div class="hero-kiri">
+     <div class="cetak-kepala">
+      <p class="kicker">Layanan Penerbitan &amp; Percetakan Buku</p>
+      <h1>Cetak Buku <span class="teks-emas">Profesional</span></h1>
+      <div class="garis-berlian" aria-hidden="true">
+        <span class="garis-sisi"></span><span class="berlian"></span><span class="garis-sisi"></span>
+      </div>
+      <p class="papan-flap" id="papan-flap"
+        aria-label="Mereka sudah cetak buku di kami, kamu kapan?">Mereka sudah cetak buku di kami, kamu kapan?</p>
+      <p class="cetak-hook">Mau bikin naskah buku tapi bingung mulai dari mana? Sudah
+      punya naskah, bingung mau cetak di mana — takut hasilnya tidak memuaskan?</p>
+      <p class="cetak-lead">Anda datang di tempat yang tepat dan terpercaya untuk
+      mencetak dan menerbitkan buku. PT RajaGrafindo Persada memberikan layanan
+      terbaik dalam semua jenis penerbitan dan percetakan buku serta layanan
+      pascaterbitnya — <b>Layanan Pustaka Terintegrasi</b>. Agar semakin
+      meyakinkan, baca dulu penawarannya.</p>
+     </div>
     </div>
-    <p class="cetak-hook">Mau bikin naskah buku tapi bingung mulai dari mana? Sudah
-    punya naskah, bingung mau cetak di mana — takut hasilnya tidak memuaskan?</p>
-    <p class="cetak-lead">Anda datang di tempat yang tepat dan terpercaya untuk
-    mencetak dan menerbitkan buku. PT RajaGrafindo Persada memberikan layanan
-    terbaik dalam semua jenis penerbitan dan percetakan buku serta layanan
-    pascaterbitnya — <b>Layanan Pustaka Terintegrasi</b>. Agar semakin
-    meyakinkan, baca dulu penawarannya.</p>
-  </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="tumpuk-buku">
+        <div class="buku-hero belakang"><small>Rajagrafindo Persada</small>
+          <strong>Karya Anda</strong><span>Terbit resmi, ber-ISBN.</span></div>
+        <div class="buku-hero tengah"><small>Sejak 1980</small>
+          <strong>Naskah Jadi Buku</strong><span>Desain cover &amp; layout gratis.</span></div>
+        <div class="buku-hero depan"><small>Layanan Pustaka Terintegrasi</small>
+          <strong>Nama Anda di Sampul Berikutnya</strong>
+          <span>Reguler · Co-Publishing · Print on Demand</span></div>
+      </div>
+      <div class="lencana-hero">Anggota <b>IKAPI</b> 109/DKI/88<br>
+        <b>11 perwakilan</b> se-Indonesia</div>
+    </div>
+   </div>
+  </section>
 
   <h2 class="judul-seksi geser-naik">Pilihan Layanan Kerja Sama</h2>
   <div class="garis-emas garis-scroll" style="max-width:420px;margin:8px auto 0"></div>
@@ -194,6 +272,82 @@ document.documentElement.classList.add("anim-siap");</script></head>
   tombol.href=tautanWa;
   tombol.textContent="Saya Mau Konsultasi — Hubungi "+sales.nama;
   document.getElementById("info-konsultasi").textContent="";
+
+  /* Split hero: spotlight cahaya emas mengikuti kursor/jari,
+     dan headline split-flap papan bandara yang berganti huruf
+     lalu mengunci ke kalimat hook, berulang halus. Kurangi-gerak:
+     teks utuh tampil diam, spotlight tetap di posisi awal. */
+  (function heroCetak(){
+    var hero=document.getElementById("hero-cetak");
+    var papan=document.getElementById("papan-flap");
+    if(!hero||!papan)return;
+    var kurangiGerak=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(!kurangiGerak){
+      var gerakSpot=function(e){
+        var r=hero.getBoundingClientRect();
+        var x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+        var y=(e.touches?e.touches[0].clientY:e.clientY)-r.top;
+        hero.style.setProperty("--sx",(x/r.width*100)+"%");
+        hero.style.setProperty("--sy",(y/r.height*100)+"%");
+      };
+      hero.addEventListener("pointermove",gerakSpot);
+      hero.addEventListener("touchmove",gerakSpot,{passive:true});
+    }
+    var kalimat="Mereka sudah cetak buku di kami, kamu kapan?";
+    var kataAksen={"kamu":1,"kapan?":1};
+    var huruf=[];
+    papan.textContent="";
+    kalimat.split(" ").forEach(function(kata){
+      var bungkus=document.createElement("span");
+      bungkus.className="kata";bungkus.setAttribute("aria-hidden","true");
+      kata.split("").forEach(function(karakter){
+        var el=document.createElement("span");
+        el.className="huruf"+(kataAksen[kata.toLowerCase()]?" aksen":"");
+        el.textContent=karakter;
+        el.dataset.akhir=karakter;
+        bungkus.appendChild(el);huruf.push(el);
+      });
+      papan.appendChild(bungkus);
+    });
+    if(kurangiGerak)return;
+    var acak="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    var jalan=false;
+    function putarFlap(){
+      if(jalan||document.hidden)return;
+      jalan=true;
+      huruf.forEach(function(el,i){
+        var akhir=el.dataset.akhir;
+        if(!/[A-Za-z]/.test(akhir)){el.textContent=akhir;return;}
+        var langkah=0,total=7+(i%5);
+        setTimeout(function(){
+          var jeda=setInterval(function(){
+            langkah++;
+            if(langkah>=total){
+              clearInterval(jeda);el.textContent=akhir;
+              if(i===huruf.length-1)jalan=false;
+            }else{
+              el.textContent=acak.charAt(Math.floor(Math.random()*acak.length));
+            }
+          },55);
+        },i*28);
+      });
+      /* Jaga-jaga: buka kunci walau huruf terakhir tanda baca. */
+      setTimeout(function(){jalan=false;},2600);
+    }
+    if("IntersectionObserver" in window){
+      var pengamatFlap=new IntersectionObserver(function(entri){
+        if(entri.some(function(e){return e.isIntersecting;})){
+          putarFlap();
+          setInterval(function(){
+            var r=hero.getBoundingClientRect();
+            if(r.bottom>0&&r.top<innerHeight)putarFlap();
+          },9000);
+          pengamatFlap.disconnect();
+        }
+      },{threshold:.25});
+      pengamatFlap.observe(hero);
+    }else{putarFlap();}
+  })();
 
   /* Statistik: digit berputar acak sekali saat strip digulir
      masuk layar, lalu mengunci berurutan ke angka yang benar.

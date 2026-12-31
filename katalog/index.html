@@ -6,7 +6,55 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css"></head>
+<link rel="stylesheet" href="../assets/gaya.css">
+<style>
+/* Katalog: stagger kartu 40ms (cap di JS), morph tombol keranjang,
+   bottom sheet keranjang naik pegas. Inline khusus halaman ini. */
+#daftar .buku{animation:naik .55s cubic-bezier(.2,.8,.25,1) backwards}
+.buku .tombol[data-tambah]{transition:background .3s ease,color .3s ease,
+  transform .3s cubic-bezier(.2,.9,.3,1.4),box-shadow .3s ease;min-height:44px}
+.buku .tombol[data-tambah].memasukkan{background:linear-gradient(135deg,#b98a16,#e6c85a);
+  color:#fff;transform:scale(.97);cursor:wait}
+.buku .tombol[data-tambah].masuk{background:linear-gradient(135deg,#1e7a34,#2fa84f);
+  color:#fff;transform:scale(1.03);box-shadow:0 10px 24px rgba(30,122,52,.35)}
+.buku .tombol[data-tambah]:disabled{opacity:1}
+#tombol-keranjang{font-family:inherit}
+.latar-sheet{position:fixed;inset:0;background:rgba(43,32,4,.45);z-index:90;
+  opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
+.latar-sheet.tampil{opacity:1;visibility:visible}
+.sheet-keranjang{position:fixed;left:50%;bottom:0;z-index:91;width:min(560px,100%);
+  max-height:86vh;overflow:auto;background:#fffdf6;border:1px solid var(--garis);
+  border-bottom:0;border-radius:26px 26px 0 0;padding:10px 22px 26px;
+  box-shadow:0 -18px 60px rgba(120,90,20,.35);
+  transform:translate(-50%,105%);visibility:hidden;
+  transition:transform .55s cubic-bezier(.22,1.36,.36,1),visibility .55s}
+.sheet-keranjang.tampil{transform:translate(-50%,0);visibility:visible}
+.sheet-gagang{width:52px;height:5px;border-radius:99px;background:#e3cf8f;margin:2px auto 14px}
+.sheet-kepala{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sheet-kepala h2{margin:0;font-size:26px}
+.sheet-tutup{border:1px solid var(--garis);background:#fff;width:42px;height:42px;
+  border-radius:50%;font-size:20px;font-weight:800;cursor:pointer;color:var(--tinta)}
+.baris-sheet{display:flex;align-items:center;gap:12px;padding:13px 0;
+  border-bottom:1px solid var(--garis)}
+.baris-sheet .info-sheet{flex:1;min-width:0}
+.baris-sheet .info-sheet strong{display:block;line-height:1.35}
+.baris-sheet .info-sheet span{color:var(--emas-gelap);font-weight:800}
+.atur-qty{display:flex;align-items:center;gap:6px}
+.atur-qty button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--emas);
+  background:#fff;color:var(--emas-gelap);font-size:18px;font-weight:800;cursor:pointer}
+.atur-qty b{min-width:22px;text-align:center}
+.hapus-sheet{border:0;background:none;color:#c0392b;font-weight:800;cursor:pointer;padding:6px}
+.total-sheet{display:flex;justify-content:space-between;gap:12px;font-size:19px;
+  font-weight:800;margin:18px 0 6px}
+.ket-sheet{color:var(--lembut);margin:0 0 16px}
+#btn-checkout-sheet{display:block;text-align:center}
+#btn-checkout-sheet.nonaktif{opacity:.45;pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+  #daftar .buku{animation:none}
+  .buku .tombol[data-tambah],.latar-sheet,.sheet-keranjang{transition:none}
+  .buku .tombol[data-tambah].memasukkan,.buku .tombol[data-tambah].masuk{transform:none}
+}
+</style></head>
 <body data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div id="profil"></div>
@@ -44,7 +92,24 @@
   </section>
   <footer>PT RajaGrafindo Persada — penerbit &amp; percetakan buku sejak 1980.</footer>
 </main>
-<a class="tombol tombol-utama keranjang-melayang" id="tombol-keranjang" href="../checkout/">🛒 Keranjang (0)</a>
+<button class="tombol tombol-utama keranjang-melayang" id="tombol-keranjang"
+  type="button" aria-haspopup="dialog" aria-controls="sheet-keranjang"
+  aria-expanded="false">🛒 Keranjang (0)</button>
+<div class="latar-sheet" id="latar-sheet" hidden></div>
+<section class="sheet-keranjang" id="sheet-keranjang" role="dialog"
+  aria-modal="true" aria-labelledby="judul-sheet" hidden>
+  <div class="sheet-gagang" aria-hidden="true"></div>
+  <div class="sheet-kepala">
+    <h2 id="judul-sheet">Keranjang Anda</h2>
+    <button class="sheet-tutup" id="tutup-sheet" type="button"
+      aria-label="Tutup keranjang">×</button>
+  </div>
+  <div id="isi-sheet"></div>
+  <div class="total-sheet"><span>Total buku</span><span id="total-sheet">Rp0</span></div>
+  <p class="ket-sheet" id="ket-sheet">Ongkir dihitung di halaman checkout.</p>
+  <a class="tombol tombol-utama tombol-besar" id="btn-checkout-sheet"
+    href="../checkout/">Checkout → Pilih Pengiriman</a>
+</section>
 <script src="../assets/konfigurasi.js"></script><script src="../assets/app.js"></script>
 <script>
 (function(){
@@ -67,7 +132,10 @@
   ];
   function tampilBuku(list){
     document.getElementById("daftar").innerHTML=list.map(function(b,i){
-      return '<article class="buku naik" style="animation-delay:'+(i%8*0.06)+'s">'+
+      /* Stagger 40ms per kartu, cap 480ms supaya halaman penuh
+         tidak menunggu terlalu lama. */
+      return '<article class="buku naik" style="animation-delay:'+
+      (Math.min(i,12)*40)+'ms">'+
       '<div class="sampul">'+(b.foto?'<img src="'+aman(b.foto)+'" alt="Sampul '+aman(b.judul)+'" loading="lazy" referrerpolicy="no-referrer">':"")+
       (b.tahun?'<span class="label-tahun">'+aman(b.tahun)+"</span>":"")+"</div>"+
       '<div class="isi"><strong>'+aman(b.judul)+"</strong>"+
@@ -77,7 +145,28 @@
       '<button class="tombol" data-tambah="'+i+'">+ Keranjang</button></div></article>';
     }).join("")||"<p>Tidak ada buku yang cocok.</p>";
     document.querySelectorAll("[data-tambah]").forEach(function(btn){
-      btn.onclick=function(){keranjang.tambah(list[Number(btn.dataset.tambah)]);gambarKeranjang();};
+      btn.onclick=function(){
+        if(btn.disabled)return;
+        var buku=list[Number(btn.dataset.tambah)];
+        var kurangiGerak=matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* Morph: + Keranjang -> ⏳ Memasukkan… -> ✓ Masuk
+           Keranjang -> kembali. Kurangi-gerak: tanpa jeda
+           memasukkan, langsung masuk. */
+        btn.disabled=true;
+        btn.classList.add("memasukkan");
+        btn.textContent="⏳ Memasukkan…";
+        setTimeout(function(){
+          keranjang.tambah(buku);gambarKeranjang();
+          btn.classList.remove("memasukkan");
+          btn.classList.add("masuk");
+          btn.textContent="✓ Masuk Keranjang";
+          setTimeout(function(){
+            btn.classList.remove("masuk");
+            btn.textContent="+ Keranjang";
+            btn.disabled=false;
+          },kurangiGerak?900:1300);
+        },kurangiGerak?0:450);
+      };
     });
   }
   /* Pencarian LIVE: ketik -> tunggu ~350ms (debounce) -> hasil
@@ -125,8 +214,71 @@
     document.querySelectorAll("[data-hapus]").forEach(function(b){
       b.onclick=function(){var i=keranjang.ambil();i.splice(Number(b.dataset.hapus),1);
         keranjang.simpan(i);gambarKeranjang();};});
+    /* Bottom sheet memakai data keranjang yang sama: qty bisa
+       diubah dan item dihapus langsung dari sheet. */
+    document.getElementById("isi-sheet").innerHTML=isi.length?isi.map(function(i,x){
+      return '<div class="baris-sheet"><div class="info-sheet"><strong>'+
+        aman(i.judul)+'</strong><span>'+rupiah(i.harga*i.jumlah)+'</span></div>'+
+        '<div class="atur-qty">'+
+        '<button type="button" data-sheet-kurang="'+x+'" aria-label="Kurangi jumlah '+
+          aman(i.judul)+'">−</button><b>'+i.jumlah+'</b>'+
+        '<button type="button" data-sheet-tambah="'+x+'" aria-label="Tambah jumlah '+
+          aman(i.judul)+'">+</button></div>'+
+        '<button type="button" class="hapus-sheet" data-sheet-hapus="'+x+'">Hapus</button></div>';
+    }).join(""):"<p>Keranjang masih kosong. Pilih buku dari katalog di atas.</p>";
+    document.getElementById("total-sheet").textContent=rupiah(total);
+    document.getElementById("ket-sheet").textContent=isi.length?
+      "Total berat "+berat.toLocaleString("id-ID")+
+      " gram. Ongkir dihitung di halaman checkout.":
+      "Ongkir dihitung di halaman checkout.";
+    document.getElementById("btn-checkout-sheet").classList.toggle(
+      "nonaktif",!isi.length);
+    document.querySelectorAll("[data-sheet-kurang],[data-sheet-tambah],[data-sheet-hapus]")
+      .forEach(function(b){
+        b.onclick=function(){
+          var data=keranjang.ambil();
+          if(b.hasAttribute("data-sheet-hapus")){
+            data.splice(Number(b.dataset.sheetHapus),1);
+          }else if(b.hasAttribute("data-sheet-tambah")){
+            data[Number(b.dataset.sheetTambah)].jumlah+=1;
+          }else{
+            var idx=Number(b.dataset.sheetKurang);
+            data[idx].jumlah-=1;
+            if(data[idx].jumlah<1)data.splice(idx,1);
+          }
+          keranjang.simpan(data);gambarKeranjang();
+        };
+      });
     perbaruiTombolKeranjang();
   }
+  /* Bottom sheet keranjang: tombol melayang membuka sheet naik
+     pegas (bukan langsung pindah ke checkout). Tutup lewat
+     tombol ×, latar gelap, atau tombol Escape. */
+  var sheet=document.getElementById("sheet-keranjang"),
+      latarSheet=document.getElementById("latar-sheet"),
+      tombolSheet=document.getElementById("tombol-keranjang");
+  function bukaSheet(){
+    gambarKeranjang();
+    sheet.hidden=false;latarSheet.hidden=false;
+    void sheet.offsetWidth; /* paksa reflow supaya transisi pegas jalan */
+    sheet.classList.add("tampil");latarSheet.classList.add("tampil");
+    tombolSheet.setAttribute("aria-expanded","true");
+    document.getElementById("tutup-sheet").focus();
+  }
+  function tutupSheet(){
+    sheet.classList.remove("tampil");latarSheet.classList.remove("tampil");
+    tombolSheet.setAttribute("aria-expanded","false");
+    var kurangiGerak=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(function(){sheet.hidden=true;latarSheet.hidden=true;},
+      kurangiGerak?0:380);
+    tombolSheet.focus();
+  }
+  tombolSheet.onclick=bukaSheet;
+  document.getElementById("tutup-sheet").onclick=tutupSheet;
+  latarSheet.onclick=tutupSheet;
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&sheet.classList.contains("tampil"))tutupSheet();
+  });
   document.getElementById("btn-cari").onclick=function(){
     clearTimeout(timerCari);halaman=1;muat();};
   document.getElementById("cari").addEventListener("input",cariLive);

@@ -11,8 +11,13 @@
     <span style="flex:0 0 auto"><button class="tombol" id="keluar">Keluar</button></span>
   </div><div class="garis-emas"></div>
   <div id="sambutan"></div>
-  <section class="kartu" style="margin-top:22px" id="bagian-pesanan">
-    <h2>Pesanan</h2>
+  <section class="kartu bab-accordion terbuka" style="margin-top:22px" id="bagian-pesanan">
+    <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-pesanan" aria-expanded="true" aria-controls="panel-pesanan">
+      <span class="judul-bab">Pesanan</span>
+      <span class="ringkasan-bab" id="ringkasan-bab-pesanan">…</span>
+      <span class="panah-bab" aria-hidden="true"></span></button></h2>
+    <div class="panel-bab" id="panel-pesanan" role="region" aria-labelledby="kepala-pesanan">
+    <div class="panel-bab-dalam"><div class="panel-bab-isi">
     <div class="baris">
       <button class="tombol" id="sembunyi-selesai">Sembunyikan Pesanan Selesai/Batal dari Website</button>
       <button class="tombol" id="tampil-tersembunyi">Tampilkan Pesanan Tersembunyi</button>
@@ -20,9 +25,15 @@
     <p><small>Hapus dari website hanya menyembunyikan tampilan supaya ringan.
     Data di spreadsheet <strong>tidak dihapus</strong> dan tetap aman.</small></p>
     <div id="daftar-pesanan">Memuat…</div>
+    </div></div></div>
   </section>
-  <section class="kartu" style="margin-top:22px" id="bagian-karya">
-    <h2>Buku Hasil Karya Saya</h2>
+  <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-karya">
+    <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-karya" aria-expanded="false" aria-controls="panel-karya">
+      <span class="judul-bab">Buku Hasil Karya Saya</span>
+      <span class="ringkasan-bab" id="ringkasan-bab-karya">…</span>
+      <span class="panah-bab" aria-hidden="true"></span></button></h2>
+    <div class="panel-bab" id="panel-karya" role="region" aria-labelledby="kepala-karya" aria-hidden="true" inert>
+    <div class="panel-bab-dalam"><div class="panel-bab-isi">
     <p><small>Buku hasil cetak yang dibantu terbitkan, tampil di halaman Cetak Buku
     per sales. Tandai dari katalog, atur urutannya, atau hapus tandanya.</small></p>
     <div id="pilih-sales-karya"></div>
@@ -39,9 +50,15 @@
     </div>
     <div class="indikator-cari" id="indikator-karya"></div>
     <div id="hasil-cari-karya"></div>
+    </div></div></div>
   </section>
-  <section class="kartu" style="margin-top:22px" id="bagian-sample">
-    <h2 id="judul-bagian-sample">Sample Promosi Saya</h2>
+  <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-sample">
+    <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-sample" aria-expanded="false" aria-controls="panel-sample">
+      <span class="judul-bab"><span id="judul-bagian-sample">Sample Promosi Saya</span></span>
+      <span class="ringkasan-bab" id="ringkasan-bab-sample">…</span>
+      <span class="panah-bab" aria-hidden="true"></span></button></h2>
+    <div class="panel-bab" id="panel-sample" role="region" aria-labelledby="kepala-sample" aria-hidden="true" inert>
+    <div class="panel-bab-dalam"><div class="panel-bab-isi">
     <p id="penjelasan-sample"><small>Buku sample promosi yang Anda bawa. Tinggal
     <strong>scan barcode ISBN</strong> di sampul belakang buku fisik pakai kamera HP.
     Buku tidak bisa di-scan? Ada 3 jalan lain: <strong>ketik ISBN manual</strong>,
@@ -120,9 +137,15 @@
     </div>
     <div id="form-penerima"></div>
     <div class="gulir-tabel"><div id="daftar-sample">Memuat…</div></div>
+    </div></div></div>
   </section>
-  <section class="kartu" style="margin-top:22px" id="bagian-akun-gudang" hidden>
-    <h2>Akun Admin Gudang</h2>
+  <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-akun-gudang" hidden>
+    <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-akun-gudang" aria-expanded="false" aria-controls="panel-akun-gudang">
+      <span class="judul-bab">Akun Admin Gudang</span>
+      <span class="ringkasan-bab" id="ringkasan-bab-akun-gudang">…</span>
+      <span class="panah-bab" aria-hidden="true"></span></button></h2>
+    <div class="panel-bab" id="panel-akun-gudang" role="region" aria-labelledby="kepala-akun-gudang" aria-hidden="true" inert>
+    <div class="panel-bab-dalam"><div class="panel-bab-isi">
     <p><small>Admin Gudang login dengan akun ini dan hanya bisa
     <strong>melihat + mengunduh Excel</strong> data sample semua sales.
     Ia tidak bisa mengubah/menghapus data, dan tidak melihat pesanan.
@@ -141,9 +164,15 @@
         style="width:22px;height:22px;vertical-align:middle"> Akun aktif</label>
       <p><button class="tombol tombol-utama" type="submit">Simpan Akun Admin Gudang</button></p>
     </form>
+    </div></div></div>
   </section>
-  <section class="kartu" style="margin-top:22px" id="bagian-profil">
-    <h2>Profil Saya</h2>
+  <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-profil">
+    <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-profil" aria-expanded="false" aria-controls="panel-profil">
+      <span class="judul-bab">Profil Saya</span>
+      <span class="ringkasan-bab" id="ringkasan-bab-profil">…</span>
+      <span class="panah-bab" aria-hidden="true"></span></button></h2>
+    <div class="panel-bab" id="panel-profil" role="region" aria-labelledby="kepala-profil" aria-hidden="true" inert>
+    <div class="panel-bab-dalam"><div class="panel-bab-isi">
     <form id="form-profil">
       <label>Nama <input name="nama"></label>
       <label>WhatsApp <input name="wa" inputmode="tel"></label>
@@ -153,14 +182,21 @@
       <label>URL foto profil <input name="foto_url"></label>
       <p><button class="tombol tombol-utama" type="submit">Simpan Profil</button></p>
     </form>
+    </div></div></div>
   </section>
-  <section class="kartu" style="margin-top:22px">
-    <h2>Ganti Kata Sandi</h2>
+  <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-password">
+    <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-password" aria-expanded="false" aria-controls="panel-password">
+      <span class="judul-bab">Ganti Kata Sandi</span>
+      <span class="ringkasan-bab" id="ringkasan-bab-password">…</span>
+      <span class="panah-bab" aria-hidden="true"></span></button></h2>
+    <div class="panel-bab" id="panel-password" role="region" aria-labelledby="kepala-password" aria-hidden="true" inert>
+    <div class="panel-bab-dalam"><div class="panel-bab-isi">
     <form id="form-password">
       <label>Kata sandi lama <input name="password_lama" type="password" required></label>
       <label>Kata sandi baru <input name="password_baru" type="password" required minlength="8"></label>
       <p><button class="tombol tombol-utama" type="submit">Simpan Kata Sandi</button></p>
     </form>
+    </div></div></div>
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
@@ -170,6 +206,33 @@
   var token=sessionStorage.getItem("token_rgp");
   if(!token){location.href=tautanSales("../login/");return;}
   var tampilTersembunyi=false,statusPilihan=[],peranSaya="";
+  /* Accordion dashboard: kartu buka/tutup, hanya satu bab terbuka.
+     Kepala kartu = tombol aria-expanded berisi judul + ringkasan. */
+  var babDashboard=[].slice.call(document.querySelectorAll(".bab-accordion"));
+  function aturBab(bab,buka){
+    bab.classList.toggle("terbuka",!!buka);
+    var kepala=bab.querySelector(".tombol-kepala-bab");
+    var panel=bab.querySelector(".panel-bab");
+    if(kepala)kepala.setAttribute("aria-expanded",buka?"true":"false");
+    if(panel){panel.setAttribute("aria-hidden",buka?"false":"true");
+      if("inert" in panel)panel.inert=!buka;}
+  }
+  function bukaBab(id){
+    babDashboard.forEach(function(bab){aturBab(bab,bab.id===id);});
+  }
+  babDashboard.forEach(function(bab){
+    var kepala=bab.querySelector(".tombol-kepala-bab");
+    if(kepala)kepala.onclick=function(){
+      var akanBuka=!bab.classList.contains("terbuka");
+      babDashboard.forEach(function(lain){aturBab(lain,false);});
+      if(akanBuka)aturBab(bab,true);
+    };
+    aturBab(bab,bab.classList.contains("terbuka"));
+  });
+  function ringkasanBab(id,teks){
+    var el=document.getElementById("ringkasan-bab-"+id);
+    if(el)el.textContent=teks;
+  }
   function simpanToken(d){if(d&&d.token){token=d.token;
     sessionStorage.setItem("token_rgp",token);}return d;}
   /* Tabel dashboard -> kartu bertumpuk di HP: beri label kolom
@@ -224,6 +287,8 @@
       document.getElementById("bagian-profil").hidden=gudang;
       document.getElementById("bagian-akun-gudang").hidden=
         peranSaya!=="admin";
+      if(gudang&&!muat.babGudang){muat.babGudang=true;
+        bukaBab("bagian-sample");}
       if(peranSaya==="admin")gambarAkunGudang(d.akun||[]);
       if(gudang){
         document.getElementById("judul-bagian-sample").textContent=
@@ -248,11 +313,17 @@
       var p=d.profil||{},f=document.getElementById("form-profil");
       ["nama","wa","email","wilayah","biografi","foto_url"].forEach(function(k){
         if(f.elements[k])f.elements[k].value=p[k]||"";});
+      ringkasanBab("profil",p.nama||d.nama||d.username||"…");
+      ringkasanBab("password",d.username?"Akun "+d.username:"Kata sandi login");
       gambarPesanan(d.pesanan||[]);
     }).catch(function(e){popupSimpan(false,e.message);
       document.getElementById("daftar-pesanan").textContent=e.message;});
   }
   function gambarPesanan(list){
+    var belumBayar=list.filter(function(o){
+      return String(o.status||"").toLowerCase().indexOf("belum bayar")>=0;
+    }).length;
+    ringkasanBab("pesanan",belumBayar+" belum bayar · "+list.length+" total");
     document.getElementById("daftar-pesanan").innerHTML=list.length?
       "<table><tr><th>Pesanan</th><th>Pembeli</th><th>Total</th><th>Status</th><th>Tindakan</th></tr>"+
       list.map(function(o){
@@ -303,7 +374,8 @@
     e.preventDefault();var f=new FormData(e.target),profil={};
     f.forEach(function(v,k){profil[k]=v;});
     apiToko("simpan_profil",{token:token,profil:profil}).then(simpanToken)
-      .then(function(){popupSimpan(true,"Penyimpanan berhasil");})
+      .then(function(){popupSimpan(true,"Penyimpanan berhasil");
+        ringkasanBab("profil",profil.nama||"…");})
       .catch(function(err){popupSimpan(false,"Gagal menyimpan: "+err.message);});};
   document.getElementById("form-password").onsubmit=function(e){
     e.preventDefault();var f=new FormData(e.target);
@@ -316,6 +388,9 @@
   function gambarAkunGudang(akun){
     var gudang=(akun||[]).filter(function(a){
       return a.peran==="admin_gudang";});
+    ringkasanBab("akun-gudang",gudang.length?
+      gudang[0].username+" · "+(gudang[0].aktif?"Aktif":"Nonaktif")
+      :"belum ada akun");
     document.getElementById("daftar-akun-gudang").innerHTML=gudang.length?
       "<table><tr><th>Pengguna</th><th>Nama</th><th>Status</th>"+
       "<th>Terakhir login</th></tr>"+gudang.map(function(a){
@@ -366,6 +441,7 @@
   var karyaTampil=[];
   function gambarKarya(list){
     karyaTampil=list||[];
+    ringkasanBab("karya",karyaTampil.length+" buku");
     document.getElementById("bilah-karya").hidden=!karyaTampil.length;
     var el=document.getElementById("daftar-karya");
     el.innerHTML=list.length?
@@ -551,6 +627,10 @@
   }
   function gambarSample(list){
     sampleSemua=list||[];
+    var belumDiisi=sampleSemua.filter(function(b){
+      return b.status_penerima!=="Lengkap";}).length;
+    ringkasanBab("sample",sampleSemua.length+" sample · "+
+      belumDiisi+" belum diisi");
     gambarRingkasanSample(sampleSemua);
     perbaruiJudulSample(sampleSemua);
     var tampil=urutkanSample(sampleSemua);sampleTampil=tampil;
@@ -932,9 +1012,14 @@
       html?"none":"";
     return el;
   }
-  function tombolScanBerikutnya(){
+  function tombolBatalScan(){
+    return '<button class="tombol tombol-besar tombol-batal-scan" '+
+      'id="btn-batal-scan" type="button">✕ Batal</button>';
+  }
+  function tombolScanBerikutnya(denganBatal){
     return '<div class="scan-aksi">'+
       '<button class="tombol tombol-utama tombol-besar" id="btn-scan-lagi" type="button">📷 Scan Berikutnya</button>'+
+      (denganBatal?tombolBatalScan():"")+
       '<button class="tombol tombol-besar" id="btn-scan-tutup" type="button">✓ Selesai</button></div>';
   }
   function pasangTombolPanelScan(){
@@ -942,6 +1027,11 @@
     if(lagi)lagi.onclick=function(){panelScan("");mulaiScan();};
     var tutup=document.getElementById("btn-scan-tutup");
     if(tutup)tutup.onclick=berhentiScan;
+    /* Batal: tanpa menyimpan, buku dibersihkan, layar scan tetap
+       terbuka dan kamera jalan lagi siap scan berikutnya. */
+    var batal=document.getElementById("btn-batal-scan");
+    if(batal)batal.onclick=function(){
+      bukuScan=null;panelScan("");mulaiScan();};
   }
   function hasilScan(isbn){
     if(!sedangScan)return;
@@ -963,11 +1053,12 @@
           "</span><b>"+rupiah(bukuScan.harga||0)+"</b></div></div>"+
           (bukuScan.sudah_ditandai
             ?'<p class="scan-catatan">Buku ini sudah ada di sample promosi.</p>'+
-             tombolScanBerikutnya()
+             tombolScanBerikutnya(true)
             :'<p class="scan-catatan">Data penerima boleh diisi belakangan '+
              "lewat tombol Isi Penerima di daftar sample.</p>"+
              '<div class="scan-aksi">'+
              '<button class="tombol tombol-utama tombol-besar" id="btn-simpan-scan" type="button">💾 Simpan Sample</button>'+
+             tombolBatalScan()+
              '<button class="tombol tombol-besar" id="btn-scan-lagi" type="button">📷 Scan Berikutnya</button>'+
              '<button class="tombol tombol-besar" id="btn-scan-tutup" type="button">✓ Selesai</button></div>'));
         pasangTombolPanelScan();
@@ -991,6 +1082,7 @@
         panelScan('<p class="scan-gagal">✕ '+aman(e.message)+"</p>"+
           '<div class="scan-aksi">'+
           '<button class="tombol tombol-utama tombol-besar" id="btn-scan-manual" type="button">✍️ Input Manual Buku Ini</button>'+
+          tombolBatalScan()+
           '<button class="tombol tombol-besar" id="btn-scan-lagi" type="button">📷 Scan Berikutnya</button>'+
           '<button class="tombol tombol-besar" id="btn-scan-tutup" type="button">✓ Selesai</button></div>');
         pasangTombolPanelScan();

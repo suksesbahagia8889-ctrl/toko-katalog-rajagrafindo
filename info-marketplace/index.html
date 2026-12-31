@@ -7,7 +7,76 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css"></head>
+<link rel="stylesheet" href="../assets/gaya.css">
+<style>
+/* Sorot cahaya emas mengikuti kursor/jari (ringan, tak menghalangi klik) */
+.sorot-emas{position:fixed;left:0;top:0;width:520px;height:520px;border-radius:50%;
+  pointer-events:none;z-index:40;opacity:0;transition:opacity .35s ease;
+  will-change:transform,opacity;
+  background:radial-gradient(circle,rgba(230,200,90,.22) 0%,
+    rgba(201,162,39,.10) 42%,rgba(201,162,39,0) 68%)}
+.sorot-emas.aktif{opacity:1}
+/* Perbandingan geser (before/after) harga Rp100.000 */
+.banding{margin:34px 0 8px}
+.judul-banding{text-align:center;font-size:clamp(24px,4.6vw,34px);
+  line-height:1.2;margin:0}
+.pengantar-banding{text-align:center;max-width:620px;margin:10px auto 0;
+  color:var(--tinta-lembut)}
+.chip-baris{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 14px}
+.chip-banding{font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;
+  padding:8px 16px;border-radius:999px;border:1.5px solid var(--garis);
+  background:#fff;color:var(--tinta-lembut)}
+.chip-banding[aria-pressed="true"]{background:var(--gradasi-emas);
+  border-color:var(--emas-tua);color:#3d2f05}
+.chip-banding:focus-visible{outline:3px solid var(--emas);outline-offset:2px}
+.panggung-banding{position:relative;height:308px;border-radius:20px;overflow:hidden;
+  border:1px solid var(--garis);box-shadow:var(--bayangan);--geser:50%;
+  touch-action:pan-y;background:var(--krim)}
+.panggung-banding:focus-within{outline:3px solid var(--emas);outline-offset:3px}
+.sisi{position:absolute;inset:0;padding:22px;display:flex;flex-direction:column}
+.sisi-web{z-index:1;text-align:right;align-items:flex-end;
+  background:linear-gradient(135deg,#fdf3cf,#f3df9a 70%,#e6c85a)}
+.sisi-mp{z-index:2;background:linear-gradient(135deg,#fff,#f1ece0);
+  clip-path:inset(0 calc(100% - var(--geser)) 0 0)}
+.label-sisi{font-size:12.5px;font-weight:800;letter-spacing:1.6px;
+  text-transform:uppercase;color:var(--emas-gelap)}
+.sisi-mp .label-sisi{color:#8a4a3a}
+.jumlah-sisi{font-family:"Playfair Display",Georgia,serif;font-weight:800;
+  font-size:clamp(32px,6vw,46px);line-height:1.1;margin-top:6px;
+  font-variant-numeric:tabular-nums}
+.detail-sisi{max-width:min(330px,45%);color:var(--tinta-lembut);font-size:15px;margin-top:4px}
+.bilah{margin-top:auto;width:100%;height:26px;border-radius:999px;overflow:hidden;
+  display:flex;background:#e7dfca;border:1px solid var(--garis)}
+.bilah .isi-bilah{height:100%;background:var(--gradasi-emas);
+  transition:width .45s ease}
+.bilah .sisa-bilah{flex:1;height:100%;
+  background:repeating-linear-gradient(45deg,rgba(176,58,46,.5) 0 8px,
+    rgba(176,58,46,.28) 8px 16px)}
+.keterangan-bilah{max-width:45%;font-size:13.5px;font-weight:700;color:var(--tinta-lembut);
+  margin-top:8px}
+.pegangan{position:absolute;top:0;bottom:0;left:var(--geser);width:3px;z-index:3;
+  transform:translateX(-50%);background:var(--emas-tua);pointer-events:none;
+  box-shadow:0 0 12px rgba(168,127,20,.55)}
+.kenop{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:46px;height:46px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;background:var(--gradasi-emas);color:#3d2f05;
+  font-weight:800;font-size:17px;border:2px solid #fff;
+  box-shadow:0 6px 18px rgba(138,109,28,.4)}
+.geser-banding{position:absolute;inset:0;width:100%;height:100%;margin:0;z-index:4;
+  opacity:0;cursor:ew-resize;touch-action:pan-y;
+  -webkit-appearance:none;appearance:none;background:transparent}
+.petunjuk-banding{text-align:center;font-size:13.5px;font-weight:700;
+  color:var(--lembut);margin:10px 0 0}
+@media (max-width:560px){
+  .panggung-banding{height:330px}
+  .sisi{padding:16px}
+  .detail-sisi{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sorot-emas{display:none}
+  .bilah .isi-bilah{transition:none}
+}
+</style></head>
 <body data-akar="../"><div id="menu"></div>
 <main class="bungkus bungkus-sempit" style="padding-top:10px">
 
@@ -33,6 +102,42 @@
 
   <section class="kisi-potongan" id="kartu-potongan"
     aria-label="Besar potongan marketplace kategori buku"></section>
+
+  <section class="banding" aria-label="Perbandingan potongan marketplace dan website sales">
+    <h2 class="judul-banding">Geser: ke mana uang <span class="teks-emas">Rp100.000</span> pergi?</h2>
+    <p class="pengantar-banding">Contoh satu buku seharga Rp100.000. Geser garis
+    emasnya untuk membandingkan yang kami terima di marketplace dan di
+    website sales kami.</p>
+    <div class="chip-baris" id="chip-banding" role="group"
+      aria-label="Pilih marketplace untuk dibandingkan"></div>
+    <div class="panggung-banding" id="panggung-banding">
+      <div class="sisi sisi-web">
+        <span class="label-sisi">Website Sales Kami</span>
+        <span class="jumlah-sisi">Rp100.000</span>
+        <span class="detail-sisi">Diterima utuh, tanpa potongan admin
+        marketplace sebesar itu.</span>
+        <div class="bilah" aria-hidden="true"><div class="isi-bilah"
+          style="width:100%"></div></div>
+        <span class="keterangan-bilah">Utuh untuk buku asli Kakak</span>
+      </div>
+      <div class="sisi sisi-mp">
+        <span class="label-sisi" id="label-mp">TikTok Shop / Tokopedia</span>
+        <span class="jumlah-sisi" id="terima-mp">±Rp80.250</span>
+        <span class="detail-sisi" id="detail-mp">Yang kami terima setelah
+        potongan ±18,5% + Rp1.250 / pesanan.</span>
+        <div class="bilah" aria-hidden="true"><div class="isi-bilah"
+          id="bilah-terima" style="width:80.25%"></div><div
+          class="sisa-bilah"></div></div>
+        <span class="keterangan-bilah" id="potong-mp">Terpotong ±Rp19.750
+        untuk admin marketplace &amp; pajak</span>
+      </div>
+      <div class="pegangan" aria-hidden="true"><span class="kenop">‹ ›</span></div>
+      <input class="geser-banding" id="geser-banding" type="range"
+        min="0" max="100" step="0.1" value="50"
+        aria-label="Geser perbandingan marketplace dan website sales">
+    </div>
+    <p class="petunjuk-banding">← Geser: jari, mouse, tombol panah →</p>
+  </section>
 
   <p class="keterangan-data"><b>* Keterangan data:</b> Data potongan di atas diambil
   dan diperiksa dari kebijakan resmi masing-masing marketplace dan DJP per
@@ -116,9 +221,90 @@
       '"></span>'+aman(m.nama)+'</a>';
   }).join("");
 
+  var kurangiGerak=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Sorot cahaya emas mengikuti kursor/jari: satu div, digerakkan
+     transform lewat requestAnimationFrame, pointer-events none.
+     Mati total bila pengguna meminta gerak dikurangi. */
+  if(!kurangiGerak){
+    var sorot=document.createElement("div");
+    sorot.className="sorot-emas";sorot.setAttribute("aria-hidden","true");
+    document.body.appendChild(sorot);
+    var sorotX=0,sorotY=0,sorotAntre=false,sorotSembunyi=null;
+    function gambarSorot(){
+      sorotAntre=false;
+      sorot.style.transform="translate3d("+sorotX+"px,"+sorotY+
+        "px,0) translate(-50%,-50%)";
+    }
+    window.addEventListener("pointermove",function(e){
+      sorotX=e.clientX;sorotY=e.clientY;
+      sorot.classList.add("aktif");
+      if(!sorotAntre){sorotAntre=true;requestAnimationFrame(gambarSorot);}
+      clearTimeout(sorotSembunyi);
+      sorotSembunyi=setTimeout(function(){
+        sorot.classList.remove("aktif");},1600);
+    },{passive:true});
+    document.documentElement.addEventListener("pointerleave",function(){
+      sorot.classList.remove("aktif");});
+  }
+
+  /* Perbandingan geser Rp100.000: angka persis dari data marketplace
+     yang sama dengan kartu di atas (persen, per pesanan, contoh
+     terima), tidak ada persen baru. Sisi website sales utuh. */
+  var panggung=document.getElementById("panggung-banding");
+  var geser=document.getElementById("geser-banding");
+  var namaMpAktif=K.marketplace[0]?K.marketplace[0].nama:"Marketplace";
+  function teksGeser(){
+    var v=Math.round(Number(geser.value));
+    geser.setAttribute("aria-valuetext","Sisi "+namaMpAktif+" terlihat "+
+      v+" persen, sisi website sales terlihat "+(100-v)+" persen");
+  }
+  geser.addEventListener("input",function(){
+    panggung.style.setProperty("--geser",geser.value+"%");
+    teksGeser();
+  });
+  function formatRibuan(n){
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".");
+  }
+  function pakaiMarketplace(m){
+    namaMpAktif=m.nama;
+    document.getElementById("label-mp").textContent=
+      m.nama+(m.sub?" "+m.sub:"");
+    document.getElementById("terima-mp").textContent=m.contoh;
+    document.getElementById("detail-mp").textContent=
+      "Yang kami terima setelah potongan ±"+m.persen+
+      (m.perPesanan?(m.perPesanan.indexOf("Rp")>=0?
+        " "+m.perPesanan:" ("+m.perPesanan+")"):"")+".";
+    /* Contoh terima dari data (mis. ±Rp80.250 / ±Rp86.500–89.000)
+       menentukan lebar bilah emas dan besar potongannya. */
+    var angka=String(m.contoh).match(/\d[\d.]*/g).map(function(t){
+      return Number(t.replace(/\./g,""));});
+    var terimaMin=angka[0],terimaMax=angka[angka.length-1];
+    document.getElementById("bilah-terima").style.width=
+      (terimaMin/1000)+"%";
+    document.getElementById("potong-mp").textContent="Terpotong ±Rp"+
+      (terimaMax>terimaMin?
+        formatRibuan(100000-terimaMax)+"–"+formatRibuan(100000-terimaMin):
+        formatRibuan(100000-terimaMin))+
+      " untuk admin marketplace & pajak";
+    teksGeser();
+  }
+  var chipBaris=document.getElementById("chip-banding");
+  chipBaris.innerHTML=K.marketplace.map(function(m,i){
+    return '<button type="button" class="chip-banding" data-chip="'+i+
+      '" aria-pressed="'+(i===0?"true":"false")+'">'+aman(m.nama)+"</button>";
+  }).join("");
+  chipBaris.querySelectorAll("[data-chip]").forEach(function(b){
+    b.addEventListener("click",function(){
+      chipBaris.querySelectorAll("[data-chip]").forEach(function(x){
+        x.setAttribute("aria-pressed",x===b?"true":"false");});
+      pakaiMarketplace(K.marketplace[Number(b.getAttribute("data-chip"))]);
+    });
+  });
+  if(K.marketplace[0])pakaiMarketplace(K.marketplace[0]);
+
   /* Kartu muncul + bar memanjang bercahaya saat terlihat */
   var kartu=document.querySelectorAll(".kartu-potongan");
-  var kurangiGerak=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function formatAngka(nilai,desimal){
     if(desimal)return nilai.toFixed(desimal).replace(".",",");
     return Math.round(nilai).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".");
