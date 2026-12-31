@@ -136,7 +136,7 @@
          tidak menunggu terlalu lama. */
       return '<article class="buku naik" style="animation-delay:'+
       (Math.min(i,12)*40)+'ms">'+
-      '<div class="sampul">'+(b.foto?'<img src="'+aman(b.foto)+'" alt="Sampul '+aman(b.judul)+'" loading="lazy" referrerpolicy="no-referrer">':"")+
+      '<div class="sampul sampul-klik" data-lihat="'+i+'" role="button" aria-label="Lihat besar '+aman(b.judul)+'">'+(b.foto?'<img src="'+aman(b.foto)+'" alt="Sampul '+aman(b.judul)+'" loading="lazy" referrerpolicy="no-referrer">':"")+
       (b.tahun?'<span class="label-tahun">'+aman(b.tahun)+"</span>":"")+"</div>"+
       '<div class="isi"><strong>'+aman(b.judul)+"</strong>"+
       (b.penulis?"<span>"+aman(b.penulis)+"</span>":"")+
@@ -144,6 +144,10 @@
       '<span class="harga">'+rupiah(b.harga)+"</span>"+
       '<button class="tombol" data-tambah="'+i+'">+ Keranjang</button></div></article>';
     }).join("")||"<p>Tidak ada buku yang cocok.</p>";
+    document.querySelectorAll("[data-lihat]").forEach(function(el){
+      el.onclick=function(){
+        bukaBukuBesar(list[Number(el.dataset.lihat)],function(buku){
+          keranjang.tambah(buku);gambarKeranjang();});};});
     document.querySelectorAll("[data-tambah]").forEach(function(btn){
       btn.onclick=function(){
         if(btn.disabled)return;

@@ -934,3 +934,29 @@ body.sedang-scan{overflow:hidden}
   padding:4px 0!important}
 .qty-scan-pos strong,.qty-cari-pos strong{min-width:26px;font-size:17px}
 .qty-scan-pos span:last-child{font-size:14px;font-weight:700;white-space:nowrap}
+/* Katalog responsif: minimal 2 kotak per baris di HP; layar lebih
+   besar menambah jumlah kotak, ukuran kartu tidak ikut membesar. */
+.kisi-buku{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:12px;justify-content:center}
+@media(min-width:640px){
+  .kisi-buku{grid-template-columns:repeat(auto-fill,minmax(170px,210px));
+    gap:16px}
+}
+.buku .isi{padding:10px;gap:3px}
+.buku .isi strong{font-size:14.5px;line-height:1.35}
+.buku .isi span{font-size:12.5px;line-height:1.35;color:var(--tinta-lembut)}
+.buku .harga{font-size:16px}
+.buku .tombol{padding:10px 8px;font-size:14px}
+.label-tahun{font-size:11px;padding:3px 8px;top:7px;right:7px}
+.sampul-klik{cursor:zoom-in}
+#overlay-buku-besar{position:fixed;inset:0;z-index:1000;
+  background:rgba(20,16,4,.78);overflow:auto;padding:16px 12px 28px;
+  display:flex;align-items:flex-start;justify-content:center}
+.kotak-buku-besar{background:#fff;border-radius:20px;padding:16px;
+  width:min(94vw,420px);display:flex;flex-direction:column;gap:7px;
+  box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.kotak-buku-besar img{width:100%;max-height:62vh;object-fit:contain;
+  border-radius:12px;background:#faf3dd}
+.kotak-buku-besar strong{font-size:19px;line-height:1.35}
+.kotak-buku-besar span{color:var(--tinta-lembut)}
+.kotak-buku-besar .harga{font-size:21px}

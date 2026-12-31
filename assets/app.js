@@ -314,4 +314,37 @@
     }
   }, { passive: true });
   perbaruiTombolAtas();
+  /* Sentuh/klik sampul buku: gambar membesar (lightbox) dengan
+     judul, penulis, harga, dan tombol keranjang. */
+  window.bukaBukuBesar = function (b, saatTambah) {
+    var lama = document.getElementById("overlay-buku-besar");
+    if (lama) lama.remove();
+    var ov = document.createElement("div");
+    ov.id = "overlay-buku-besar";
+    ov.innerHTML =
+      '<div class="kotak-buku-besar" role="dialog" aria-modal="true">' +
+      (b.foto ? '<img src="' + aman(b.foto) + '" alt="Sampul ' +
+        aman(b.judul) + '" referrerpolicy="no-referrer">' : "") +
+      "<strong>" + aman(b.judul || "-") + "</strong>" +
+      (b.penulis ? "<span>" + aman(b.penulis) + "</span>" : "") +
+      (b.label === "Pre-Order" ? "<span>Pre-Order</span>" : "") +
+      '<span class="harga">' + rupiah(b.harga) + "</span>" +
+      '<button class="tombol tombol-utama tombol-besar" id="btn-besar-keranjang" type="button">+ Keranjang</button>' +
+      '<button class="tombol tombol-besar" id="btn-besar-tutup" type="button">✕ Tutup</button></div>';
+    document.body.appendChild(ov);
+    document.body.style.overflow = "hidden";
+    function tutup() {
+      ov.remove();
+      document.body.style.overflow = "";
+    }
+    ov.addEventListener("click", function (e) {
+      if (e.target === ov) tutup();
+    });
+    document.getElementById("btn-besar-tutup").onclick = tutup;
+    document.getElementById("btn-besar-keranjang").onclick = function () {
+      if (saatTambah) saatTambah(b);
+      tutup();
+    };
+  };
+
 })();

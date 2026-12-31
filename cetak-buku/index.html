@@ -418,7 +418,7 @@ document.documentElement.classList.add("anim-siap");</script></head>
     var list=d.karya||d.produk||[];
     document.getElementById("karya").innerHTML=list.length?list.map(function(b,i){
       return '<article class="buku geser-naik" style="--d:'+(i%8*0.06)+'s">'+
-        '<div class="sampul">'+
+        '<div class="sampul sampul-klik" data-lihat="'+i+'" role="button" aria-label="Lihat besar '+aman(b.judul)+'">'+
         (b.foto?'<img src="'+aman(b.foto)+'" alt="Sampul '+aman(b.judul)+'" loading="lazy" referrerpolicy="no-referrer">':"")+
         (b.tahun?'<span class="label-tahun">'+aman(b.tahun)+"</span>":"")+
         '</div><div class="isi"><strong>'+aman(b.judul)+"</strong>"+
@@ -428,6 +428,10 @@ document.documentElement.classList.add("anim-siap");</script></head>
         '<button class="tombol" data-tambah="'+i+'">+ Keranjang</button></div></article>';
     }).join(""):"<p>Belum ada buku hasil karya yang ditandai.</p>";
     if(window.amatiMuncul)amatiMuncul(document.getElementById("karya"));
+    document.querySelectorAll("[data-lihat]").forEach(function(el){
+      el.onclick=function(){
+        bukaBukuBesar(list[Number(el.dataset.lihat)],function(buku){
+          keranjang.tambah(buku);});};});
     document.querySelectorAll("[data-tambah]").forEach(function(btn){
       btn.onclick=function(){keranjang.tambah(list[Number(btn.dataset.tambah)]);};});
   }).catch(function(e){
