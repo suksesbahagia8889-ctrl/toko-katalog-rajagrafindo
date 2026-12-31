@@ -114,6 +114,19 @@
   var cacheAlamat={};           /* cache daftar alamat per tingkat+induk */
 
   function isiKeranjang(){return keranjang.ambil();}
+  var promoCheckout=null;
+  try{promoCheckout=JSON.parse(localStorage.getItem("promo_rgp")||"null");}
+  catch(e){promoCheckout=null;}
+  function diskonPromoCheckout(){
+    if(!promoCheckout||!promoCheckout.kode)return 0;
+    var ids={};
+    (promoCheckout.produk_ids||[]).forEach(function(id){
+      ids[String(id)]=true;});
+    var dasar=0;
+    isiKeranjang().forEach(function(i){
+      if(ids[String(i.id)])dasar+=hargaPenuh(i.harga)*i.jumlah;});
+    return Math.round(dasar*(Number(promoCheckout.diskon_persen)||0)/100);
+  }
   function subtotalBerat(){
     var subtotal=0,berat=0;
     isiKeranjang().forEach(function(i){
@@ -236,7 +249,10 @@
   function gambarTotal(){
     var sb=hasilAkhir?{subtotal:hasilAkhir.subtotal}:subtotalBerat();
     var ongkir=hasilAkhir?hasilAkhir.ongkir:ongkirTerpilih();
-    var total=hasilAkhir?hasilAkhir.total:sb.subtotal+ongkir;
+    var diskonPromo=hasilAkhir?(hasilAkhir.diskon_promo||0):
+      diskonPromoCheckout();
+    var total=hasilAkhir?hasilAkhir.total:
+      sb.subtotal-diskonPromo+ongkir;
     var ongkirAngka=mode==="ongkir"&&(layananDipilih||hasilAkhir);
     var barisOngkir=mode==="diantar"?
       '<span class="label-total">Pengiriman</span>'+
@@ -251,6 +267,12 @@
       '<div class="baris-total"><span class="label-total">Total buku</span>'+
         '<strong class="angka-total"><span class="angka-gulir" data-gulir="buku">'+
         teksAwal("buku",sb.subtotal)+"</span></strong></div>"+
+      (diskonPromo>0?'<div class="baris-total">'+
+        '<span class="label-total">Diskon promo '+
+        aman(promoCheckout?promoCheckout.nama_promo:"")+" "+
+        (promoCheckout?promoCheckout.diskon_persen:0)+'%</span>'+
+        '<strong class="angka-total" style="color:#1d8a4c">−'+
+        rupiah(diskonPromo)+"</strong></div>":"")+
       '<div class="baris-total">'+barisOngkir+"</div>"+
       '<div class="total-pita-checkout"><span>TOTAL BAYAR</span>'+
         '<span class="angka-total"><span class="angka-gulir" data-gulir="total">'+
@@ -414,6 +436,7 @@
         catatan:"Diantar langsung oleh sales "+sales.nama+
           " (tanpa ongkir). Atur waktu/tempat serah terima via WhatsApp.",
         sales:sales.slug,
+        promo_kode:promoCheckout?promoCheckout.kode:"",
         items:isi.map(function(i){return{id:i.id,jumlah:i.jumlah};})};
     }else{
       if(!alamat.provinsi||!alamat.kabkota||!alamat.kecamatan||!alamat.desa){
@@ -437,6 +460,7 @@
         ongkir_perkiraan:ongkirPerkiraan,
         tujuan_id:tujuanId,
         sales:sales.slug,
+        promo_kode:promoCheckout?promoCheckout.kode:"",
         items:isi.map(function(i){return{id:i.id,jumlah:i.jumlah};})};
     }
     var btn=el("btn-pesan");btn.disabled=true;btn.textContent="Mengirim pesanan…";
@@ -449,8 +473,9 @@
       var subWa=hargaPenuh(d.subtotal||itemWa.reduce(function(a,i){
         return a+hargaPenuh(i.harga)*i.jumlah;},0));
       var ongWa=mode==="diantar"?0:hargaPenuh(d.ongkir||ongkirTerpilih());
-      hasilAkhir={subtotal:subWa,ongkir:ongWa,
-        total:hargaPenuh(d.total||subWa+ongWa)};
+      var diskonWa=hargaPenuh(d.diskon_promo||0);
+      hasilAkhir={subtotal:subWa,ongkir:ongWa,diskon_promo:diskonWa,
+        total:hargaPenuh(d.total||subWa-diskonWa+ongWa)};
       var barisWa=[
         "*INVOICE PESANAN — Rajagrafindo Persada*",
         "No. Order: "+(d.no_order||"-"),
@@ -480,7 +505,16 @@
           rupiah(hargaPenuh(i.harga)*i.jumlah));
       });
       barisWa.push("--------------------------------",
-        "Subtotal buku: "+rupiah(subWa),
+        "Subtotal buku: "+rupiah(subWa));
+      if(diskonWa>0){
+        barisWa.push("Diskon promo "+
+          ((d.promo&&d.promo.nama_promo)||
+           (promoCheckout&&promoCheckout.nama_promo)||"")+" "+
+          ((d.promo&&d.promo.diskon_persen)||
+           (promoCheckout&&promoCheckout.diskon_persen)||0)+
+          "%: -"+rupiah(diskonWa));
+      }
+      barisWa.push(
         mode==="diantar"?"Ongkir: Tanpa ongkir (diantar)":
           "Ongkir: "+rupiah(ongWa)+" ("+labelLayanan(layananDipilih||{})+
             (ongkirPerkiraan?", perkiraan zona":"")+")",
@@ -497,7 +531,10 @@
         '">Kirim Invoice ke WhatsApp '+aman(sales.nama)+"</a> "+
         '<a class="tombol" href="../invoice/?sales='+
         encodeURIComponent(sales.slug)+'">Lihat Invoice</a>';
-      keranjang.simpan([]);gambarKeranjang();
+      keranjang.simpan([]);
+      try{localStorage.removeItem("promo_rgp");}catch(e){}
+      promoCheckout=null;
+      gambarKeranjang();
     }).catch(function(err){
       popupSimpan(false,err.message);
     }).then(function(){

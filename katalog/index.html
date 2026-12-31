@@ -58,6 +58,7 @@
 <body data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div id="profil"></div>
+  <div id="promo-pembeli"></div>
   <h1 class="naik">Katalog Buku Resmi</h1>
   <div class="garis-emas"></div>
   <p>Buku asli dari penerbitnya. Harga final di website ini tanpa potongan marketplace.</p>
@@ -125,6 +126,116 @@
       'Isi alamat backend Apps Script di <code>assets/konfigurasi.js</code> '+
       'supaya katalog asli tampil. Di bawah ini contoh tampilan saja.</div>';
   }
+
+  /* ---------- Link promo sales (?promo=KODE) ----------
+     Buku terpilih masuk keranjang qty 1, pembeli menentukan
+     jumlahnya; diskon tampil di sini dan dihitung ulang server
+     saat checkout. */
+  var kodePromo=new URLSearchParams(location.search).get("promo")||"";
+  if(kodePromo&&backendSiap){
+    apiToko("promo_publik",{kode:kodePromo}).then(function(d){
+      var pr=d.promo;
+      try{localStorage.setItem("promo_rgp",JSON.stringify({
+        kode:pr.kode,nama_promo:pr.nama_promo,
+        diskon_persen:pr.diskon_persen,username:pr.username,
+        produk_ids:(pr.produk||[]).map(function(b){return String(b.id);})
+      }));}catch(e){}
+      var isi=keranjang.ambil();
+      (pr.produk||[]).forEach(function(b){
+        var ada=isi.filter(function(i){
+          return String(i.id)===String(b.id);})[0];
+        if(ada){ada.harga=hargaPenuh(b.harga);}
+        else isi.push({id:b.id,judul:b.judul,penulis:b.penulis||"",
+          isbn:b.isbn||"",tahun:b.tahun||"",harga:hargaPenuh(b.harga),
+          berat:b.berat||500,jumlah:1});
+      });
+      keranjang.simpan(isi);
+      gambarPromoPembeli(pr);
+      gambarKeranjang();
+    }).catch(function(e){
+      document.getElementById("promo-pembeli").innerHTML=
+        '<section class="kartu" style="margin-top:18px"><strong>'+
+        aman(e.message)+"</strong><br><small>Silakan tetap berbelanja "+
+        "dari katalog di bawah, atau hubungi sales kami.</small></section>";
+    });
+  }
+  function gambarPromoPembeli(pr){
+    var el=document.getElementById("promo-pembeli");
+    function gambar(){
+      var isi=keranjang.ambil();
+      var subtotal=0,dasar=0;
+      var baris=(pr.produk||[]).map(function(b){
+        var item=isi.filter(function(i){
+          return String(i.id)===String(b.id);})[0];
+        var qty=item?item.jumlah:0;
+        var harga=hargaPenuh(b.harga);
+        var sesudah=Math.round(harga*(100-pr.diskon_persen)/100);
+        subtotal+=harga*qty;dasar+=harga*qty;
+        return '<div style="display:flex;gap:11px;align-items:center;'+
+          'padding:10px 0;border-bottom:1px dashed #e8d9a8">'+
+          (b.cover?'<img src="'+aman(b.cover)+'" alt="" '+
+            'style="width:44px;height:60px;object-fit:cover;'+
+            'border-radius:7px;flex:0 0 auto">':"")+
+          '<div style="flex:1;min-width:0"><strong>'+aman(b.judul)+
+          "</strong>"+
+          (b.penulis?"<br><small>"+aman(b.penulis)+"</small>":"")+
+          (b.label==="Pre-Order"?"<br><small>Pre-Order</small>":"")+
+          "<br><s>"+rupiah(harga)+"</s> <strong>"+rupiah(sesudah)+
+          '</strong> <span style="color:#1d8a4c;font-weight:800">−'+
+          pr.diskon_persen+"%</span></div>"+
+          '<span class="qty"><button type="button" class="tombol qty-btn" '+
+          'data-promo-kurang="'+aman(b.id)+'" aria-label="Kurangi">−</button>'+
+          "<strong>"+qty+"</strong>"+
+          '<button type="button" class="tombol qty-btn" '+
+          'data-promo-tambah="'+aman(b.id)+'" aria-label="Tambah">+</button>'+
+          "</span></div>";
+      }).join("");
+      var potongan=Math.round(dasar*pr.diskon_persen/100);
+      el.innerHTML='<section class="kartu" style="margin-top:18px">'+
+        '<div style="background:linear-gradient(135deg,#b98a16,#d9b23c);'+
+        'color:#fff;border-radius:16px;padding:14px">'+
+        '<div style="font-weight:900;font-size:18px">🎉 Promo khusus '+
+        "untuk Anda</div><div>"+aman(pr.nama_promo)+" · Diskon <strong>"+
+        pr.diskon_persen+"%</strong> dari "+aman(pr.sales_nama||sales.nama)+
+        (pr.berlaku_sampai?" · berlaku sampai "+aman(pr.berlaku_sampai):"")+
+        "</div></div>"+
+        "<h2 style=\"margin-top:16px\">Buku Pilihan Promo</h2>"+baris+
+        '<div style="margin-top:12px">'+
+        '<div style="display:flex;justify-content:space-between">'+
+        "<span>Subtotal</span><s>"+rupiah(subtotal)+"</s></div>"+
+        '<div style="display:flex;justify-content:space-between;'+
+        'color:#1d8a4c;font-weight:800"><span>Diskon promo '+
+        pr.diskon_persen+"%</span><span>−"+rupiah(potongan)+
+        "</span></div>"+
+        '<div style="display:flex;justify-content:space-between;'+
+        'font-weight:900;font-size:18px;margin-top:6px">'+
+        "<span>Total buku promo</span><span>"+
+        rupiah(subtotal-potongan)+"</span></div>"+
+        "<small>Qty awal 1, Anda bebas mengubah jumlahnya. Belum "+
+        "termasuk ongkir / pilihan Diantar saat checkout.</small></div>"+
+        '<p><a class="tombol tombol-utama tombol-besar" '+
+        'href="../checkout/?sales='+encodeURIComponent(sales.slug)+
+        '">Checkout Sekarang</a></p>'+
+        "<p><small>Mau tambah buku lain? Lihat katalog di bawah, "+
+        "buku tambahan harga normal.</small></p></section>";
+      el.querySelectorAll("[data-promo-tambah]").forEach(function(btn){
+        btn.onclick=function(){
+          var data=keranjang.ambil();
+          var item=data.filter(function(i){
+            return String(i.id)===btn.dataset.promoTambah;})[0];
+          if(item)item.jumlah+=1;
+          keranjang.simpan(data);gambar();gambarKeranjang();};});
+      el.querySelectorAll("[data-promo-kurang]").forEach(function(btn){
+        btn.onclick=function(){
+          var data=keranjang.ambil();
+          var item=data.filter(function(i){
+            return String(i.id)===btn.dataset.promoKurang;})[0];
+          if(item)item.jumlah=Math.max(1,item.jumlah-1);
+          keranjang.simpan(data);gambar();gambarKeranjang();};});
+    }
+    gambar();
+  }
+
   var contoh=[
     {id:"contoh-1",judul:"Prinsip-Prinsip Hukum Pidana",penulis:"",isbn:"",tahun:"2024",harga:247000,berat:500,foto:"",label:""},
     {id:"contoh-2",judul:"Akuntansi Manajemen",penulis:"",isbn:"",tahun:"2023",harga:95000,berat:500,foto:"",label:""},

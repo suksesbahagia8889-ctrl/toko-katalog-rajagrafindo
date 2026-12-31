@@ -105,6 +105,41 @@
     <div id="daftar-pos">Memuat…</div>
     </div></div></div>
   </section>
+
+  <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-promo">
+    <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-promo" aria-expanded="false" aria-controls="panel-promo">
+      <span class="judul-bab">Link &amp; QR Promo</span>
+      <span class="ringkasan-bab" id="ringkasan-bab-promo">…</span>
+      <span class="panah-bab" aria-hidden="true"></span></button></h2>
+    <div class="panel-bab" id="panel-promo" role="region" aria-labelledby="kepala-promo" aria-hidden="true" inert>
+    <div class="panel-bab-dalam"><div class="panel-bab-isi">
+    <p><small>Pilih beberapa buku, beri diskon untuk pembeli, lalu buat
+    link dan QR code. Pembeli membuka link/QR, buku terpilih sudah di
+    keranjang qty 1 (pembeli menentukan jumlahnya), harga diskon
+    otomatis, tinggal checkout. Pesanan masuk ke sales pemilik link.</small></p>
+    <div id="pilih-sales-promo"></div>
+    <div class="kisi-form">
+      <label>Nama promo
+        <input id="promo-nama" placeholder="mis. Promo Kampus UPI"></label>
+      <label>Diskon pembeli (%)
+        <input id="promo-diskon" type="number" min="1" max="90" value="20"
+          inputmode="numeric"></label>
+      <label>Berlaku sampai (opsional)
+        <input id="promo-berlaku" type="date"></label>
+    </div>
+    <div class="alat-cari" style="margin-top:12px">
+      <input id="cari-promo" placeholder="🔎 Cari dan pilih buku dari katalog…">
+    </div>
+    <div id="hasil-cari-promo"></div>
+    <h3 style="margin-top:18px">Buku Terpilih</h3>
+    <div id="terpilih-promo"><p><small>Belum ada buku dipilih.</small></p></div>
+    <p><button class="tombol tombol-utama tombol-besar" id="btn-buat-promo"
+      type="button">Buat Link &amp; QR Code</button></p>
+    <div id="hasil-promo"></div>
+    <h3 style="margin-top:26px">Link Promo Tersimpan</h3>
+    <div id="daftar-promo">Memuat…</div>
+    </div></div></div>
+  </section>
   <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-karya">
     <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-karya" aria-expanded="false" aria-controls="panel-karya">
       <span class="judul-bab">Buku Hasil Karya Saya</span>
@@ -427,6 +462,7 @@
       var gudang=peranSaya==="admin_gudang";
       document.getElementById("bagian-pesanan").hidden=gudang;
       document.getElementById("bagian-pos").hidden=gudang;
+      document.getElementById("bagian-promo").hidden=gudang;
       document.getElementById("bagian-karya").hidden=gudang;
       document.getElementById("bagian-absensi").hidden=gudang;
       document.getElementById("bagian-profil").hidden=gudang;
@@ -456,6 +492,7 @@
       if(!gudang&&!muat.karyaDimuat){muat.karyaDimuat=true;muatKarya();}
       if(!muat.sampleDimuat){muat.sampleDimuat=true;muatSample();}
       if(!gudang&&!muat.posDimuat){muat.posDimuat=true;muatPos();}
+      if(!gudang&&!muat.promoDimuat){muat.promoDimuat=true;muatPromo();}
       if(!gudang&&!muat.absensiDimuat){muat.absensiDimuat=true;muatAbsensi();}
       var p=d.profil||{},f=document.getElementById("form-profil");
       ["nama","wa","email","wilayah","biografi","foto_url"].forEach(function(k){
@@ -2158,6 +2195,256 @@
     absensiFilterSales="",absensiPeriode="hari",absensiNilaiPeriode="",
     jenisAbsensi="Masuk",fotoAbsensiSiap=null,kodeFotoAbsensi="",
     lokasiAbsensi={lat:"",lng:""},logoAbsensi=null;
+
+  /* ---------- Link & QR Promo per sales ---------- */
+  var promoTerpilih=[],promoDaftar=[],promoTarget="";
+  function tautanPromo(pr){
+    return location.origin+location.pathname.replace(/dashboard\/?$/,"")+
+      "katalog/?sales="+encodeURIComponent(pr.username)+
+      "&promo="+encodeURIComponent(pr.kode);
+  }
+  function gambarQrPromo(el,teks,ukuran){
+    el.innerHTML="";
+    if(window.QRCode){
+      new QRCode(el,{text:teks,width:ukuran,height:ukuran,
+        correctLevel:QRCode.CorrectLevel.M});
+    }else{
+      el.innerHTML='<img alt="QR promo" width="'+ukuran+'" height="'+ukuran+
+        '" src="https://api.qrserver.com/v1/create-qr-code/?size='+
+        ukuran+'x'+ukuran+'&data='+encodeURIComponent(teks)+'">';
+    }
+  }
+  function muatPromo(){
+    if(peranSaya==="admin_gudang")return;
+    if(peranSaya==="admin"&&!promoTarget)promoTarget="ahmad-fauzi";
+    if(peranSaya==="admin"&&
+       !document.getElementById("sales-promo")){
+      document.getElementById("pilih-sales-promo").innerHTML=
+        '<label>Pilih Sales <select id="sales-promo">'+
+        window.KONFIG_TOKO.sales.map(function(x){
+          return '<option value="'+aman(x.slug)+'">'+aman(x.nama)+
+            "</option>";}).join("")+"</select></label>";
+      document.getElementById("sales-promo").value=promoTarget;
+      document.getElementById("sales-promo").onchange=function(){
+        promoTarget=this.value;muatPromo();};
+    }
+    apiToko("promo_daftar",{token:token,
+      username:peranSaya==="admin"?promoTarget:undefined})
+    .then(simpanToken).then(function(d){
+      promoDaftar=d.promo||[];
+      ringkasanBab("promo",promoDaftar.length+" link promo");
+      gambarDaftarPromo();
+    }).catch(function(e){
+      document.getElementById("daftar-promo").textContent=e.message;});
+  }
+  function gambarTerpilihPromo(){
+    var el=document.getElementById("terpilih-promo");
+    if(!promoTerpilih.length){
+      el.innerHTML="<p><small>Belum ada buku dipilih.</small></p>";return;
+    }
+    var diskon=Number(document.getElementById("promo-diskon").value)||0;
+    el.innerHTML=promoTerpilih.map(function(b,i){
+      var harga=hargaPenuh(b.harga);
+      var sesudah=Math.round(harga*(100-diskon)/100);
+      return '<div class="baris-sample-ringkas">'+
+        (b.cover?'<img class="sampul-sample-kecil" src="'+aman(b.cover)+
+          '" alt="">':"")+
+        '<div class="isi-sample-ringkas"><strong>'+aman(b.judul)+
+        "</strong><br><small>"+aman(b.penulis||"")+"<br><s>"+
+        rupiah(harga)+"</s> <strong>"+rupiah(sesudah)+"</strong>"+
+        (diskon?" (−"+diskon+"%)":"")+" · qty awal 1</small></div>"+
+        '<div class="aksi-sample-ringkas">'+
+        '<button class="tombol tombol-hapus" type="button" '+
+        'data-hapus-promo="'+i+'">Hapus</button></div></div>';
+    }).join("");
+    el.querySelectorAll("[data-hapus-promo]").forEach(function(btn){
+      btn.onclick=function(){
+        promoTerpilih.splice(Number(btn.dataset.hapusPromo),1);
+        gambarTerpilihPromo();};});
+  }
+  document.getElementById("promo-diskon").oninput=gambarTerpilihPromo;
+  var cariPromoTimer=null;
+  document.getElementById("cari-promo").oninput=function(){
+    var kata=this.value.trim();
+    clearTimeout(cariPromoTimer);
+    if(kata.length<3){
+      document.getElementById("hasil-cari-promo").innerHTML="";return;
+    }
+    cariPromoTimer=setTimeout(function(){
+      apiToko("produk",{halaman:1,cari:kata,status:"Semua"})
+      .then(function(d){
+        var list=(d.produk||[]).slice(0,10);
+        var el=document.getElementById("hasil-cari-promo");
+        el.innerHTML=list.length?list.map(function(b,i){
+          return '<div class="baris-sample-ringkas">'+
+            (b.cover?'<img class="sampul-sample-kecil" src="'+
+              aman(b.cover)+'" alt="">':"")+
+            '<div class="isi-sample-ringkas"><strong>'+aman(b.judul)+
+            "</strong><br><small>"+aman(b.penulis||"")+" · "+
+            rupiah(b.harga)+
+            (b.label==="Pre-Order"?" · Pre-Order":"")+"</small></div>"+
+            '<div class="aksi-sample-ringkas">'+
+            '<button class="tombol tombol-utama" type="button" '+
+            'data-pilih-promo="'+i+'">+ Pilih</button></div></div>';
+        }).join(""):"<p><small>Buku tidak ditemukan.</small></p>";
+        el.querySelectorAll("[data-pilih-promo]").forEach(function(btn){
+          btn.onclick=function(){
+            var b=list[Number(btn.dataset.pilihPromo)];
+            if(promoTerpilih.some(function(x){
+                return String(x.id)===String(b.id);})){
+              popupSimpan(false,"Buku itu sudah dipilih");return;
+            }
+            promoTerpilih.push(b);gambarTerpilihPromo();
+            popupSimpan(true,"Dipilih: "+b.judul);
+          };});
+      }).catch(function(e){popupSimpan(false,e.message);});
+    },450);
+  };
+  document.getElementById("btn-buat-promo").onclick=function(){
+    var nama=document.getElementById("promo-nama").value.trim();
+    var diskon=Number(document.getElementById("promo-diskon").value)||0;
+    var berlaku=document.getElementById("promo-berlaku").value;
+    if(!nama){popupSimpan(false,"Nama promo wajib diisi");return;}
+    if(!diskon){popupSimpan(false,"Diskon pembeli wajib diisi");return;}
+    if(!promoTerpilih.length){
+      popupSimpan(false,"Pilih minimal satu buku dulu");return;}
+    var btn=this;btn.disabled=true;btn.textContent="Membuat link…";
+    apiToko("promo_simpan",{token:token,
+      username:peranSaya==="admin"?promoTarget:undefined,
+      nama_promo:nama,diskon_persen:diskon,berlaku_sampai:berlaku,
+      produk_ids:promoTerpilih.map(function(b){return b.id;})})
+    .then(simpanToken).then(function(d){
+      popupSimpan(true,"Link promo berhasil dibuat");
+      promoTerpilih=[];gambarTerpilihPromo();
+      document.getElementById("promo-nama").value="";
+      tampilHasilPromo(d.promo);
+      muatPromo();
+    }).catch(function(e){popupSimpan(false,e.message);})
+    .then(function(){btn.disabled=false;
+      btn.textContent="Buat Link & QR Code";});
+  };
+  function tampilHasilPromo(pr){
+    var link=tautanPromo(pr);
+    var el=document.getElementById("hasil-promo");
+    el.innerHTML='<div style="display:flex;gap:14px;align-items:center;'+
+      'flex-wrap:wrap;background:#fff8e6;border:1px solid #e8d9a8;'+
+      'border-radius:16px;padding:14px;margin-top:12px">'+
+      '<div id="qr-hasil-promo" style="background:#fff;padding:8px;'+
+      'border-radius:10px"></div>'+
+      '<div style="flex:1;min-width:220px"><strong>'+
+      aman(pr.nama_promo)+"</strong><br><small>Diskon "+
+      pr.diskon_persen+"% · "+(pr.produk||[]).length+" buku"+
+      (pr.berlaku_sampai?" · berlaku sampai "+aman(pr.berlaku_sampai):"")+
+      '</small><br><small style="word-break:break-all">'+aman(link)+
+      "</small>"+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
+      '<button class="tombol tombol-utama" type="button" '+
+      'id="btn-salin-promo">Salin Link</button>'+
+      '<button class="tombol" type="button" id="btn-unduh-qr-promo">'+
+      "Unduh QR</button>"+
+      '<a class="tombol" target="_blank" rel="noopener" href="'+
+      aman(link)+'">Buka Link</a></div></div></div>';
+    gambarQrPromo(document.getElementById("qr-hasil-promo"),link,150);
+    document.getElementById("btn-salin-promo").onclick=function(){
+      salinTeksPromo(link);};
+    document.getElementById("btn-unduh-qr-promo").onclick=function(){
+      unduhQrPromo(document.getElementById("qr-hasil-promo"),
+        "qr-"+pr.kode.toLowerCase()+".png");};
+  }
+  function salinTeksPromo(teks){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(teks).then(function(){
+        popupSimpan(true,"Link promo tersalin");})
+      .catch(function(){popupSimpan(false,"Gagal menyalin, salin manual");});
+    }else{
+      var ta=document.createElement("textarea");ta.value=teks;
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand("copy");
+        popupSimpan(true,"Link promo tersalin");}
+      catch(e){popupSimpan(false,"Gagal menyalin, salin manual");}
+      ta.remove();
+    }
+  }
+  function unduhQrPromo(el,namaBerkas){
+    var img=el.querySelector("img"),canvas=el.querySelector("canvas");
+    var a=document.createElement("a");a.download=namaBerkas;
+    if(canvas){a.href=canvas.toDataURL("image/png");}
+    else if(img){a.href=img.src;}
+    else{popupSimpan(false,"QR belum siap");return;}
+    document.body.appendChild(a);a.click();a.remove();
+  }
+  function gambarDaftarPromo(){
+    var el=document.getElementById("daftar-promo");
+    if(!promoDaftar.length){
+      el.innerHTML="<p><small>Belum ada link promo tersimpan.</small></p>";
+      return;
+    }
+    el.innerHTML=promoDaftar.map(function(pr,i){
+      var link=tautanPromo(pr);
+      return '<details class="baris-sample-ringkas" '+
+        'style="display:block;padding:8px 2px">'+
+        '<summary style="display:flex;gap:10px;align-items:center;'+
+        'cursor:pointer;list-style:none">'+
+        '<span style="font-size:24px">▦</span>'+
+        '<span style="flex:1;min-width:0"><strong style="font-size:15px">'+
+        aman(pr.nama_promo)+'</strong><br><small>'+
+        (pr.produk||[]).length+" buku · diskon "+pr.diskon_persen+
+        "% · "+aman(pr.status)+" · "+(pr.jumlah_pesanan||0)+
+        " pesanan</small></span><span aria-hidden=\"true\">›</span></summary>"+
+        '<div style="margin:10px 0 2px 34px">'+
+        '<div style="display:flex;gap:12px;flex-wrap:wrap;'+
+        'align-items:flex-start"><div data-qr-promo="'+i+'" '+
+        'style="background:#fff;padding:6px;border-radius:8px"></div>'+
+        '<div style="flex:1;min-width:200px"><small>'+
+        (pr.produk||[]).map(function(b){
+          return "• "+aman(b.judul);}).join("<br>")+
+        (pr.berlaku_sampai?"<br>Berlaku sampai "+
+          aman(pr.berlaku_sampai):"")+
+        '</small><br><small style="word-break:break-all">'+aman(link)+
+        "</small></div></div>"+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
+        '<button class="tombol tombol-utama" type="button" '+
+        'data-salin-promo="'+i+'">Salin Link</button>'+
+        '<button class="tombol" type="button" data-qr-unduh="'+i+
+        '">Unduh QR</button>'+
+        '<a class="tombol" target="_blank" rel="noopener" href="'+
+        aman(link)+'">Buka Link</a>'+
+        '<button class="tombol" type="button" data-status-promo="'+i+'">'+
+        (pr.status==="Aktif"?"Nonaktifkan":"Aktifkan")+"</button>"+
+        '<button class="tombol tombol-hapus" type="button" '+
+        'data-hapus-link-promo="'+i+'">Hapus</button>'+
+        "</div></div></details>";
+    }).join("");
+    el.querySelectorAll("[data-qr-promo]").forEach(function(kotak){
+      var pr=promoDaftar[Number(kotak.dataset.qrPromo)];
+      gambarQrPromo(kotak,tautanPromo(pr),110);});
+    el.querySelectorAll("[data-salin-promo]").forEach(function(btn){
+      btn.onclick=function(){
+        salinTeksPromo(tautanPromo(
+          promoDaftar[Number(btn.dataset.salinPromo)]));};});
+    el.querySelectorAll("[data-qr-unduh]").forEach(function(btn){
+      btn.onclick=function(){
+        var i=Number(btn.dataset.qrUnduh);
+        unduhQrPromo(el.querySelector('[data-qr-promo="'+i+'"]'),
+          "qr-"+promoDaftar[i].kode.toLowerCase()+".png");};});
+    el.querySelectorAll("[data-status-promo]").forEach(function(btn){
+      btn.onclick=function(){
+        var pr=promoDaftar[Number(btn.dataset.statusPromo)];
+        apiToko("promo_ubah",{token:token,kode:pr.kode,
+          status:pr.status==="Aktif"?"Nonaktif":"Aktif"})
+        .then(simpanToken).then(function(){
+          popupSimpan(true,"Status link promo diubah");muatPromo();})
+        .catch(function(e){popupSimpan(false,e.message);});};});
+    el.querySelectorAll("[data-hapus-link-promo]").forEach(function(btn){
+      btn.onclick=function(){
+        var pr=promoDaftar[Number(btn.dataset.hapusLinkPromo)];
+        if(!confirm("Hapus link promo "+pr.nama_promo+"?"))return;
+        apiToko("promo_ubah",{token:token,kode:pr.kode,hapus:true})
+        .then(simpanToken).then(function(){
+          popupSimpan(true,"Link promo dihapus");muatPromo();})
+        .catch(function(e){popupSimpan(false,e.message);});};});
+  }
+
   function namaSalesAbsensi(slug){
     var s=absensiSales.filter(function(x){return x.username===slug;})[0]||
       window.KONFIG_TOKO.sales.filter(function(x){return x.slug===slug;})[0];
@@ -2654,4 +2941,6 @@
     sessionStorage.removeItem("token_rgp");location.href=tautanSales("../login/");};
   muat();
 })();
-</script></body></html>
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</body></html>
