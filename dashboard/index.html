@@ -2355,19 +2355,55 @@
       unduhQrPromo(document.getElementById("qr-hasil-promo"),
         "qr-"+pr.kode.toLowerCase()+".png");};
   }
+  function berkasQrPromo(pr){
+    return new Promise(function(selesai){
+      var kotak=document.createElement("div");
+      kotak.style.cssText="position:fixed;left:-9999px;top:0;background:#fff;padding:16px";
+      document.body.appendChild(kotak);
+      gambarQrPromo(kotak,tautanPromo(pr),512);
+      setTimeout(function(){
+        var canvas=kotak.querySelector("canvas");
+        var img=kotak.querySelector("img");
+        function beres(blob){
+          kotak.remove();
+          selesai(blob?new File([blob],
+            "qr-promo-"+pr.kode.toLowerCase()+".png",
+            {type:"image/png"}):null);
+        }
+        if(canvas&&canvas.toBlob){canvas.toBlob(beres,"image/png");}
+        else if(img&&img.src.indexOf("data:")===0){
+          fetch(img.src).then(function(r){return r.blob();})
+            .then(beres).catch(function(){beres(null);});
+        }else{beres(null);}
+      },350);
+    });
+  }
   function bagikanPromo(pr){
     var link=tautanPromo(pr);
     var teks="Promo "+pr.nama_promo+" dari "+(pr.sales_nama||"")+
       " Rajagrafindo Persada: diskon "+pr.diskon_persen+
       "% untuk buku pilihan. Buka link ini, buku sudah di keranjang, "+
       "tinggal checkout: "+link;
-    if(navigator.share){
-      navigator.share({title:"Promo "+pr.nama_promo,
-        text:teks,url:link}).catch(function(){});
-    }else{
+    /* Bagikan beserta gambar QR-nya, bukan teks saja. */
+    berkasQrPromo(pr).then(function(berkas){
+      if(berkas&&navigator.canShare&&
+         navigator.canShare({files:[berkas]})){
+        return navigator.share({title:"Promo "+pr.nama_promo,
+          text:teks,url:link,files:[berkas]});
+      }
+      if(navigator.share){
+        return navigator.share({title:"Promo "+pr.nama_promo,
+          text:teks,url:link});
+      }
+      if(berkas){
+        var a=document.createElement("a");
+        a.href=URL.createObjectURL(berkas);a.download=berkas.name;
+        document.body.appendChild(a);a.click();a.remove();
+        popupSimpan(true,"QR terunduh, lampirkan di WhatsApp");
+      }
       window.open("https://wa.me/?text="+encodeURIComponent(teks),
         "_blank","noopener");
-    }
+    }).catch(function(){});
   }
   function salinTeksPromo(teks){
     if(navigator.clipboard&&navigator.clipboard.writeText){
