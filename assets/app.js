@@ -112,7 +112,25 @@
           '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>' +
           '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>'
         : "") +
+      '<button type="button" id="ikon-keranjang-menu" title="Keranjang" ' +
+      'aria-label="Keranjang" style="position:relative;border:0;background:none;' +
+      'cursor:pointer;color:inherit;padding:9px 10px;border-radius:999px">' +
+      '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" ' +
+      'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" ' +
+      'stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>' +
+      '<path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>' +
+      '</svg><span id="lencana-keranjang-menu" style="position:absolute;top:2px;' +
+      'right:2px;background:#b3261e;color:#fff;font-size:11px;font-weight:800;' +
+      'min-width:18px;height:18px;line-height:18px;border-radius:999px;' +
+      'text-align:center;display:none">0</span></button>' +
       "</nav></div></div>";
+    var ikonKeranjang = document.getElementById("ikon-keranjang-menu");
+    if (ikonKeranjang) ikonKeranjang.onclick = function () {
+      var tombol = document.getElementById("tombol-keranjang");
+      if (tombol) tombol.click();
+      else location.href = window.tautanSales(akar + "katalog/") + "#keranjang";
+    };
     var ikonKeluar = document.getElementById("ikon-keluar-menu");
     if (ikonKeluar) ikonKeluar.onclick = function () {
       try { sessionStorage.removeItem("token_rgp"); } catch (e) { }
@@ -179,12 +197,23 @@
     }
   };
   window.perbaruiTombolKeranjang = function () {
-    var el = document.getElementById("tombol-keranjang");
-    if (!el) return;
     var n = window.keranjang.ambil()
       .reduce(function (a, i) { return a + i.jumlah; }, 0);
-    el.textContent = "🛒 Keranjang (" + n + ")";
+    var el = document.getElementById("tombol-keranjang");
+    if (el) el.textContent = "🛒 Keranjang (" + n + ")";
+    var lencana = document.getElementById("lencana-keranjang-menu");
+    if (lencana) {
+      lencana.textContent = n;
+      lencana.style.display = n ? "block" : "none";
+    }
   };
+  window.perbaruiTombolKeranjang();
+  if (location.hash === "#keranjang") {
+    setTimeout(function () {
+      var tombol = document.getElementById("tombol-keranjang");
+      if (tombol) tombol.click();
+    }, 700);
+  }
 
   window.salesDariUrl = function () {
     return slugUrl ? salesDariSlug(slugUrl) : null;
