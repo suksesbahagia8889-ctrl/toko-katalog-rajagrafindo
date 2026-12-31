@@ -688,3 +688,21 @@ box-shadow:0 6px 16px rgba(122,31,31,.35);z-index:2}
 .kotak-scan{margin-top:16px;border:2px dashed #d9b94a;border-radius:18px;
 padding:14px;background:#fffdf4}
 .kotak-scan video{width:100%;max-height:340px;object-fit:cover;border-radius:12px;background:#111}
+
+/* Sample Promosi lengkap + penerima + Admin Gudang */
+.gulir-tabel{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:12px}
+.tabel-sample{min-width:1180px}
+.ringkasan-sample{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 6px}
+.ringkasan-sample>div{background:#fffdf4;border:1.5px solid var(--garis);
+border-radius:16px;padding:14px;text-align:center}
+.ringkasan-sample strong{display:block;font-size:24px;color:var(--emas-gelap)}
+.ringkasan-sample small{color:var(--tinta-lembut);font-weight:700}
+.teks-belum{color:#9a6a00!important}.teks-lengkap{color:#1e7a34!important}
+.label-status{display:inline-block;padding:3px 12px;border-radius:999px;
+font-weight:800;font-size:14px;white-space:nowrap}
+.label-belum{background:#fff3cd;color:#7a5200;border:1.5px solid #e6c85a}
+.label-lengkap{background:#e2f4e5;color:#1e7a34;border:1.5px solid #7fc98f}
+.label-manual{background:#fde8e8;color:#8f1d1d;border:1.5px solid #e5a3a3}
+.kisi-form{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+@media(max-width:640px){.ringkasan-sample{grid-template-columns:1fr 1fr}
+.kisi-form{grid-template-columns:1fr}}

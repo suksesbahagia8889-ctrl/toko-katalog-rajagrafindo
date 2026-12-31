@@ -11,7 +11,7 @@
     <span style="flex:0 0 auto"><button class="tombol" id="keluar">Keluar</button></span>
   </div><div class="garis-emas"></div>
   <div id="sambutan"></div>
-  <section class="kartu" style="margin-top:22px">
+  <section class="kartu" style="margin-top:22px" id="bagian-pesanan">
     <h2>Pesanan</h2>
     <div class="baris">
       <button class="tombol" id="sembunyi-selesai">Sembunyikan Pesanan Selesai/Batal dari Website</button>
@@ -36,12 +36,16 @@
     <div id="hasil-cari-karya"></div>
   </section>
   <section class="kartu" style="margin-top:22px" id="bagian-sample">
-    <h2>Sample Promosi Saya</h2>
-    <p><small>Buku sample promosi yang Anda bawa. Tinggal <strong>scan barcode ISBN</strong>
-    di sampul belakang buku fisik pakai kamera HP — bukunya dicari ke katalog,
-    lalu simpan. Sample tampil berlabel <strong>Sample Promosi</strong> di halaman
-    katalog dan cetak buku Anda.</small></p>
+    <h2 id="judul-bagian-sample">Sample Promosi Saya</h2>
+    <p id="penjelasan-sample"><small>Buku sample promosi yang Anda bawa. Tinggal
+    <strong>scan barcode ISBN</strong> di sampul belakang buku fisik pakai kamera HP.
+    Buku tidak bisa di-scan? Ada 3 jalan lain: <strong>ketik ISBN manual</strong>,
+    <strong>cari judul/penulis</strong> di katalog, atau <strong>input manual</strong>
+    bila buku belum ada di katalog. Data penerima boleh diisi belakangan.
+    Sample tampil berlabel <strong>Sample Promosi</strong> di halaman katalog dan
+    cetak buku Anda.</small></p>
     <div id="pilih-sales-sample"></div>
+    <div id="alat-sample">
     <p class="baris" style="flex-wrap:wrap">
       <button class="tombol tombol-utama tombol-besar" id="btn-scan" type="button">📷 Scan Buku</button>
       <button class="tombol" id="btn-stop-scan" type="button" hidden>Berhenti Scan</button>
@@ -51,17 +55,73 @@
       <div id="pemindai-cadangan"></div>
       <p><small id="status-scan">Arahkan kamera ke barcode ISBN di sampul belakang buku…</small></p>
     </div>
-    <h3 style="margin-top:22px">atau Ketik ISBN Manual</h3>
+    <h3 style="margin-top:22px">Buku Tidak Bisa Di-scan? Pilih Jalannya</h3>
+    <p><small><strong>1. Ketik ISBN manual</strong></small></p>
     <div class="alat-cari">
       <input type="text" id="isbn-manual" inputmode="numeric" autocomplete="off"
         placeholder="Ketik ISBN, contoh 9786024255091">
       <button class="tombol tombol-utama" id="btn-isbn-manual" type="button">Cari Buku</button>
     </div>
+    <p style="margin-top:18px"><small><strong>2. Cari judul / penulis di katalog</strong></small></p>
+    <div class="alat-cari">
+      <input type="search" id="cari-sample" autocomplete="off"
+        placeholder="Ketik judul atau penulis…">
+    </div>
+    <div class="indikator-cari" id="indikator-sample"></div>
+    <div id="hasil-cari-sample"></div>
+    <p style="margin-top:18px"><small><strong>3. Buku belum ada di katalog?</strong>
+    Input manual, nanti ditandai <em>Manual belum di katalog</em> untuk dicek Admin.</small></p>
+    <p><button class="tombol" id="btn-input-manual" type="button">✍️ Input Manual Buku</button></p>
+    <form id="form-manual-sample" hidden>
+      <div class="kisi-form">
+        <label>Judul buku * <input name="judul" required></label>
+        <label>Penulis <input name="penulis"></label>
+        <label>ISBN (boleh kosong) <input name="isbn" inputmode="numeric"></label>
+        <label>Harga (Rp) <input name="harga" inputmode="numeric" placeholder="88000"></label>
+      </div>
+      <p><button class="tombol tombol-utama tombol-besar" type="submit">Simpan Sample Manual</button></p>
+    </form>
     <div id="konfirmasi-sample"></div>
-    <h3 id="judul-daftar-sample" style="margin-top:26px">Sample promosi</h3>
-    <div id="daftar-sample">Memuat…</div>
+    </div>
+    <div id="ringkasan-sample"></div>
+    <div id="ringkasan-per-sales"></div>
+    <h3 id="judul-daftar-sample" style="margin-top:26px">Daftar lengkap sample promosi</h3>
+    <div class="baris" style="flex-wrap:wrap">
+      <label style="margin:0">Urutkan
+        <select id="urut-sample">
+          <option value="urutan">Urutan simpan</option>
+          <option value="terbaru">Terbaru ditambah</option>
+          <option value="judul">Judul A–Z</option>
+          <option value="harga">Harga tertinggi</option>
+          <option value="belum">Penerima belum diisi dulu</option>
+        </select></label>
+      <button class="tombol tombol-utama" id="btn-unduh-excel" type="button">⬇ Unduh Excel Sample</button>
+    </div>
+    <div id="form-penerima"></div>
+    <div class="gulir-tabel"><div id="daftar-sample">Memuat…</div></div>
   </section>
-  <section class="kartu" style="margin-top:22px">
+  <section class="kartu" style="margin-top:22px" id="bagian-akun-gudang" hidden>
+    <h2>Akun Admin Gudang</h2>
+    <p><small>Admin Gudang login dengan akun ini dan hanya bisa
+    <strong>melihat + mengunduh Excel</strong> data sample semua sales.
+    Ia tidak bisa mengubah/menghapus data, dan tidak melihat pesanan.
+    Buat akunnya di sini, beri kata sandi awal, sampaikan ke petugas gudang;
+    ia wajib menggantinya saat login pertama.</small></p>
+    <div id="daftar-akun-gudang"></div>
+    <form id="form-akun-gudang">
+      <div class="kisi-form">
+        <label>Nama pengguna <input name="username" value="admin-gudang" required></label>
+        <label>Nama petugas <input name="nama" placeholder="Admin Gudang" required></label>
+        <label>Email (boleh kosong) <input name="email" type="email"></label>
+        <label>Kata sandi awal (min. 8) <input name="password_awal" type="text" autocomplete="off"
+          placeholder="Wajib untuk akun baru / reset"></label>
+      </div>
+      <label style="font-weight:400"><input type="checkbox" name="aktif" checked
+        style="width:22px;height:22px;vertical-align:middle"> Akun aktif</label>
+      <p><button class="tombol tombol-utama" type="submit">Simpan Akun Admin Gudang</button></p>
+    </form>
+  </section>
+  <section class="kartu" style="margin-top:22px" id="bagian-profil">
     <h2>Profil Saya</h2>
     <form id="form-profil">
       <label>Nama <input name="nama"></label>
@@ -88,7 +148,7 @@
 (function(){
   var token=sessionStorage.getItem("token_rgp");
   if(!token){location.href=tautanSales("../login/");return;}
-  var tampilTersembunyi=false,statusPilihan=[];
+  var tampilTersembunyi=false,statusPilihan=[],peranSaya="";
   function simpanToken(d){if(d&&d.token){token=d.token;
     sessionStorage.setItem("token_rgp",token);}return d;}
   function muat(){
@@ -97,13 +157,34 @@
       statusPilihan=d.status_pesanan||["Belum bayar","Sudah bayar","Dikirim","Selesai","Batal"];
       var s=window.KONFIG_TOKO.sales.filter(function(x){
         return x.slug===d.username;})[0];
+      peranSaya=d.peran||"";
+      var gudang=peranSaya==="admin_gudang";
+      document.getElementById("bagian-pesanan").hidden=gudang;
+      document.getElementById("bagian-karya").hidden=gudang;
+      document.getElementById("bagian-profil").hidden=gudang;
+      document.getElementById("bagian-akun-gudang").hidden=
+        peranSaya!=="admin";
+      if(peranSaya==="admin")gambarAkunGudang(d.akun||[]);
+      if(gudang){
+        document.getElementById("judul-bagian-sample").textContent=
+          "Sample Promosi Semua Sales";
+        document.getElementById("penjelasan-sample").innerHTML=
+          "<small>Anda login sebagai <strong>Admin Gudang</strong>: hanya "+
+          "melihat dan mengunduh Excel data sample semua sales, termasuk "+
+          "penerima bukunya. Data tidak bisa diubah dari sini.</small>";
+        document.getElementById("alat-sample").hidden=true;
+      }
       document.getElementById("sambutan").innerHTML=
         '<section class="kartu profil naik">'+(s?fotoBulat(s,120):"")+
         "<div><h2 style='margin:0'>Halo, "+aman(d.nama||d.username)+"</h2><p>"+
         aman(d.peran==="admin"?"Admin — melihat semua pesanan":
-          "Sales — hanya pesanan milikmu")+"<br>Pesanan tampil: "+
-        (d.pesanan||[]).length+" · Tersembunyi dari website: "+
-        (d.jumlah_tersembunyi||0)+"</p></div></section>";
+          gudang?"Admin Gudang — melihat data sample semua sales":
+          "Sales — hanya pesanan milikmu")+
+        (gudang?"":"<br>Pesanan tampil: "+(d.pesanan||[]).length+
+          " · Tersembunyi dari website: "+(d.jumlah_tersembunyi||0))+
+        "</p></div></section>";
+      if(!gudang&&!muat.karyaDimuat){muat.karyaDimuat=true;muatKarya();}
+      if(!muat.sampleDimuat){muat.sampleDimuat=true;muatSample();}
       var p=d.profil||{},f=document.getElementById("form-profil");
       ["nama","wa","email","wilayah","biografi","foto_url"].forEach(function(k){
         if(f.elements[k])f.elements[k].value=p[k]||"";});
@@ -169,6 +250,40 @@
     apiToko("ganti_password",{token:token,password_lama:f.get("password_lama"),
       password_baru:f.get("password_baru")}).then(simpanToken)
       .then(function(){popupSimpan(true,"Kata sandi berhasil disimpan");e.target.reset();})
+      .catch(function(err){popupSimpan(false,"Gagal menyimpan: "+err.message);});};
+
+  /* ===== Akun Admin Gudang (Admin saja) ===== */
+  function gambarAkunGudang(akun){
+    var gudang=(akun||[]).filter(function(a){
+      return a.peran==="admin_gudang";});
+    document.getElementById("daftar-akun-gudang").innerHTML=gudang.length?
+      "<table><tr><th>Pengguna</th><th>Nama</th><th>Status</th>"+
+      "<th>Terakhir login</th></tr>"+gudang.map(function(a){
+        return "<tr><td><strong>"+aman(a.username)+"</strong></td><td>"+
+          aman(a.nama||"")+"<br><small>"+aman(a.email||"")+"</small></td><td>"+
+          (a.aktif?"Aktif":"Nonaktif")+
+          (a.wajib_ganti?"<br><small>Wajib ganti kata sandi</small>":"")+
+          "</td><td>"+aman(a.terakhir_login||"Belum pernah")+"</td></tr>";
+      }).join("")+"</table>"
+      :"<p>Belum ada akun Admin Gudang. Buat lewat formulir di bawah.</p>";
+    if(gudang.length){
+      var f=document.getElementById("form-akun-gudang");
+      f.elements.username.value=gudang[0].username;
+      f.elements.nama.value=gudang[0].nama||"";
+      f.elements.email.value=gudang[0].email||"";
+      f.elements.aktif.checked=!!gudang[0].aktif;
+    }
+  }
+  document.getElementById("form-akun-gudang").onsubmit=function(e){
+    e.preventDefault();var f=new FormData(e.target);
+    var akun={username:String(f.get("username")||"").trim().toLowerCase(),
+      nama:f.get("nama"),peran:"admin_gudang",email:f.get("email"),
+      aktif:!!f.get("aktif")};
+    var sandi=String(f.get("password_awal")||"");
+    if(sandi)akun.password_awal=sandi;
+    apiToko("simpan_akun",{token:token,akun:akun}).then(simpanToken)
+      .then(function(d){popupSimpan(true,d.pesan||"Akun Admin Gudang tersimpan");
+        gambarAkunGudang(d.akun||[]);e.target.elements.password_awal.value="";})
       .catch(function(err){popupSimpan(false,"Gagal menyimpan: "+err.message);});};
 
   /* ===== Buku Hasil Karya per sales ===== */
@@ -291,97 +406,379 @@
     var kata=this.value;clearTimeout(karyaTimer);
     karyaTimer=setTimeout(function(){cariKarya(kata);},350);});
 
-  /* ===== Sample Promosi per sales (scan barcode ISBN) ===== */
+  /* ===== Sample Promosi per sales =====
+     Scan barcode ISBN, ketik ISBN manual, cari judul/penulis, atau
+     input manual buku belum di katalog. Penerima opsional belakangan.
+     Admin Gudang hanya lihat + unduh Excel semua sales. */
   var sampleTarget="",sampleSales=[],sumberScan="manual";
+  var sampleSemua=[],sampleRingkasan=[],sampleTimer=null,sampleCariTerakhir="";
   var aliranKamera=null,detektorBarcode=null,sedangScan=false,pemindaiCadangan=null;
+  function bisaUbahSample(){return peranSaya!=="admin_gudang";}
+  function namaSalesSample(slug){
+    return (sampleSales.filter(function(s){return s.slug===slug;})[0]||{}).nama||slug;
+  }
+  function labelPenerima(b){
+    return b.status_penerima==="Lengkap"
+      ? '<span class="label-status label-lengkap">Lengkap</span>'
+      : '<span class="label-status label-belum">Belum diisi</span>';
+  }
+  function urutkanSample(list){
+    var cara=document.getElementById("urut-sample").value;
+    var salin=list.slice();
+    if(cara==="terbaru")salin.sort(function(a,b){
+      return String(b.ditambah||"").localeCompare(String(a.ditambah||""));});
+    else if(cara==="judul")salin.sort(function(a,b){
+      return String(a.judul||"").localeCompare(String(b.judul||""));});
+    else if(cara==="harga")salin.sort(function(a,b){
+      return (b.harga||0)-(a.harga||0);});
+    else if(cara==="belum")salin.sort(function(a,b){
+      return (a.status_penerima==="Lengkap"?1:0)-
+        (b.status_penerima==="Lengkap"?1:0);});
+    return salin;
+  }
+  function gambarRingkasanSample(list){
+    var nilai=0,belum=0;
+    list.forEach(function(b){nilai+=Number(b.harga)||0;
+      if(b.status_penerima!=="Lengkap")belum++;});
+    document.getElementById("ringkasan-sample").innerHTML=
+      '<div class="ringkasan-sample">'+
+      "<div><strong>"+list.length+"</strong><small>Total sample</small></div>"+
+      "<div><strong>"+rupiah(nilai)+"</strong><small>Total nilai buku</small></div>"+
+      '<div><strong class="teks-belum">'+belum+"</strong>"+
+      "<small>Penerima belum diisi</small></div>"+
+      '<div><strong class="teks-lengkap">'+(list.length-belum)+"</strong>"+
+      "<small>Penerima lengkap</small></div></div>";
+    var per=document.getElementById("ringkasan-per-sales");
+    if(!sampleRingkasan.length){per.innerHTML="";return;}
+    per.innerHTML="<h3>Ringkasan per Sales</h3>"+
+      '<div class="gulir-tabel"><table><tr><th>Sales</th><th>Sample</th>'+
+      "<th>Total nilai</th><th>Belum diisi</th><th>Lengkap</th>"+
+      "<th>Terakhir ditambah</th><th>Excel</th></tr>"+
+      sampleRingkasan.map(function(r){
+        return "<tr><td><strong>"+aman(r.nama||r.slug)+"</strong></td><td>"+
+          r.total+"</td><td>"+rupiah(r.total_nilai||0)+"</td><td>"+
+          r.belum_diisi+"</td><td>"+r.lengkap+"</td><td>"+
+          aman(r.terakhir_ditambah||"-")+"</td>"+
+          '<td><button class="tombol" data-unduh-sales="'+aman(r.slug)+
+          '">⬇ Excel</button></td></tr>';
+      }).join("")+"</table></div>";
+    per.querySelectorAll("[data-unduh-sales]").forEach(function(btn){
+      btn.onclick=function(){unduhExcelSample(btn.dataset.unduhSales);};});
+  }
   function gambarSample(list){
+    sampleSemua=list||[];
+    gambarRingkasanSample(sampleSemua);
+    perbaruiJudulSample(sampleSemua);
+    var tampil=urutkanSample(sampleSemua);
     var el=document.getElementById("daftar-sample");
-    el.innerHTML=list.length?
-      "<table><tr><th></th><th>Buku</th><th>Harga</th><th>Tindakan</th></tr>"+
-      list.map(function(b){
-        return barisBukuKarya(b,
-          '<button class="tombol" data-sample-hapus data-id="'+
-          aman(b.produk_id||b.id||"")+'" data-isbn="'+aman(b.isbn||"")+
-          '">Hapus Sample</button>');
+    el.innerHTML=tampil.length?
+      "<table class='tabel-sample'><tr><th>No</th><th></th><th>Sales</th>"+
+      "<th>Judul</th><th>Penulis</th><th>ISBN</th><th>Kategori</th>"+
+      "<th>Status Buku</th><th>Harga</th><th>Ditambah</th><th>Sumber</th>"+
+      "<th>Penerima</th><th>Status Penerima</th><th>Tindakan</th></tr>"+
+      tampil.map(function(b,i){
+        var p=b.penerima||{};
+        var penerima=p.nama?
+          "<strong>"+aman(p.nama)+"</strong><br>"+aman(p.perguruan_tinggi||"")+
+          "<br>"+aman(p.fakultas||"")+" · "+aman(p.program_studi||"")+
+          "<br>"+aman(p.hp||"")+"<br>"+aman(p.email||"")
+          :"<em>Belum diisi</em>";
+        var tindakan=bisaUbahSample()?
+          '<div class="baris" style="flex-wrap:wrap">'+
+          '<button class="tombol" data-isi-penerima data-idx="'+i+'">'+
+          (b.status_penerima==="Lengkap"?"Lihat / Ubah Penerima":"Isi Penerima")+
+          "</button>"+
+          '<button class="tombol" data-sample-hapus data-idx="'+i+
+          '">Hapus Sample</button></div>'
+          :"<small>Lihat saja</small>";
+        return "<tr><td>"+(i+1)+"</td><td>"+sampulKecil(b)+"</td><td>"+
+          aman(b.sales_nama||namaSalesSample(b.username))+"</td><td><strong>"+
+          aman(b.judul||"-")+"</strong>"+
+          (b.manual?'<br><span class="label-status label-manual">'+
+            "Manual belum di katalog</span>":"")+
+          (b.hilang?'<br><em style="color:#b3261e">Tidak ada di katalog — periksa</em>':"")+
+          "</td><td>"+aman(b.penulis||"")+"</td><td>"+aman(b.isbn||"-")+
+          "</td><td>"+aman(b.kategori||"-")+"</td><td>"+
+          aman(b.status_buku||"-")+"</td><td>"+rupiah(b.harga||0)+
+          "</td><td>"+aman(b.ditambah||"-")+"</td><td>"+
+          aman(b.sumber||"-")+"</td><td>"+penerima+"</td><td>"+
+          labelPenerima(b)+"</td><td>"+tindakan+"</td></tr>";
       }).join("")+"</table>"
-      :"<p>Belum ada sample promosi. Klik 📷 Scan Buku lalu arahkan kamera ke barcode ISBN buku fisiknya.</p>";
+      :"<p>Belum ada sample promosi. Klik 📷 Scan Buku, ketik ISBN, "+
+       "cari judul, atau input manual.</p>";
+    el.querySelectorAll("[data-isi-penerima]").forEach(function(btn){
+      btn.onclick=function(){tampilFormPenerima(tampil[Number(btn.dataset.idx)]);};});
     el.querySelectorAll("[data-sample-hapus]").forEach(function(btn){
       btn.onclick=function(){
+        var b=tampil[Number(btn.dataset.idx)];
         if(!confirm("Hapus sample promosi buku ini?\nBukunya tetap ada di katalog."))
           return;
         btn.disabled=true;
-        apiToko("hapus_sample",{token:token,username:sampleTarget,
-          id:btn.dataset.id,isbn:btn.dataset.isbn}).then(simpanToken)
+        apiToko("hapus_sample",{token:token,username:b.username,
+          sample_id:b.sample_id||"",id:b.produk_id||"",isbn:b.isbn||"",
+          judul:b.judul||""}).then(simpanToken)
           .then(function(d){popupSimpan(true,d.pesan||"Sample promosi dihapus");
-            gambarSample(d.sample||[]);perbaruiJudulSample(d.sample||[]);})
+            muatSample();})
           .catch(function(e){btn.disabled=false;
             popupSimpan(false,"Gagal menghapus: "+e.message);});};});
   }
   function perbaruiJudulSample(list){
-    var nama=(sampleSales.filter(function(s){
-      return s.slug===sampleTarget;})[0]||{}).nama;
     document.getElementById("judul-daftar-sample").textContent=
-      "Sample promosi"+(nama?" "+nama:" saya")+" ("+list.length+" buku)";
+      "Daftar lengkap sample promosi"+
+      (sampleTarget?" "+namaSalesSample(sampleTarget):" semua sales")+
+      " ("+list.length+" buku)";
+    document.getElementById("btn-unduh-excel").textContent=
+      "⬇ Unduh Excel Sample"+(sampleTarget?" "+namaSalesSample(sampleTarget)
+        :" Semua Sales");
   }
   function muatSample(){
-    apiToko("sample_admin",{token:token,username:sampleTarget||undefined})
+    apiToko("sample_admin",{token:token,
+      username:sampleTarget||undefined})
       .then(simpanToken).then(function(d){
         if((d.sales||[]).length&&!sampleSales.length){
           sampleSales=d.sales;
           var pilih=document.getElementById("pilih-sales-sample");
           pilih.innerHTML='<label>Pilih Sales <select id="sales-sample">'+
+            '<option value="">Semua Sales</option>'+
             sampleSales.map(function(s){
               return '<option value="'+aman(s.slug)+'">'+aman(s.nama||s.slug)+
-                "</option>";}).join("")+"</select></label>";
+                "</option>";}).join("")+"</select></label>"+
+            (bisaUbahSample()
+              ?"<p><small>Untuk scan/simpan sample, pilih satu sales dulu.</small></p>"
+              :"");
           var sel=document.getElementById("sales-sample");
-          sampleTarget=sel.value;
           sel.onchange=function(){sampleTarget=sel.value;
             document.getElementById("konfirmasi-sample").innerHTML="";
+            document.getElementById("form-penerima").innerHTML="";
             muatSample();};
-          muatSample();return;
         }
-        sampleTarget=d.username||sampleTarget;
-        perbaruiJudulSample(d.sample||[]);
+        if(d.username)sampleTarget=d.username;
+        sampleRingkasan=d.ringkasan||[];
         gambarSample(d.sample||[]);
       }).catch(function(e){
         document.getElementById("daftar-sample").textContent=e.message;
         popupSimpan(false,e.message);});
   }
+  document.getElementById("urut-sample").onchange=function(){
+    gambarSample(sampleSemua);};
+
+  /* Unduh Excel (.xls) dari data server yang sedang tampil. */
+  function selExcel(v){
+    return "<td>"+aman(v==null?"":String(v))+"</td>";
+  }
+  function unduhExcelSample(slug){
+    var list=slug?sampleSemua.filter(function(b){return b.username===slug;})
+      :sampleSemua;
+    if(slug&&sampleTarget&&sampleTarget!==slug){
+      /* Data sales lain belum termuat: ambil dulu dari server. */
+      apiToko("sample_admin",{token:token,username:slug}).then(simpanToken)
+        .then(function(d){buatExcelSample(d.sample||[],slug);})
+        .catch(function(e){popupSimpan(false,e.message);});
+      return;
+    }
+    buatExcelSample(list,slug||sampleTarget||"");
+  }
+  function buatExcelSample(list,slug){
+    if(!list.length){popupSimpan(false,"Belum ada data sample untuk diunduh");return;}
+    var kepala=["No","Sales","Judul","Penulis","ISBN","Kategori","Status Buku",
+      "Harga","Ditambah","Sumber","Nama Penerima","Perguruan Tinggi",
+      "Fakultas","Program Studi","No HP Penerima","Email Penerima",
+      "Status Penerima"];
+    var isi='<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head>'+
+      '<meta charset="utf-8"></head><body><table border="1"><tr>'+
+      kepala.map(function(k){return "<th>"+aman(k)+"</th>";}).join("")+"</tr>"+
+      urutkanSample(list).map(function(b,i){
+        var p=b.penerima||{};
+        return "<tr>"+[i+1,b.sales_nama||namaSalesSample(b.username),
+          b.judul,b.penulis,b.isbn,b.kategori,b.status_buku,b.harga||0,
+          b.ditambah,b.sumber,p.nama,p.perguruan_tinggi,p.fakultas,
+          p.program_studi,p.hp,p.email,b.status_penerima]
+          .map(selExcel).join("")+"</tr>";
+      }).join("")+"</table></body></html>";
+    var blob=new Blob(["\ufeff"+isi],
+      {type:"application/vnd.ms-excel;charset=utf-8"});
+    var a=document.createElement("a");
+    var tgl=new Date().toISOString().slice(0,10);
+    a.href=URL.createObjectURL(blob);
+    a.download="sample-promosi-"+(slug||"semua-sales")+"-"+tgl+".xls";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    popupSimpan(true,"Excel sample diunduh ("+list.length+" buku)");
+  }
+  document.getElementById("btn-unduh-excel").onclick=function(){
+    unduhExcelSample(sampleTarget||"");};
+
+  /* Form penerima: opsional saat simpan, wajib lengkap saat diisi. */
+  function kolomPenerimaHtml(p,awalan){
+    p=p||{};
+    return '<div class="kisi-form">'+
+      '<label>Nama penerima <input name="'+awalan+'nama" value="'+
+        aman(p.nama||"")+'"></label>'+
+      '<label>Perguruan tinggi <input name="'+awalan+'perguruan_tinggi" value="'+
+        aman(p.perguruan_tinggi||"")+'"></label>'+
+      '<label>Fakultas <input name="'+awalan+'fakultas" value="'+
+        aman(p.fakultas||"")+'"></label>'+
+      '<label>Program studi <input name="'+awalan+'program_studi" value="'+
+        aman(p.program_studi||"")+'"></label>'+
+      '<label>No HP <input name="'+awalan+'hp" inputmode="tel" value="'+
+        aman(p.hp||"")+'"></label>'+
+      '<label>Email <input name="'+awalan+'email" type="email" value="'+
+        aman(p.email||"")+'"></label></div>';
+  }
+  function bacaPenerimaForm(form,awalan){
+    var f=new FormData(form);
+    return {nama:f.get(awalan+"nama")||"",
+      perguruan_tinggi:f.get(awalan+"perguruan_tinggi")||"",
+      fakultas:f.get(awalan+"fakultas")||"",
+      program_studi:f.get(awalan+"program_studi")||"",
+      hp:f.get(awalan+"hp")||"",email:f.get(awalan+"email")||""};
+  }
+  function tampilFormPenerima(b){
+    if(!b)return;
+    var el=document.getElementById("form-penerima");
+    el.innerHTML='<form class="kotak-scan" id="form-isi-penerima">'+
+      "<h3 style='margin-top:0'>Isi Penerima — "+aman(b.judul||"")+"</h3>"+
+      "<p><small>Sales penanggung jawab: <strong>"+
+      aman(b.sales_nama||namaSalesSample(b.username))+
+      "</strong>. Keenam data wajib diisi di formulir ini.</small></p>"+
+      kolomPenerimaHtml(b.penerima,"p_")+
+      '<p class="baris" style="flex-wrap:wrap">'+
+      '<button class="tombol tombol-utama tombol-besar" type="submit">'+
+      "Simpan Penerima</button>"+
+      '<button class="tombol" type="button" id="btn-nanti-penerima">'+
+      "Nanti Saja</button></p></form>";
+    document.getElementById("btn-nanti-penerima").onclick=function(){
+      el.innerHTML="";};
+    document.getElementById("form-isi-penerima").onsubmit=function(e){
+      e.preventDefault();
+      var penerima=bacaPenerimaForm(e.target,"p_");
+      var kosong=Object.keys(penerima).filter(function(k){
+        return !String(penerima[k]).trim();});
+      if(kosong.length){popupSimpan(false,"Semua data penerima wajib diisi");return;}
+      apiToko("isi_penerima_sample",{token:token,username:b.username,
+        sample_id:b.sample_id||"",id:b.produk_id||"",isbn:b.isbn||"",
+        judul:b.judul||"",penerima:penerima}).then(simpanToken)
+        .then(function(d){popupSimpan(true,d.pesan||"Penerima tersimpan");
+          el.innerHTML="";muatSample();})
+        .catch(function(err){
+          popupSimpan(false,"Gagal menyimpan: "+err.message);});};
+    el.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+
+  function wajibSalesSample(){
+    if(!sampleTarget){
+      popupSimpan(false,"Pilih satu sales dulu untuk menyimpan sample");
+      return false;
+    }
+    return true;
+  }
   function tampilKonfirmasiSample(b){
     var el=document.getElementById("konfirmasi-sample");
-    el.innerHTML='<div class="kotak-scan"><h3 style="margin-top:0">Buku Terbaca — Periksa Dulu</h3>'+
-      "<table><tr><th></th><th>Buku</th><th>Harga</th><th>Tindakan</th></tr>"+
-      barisBukuKarya(b,b.sudah_ditandai?
-        '<button class="tombol" disabled>✓ Sudah di Sample</button>':
-        '<button class="tombol tombol-utama tombol-besar" id="btn-simpan-sample">Simpan Sample</button>')+
-      "</table></div>";
-    var btn=document.getElementById("btn-simpan-sample");
-    if(btn)btn.onclick=function(){
-      btn.disabled=true;
+    el.innerHTML='<form class="kotak-scan" id="form-konfirmasi-sample">'+
+      '<h3 style="margin-top:0">Buku Terbaca — Periksa Dulu</h3>'+
+      "<table><tr><th></th><th>Buku</th><th>Harga</th></tr>"+
+      barisBukuKarya(b,"")+"</table>"+
+      (b.sudah_ditandai
+        ?'<p><button class="tombol" disabled>✓ Sudah di Sample</button></p>'
+        :"<p><small>Data penerima boleh diisi sekalian atau "+
+         "<strong>belakangan</strong> lewat tombol Isi Penerima.</small></p>"+
+         kolomPenerimaHtml({},"k_")+
+         '<p><button class="tombol tombol-utama tombol-besar" type="submit">'+
+         "Simpan Sample Sekarang</button></p>")+
+      "</form>";
+    var form=document.getElementById("form-konfirmasi-sample");
+    form.onsubmit=function(e){
+      e.preventDefault();
+      if(!wajibSalesSample())return;
+      var btn=form.querySelector("[type=submit]");btn.disabled=true;
       apiToko("tambah_sample",{token:token,username:sampleTarget,
-        id:b.id||b.produk_id||"",isbn:b.isbn||"",sumber:sumberScan})
+        id:b.id||b.produk_id||"",isbn:b.isbn||"",sumber:sumberScan,
+        penerima:bacaPenerimaForm(form,"k_")})
         .then(simpanToken).then(function(d){
           popupSimpan(!d.dobel,d.pesan||"Sample promosi tersimpan");
-          gambarSample(d.sample||[]);perbaruiJudulSample(d.sample||[]);
           el.innerHTML='<div class="kotak-scan"><p><strong>'+
             aman(d.pesan||"Sample promosi tersimpan")+
-            '</strong></p><p><small>Mau tambah lagi? Klik 📷 Scan Buku untuk buku berikutnya.</small></p></div>';
-        }).catch(function(e){btn.disabled=false;
-          popupSimpan(false,"Gagal menyimpan: "+e.message);});};
+            '</strong></p><p><small>Penerima belum diisi? Klik '+
+            "<strong>Isi Penerima</strong> di daftar bawah, kapan saja.</small></p></div>";
+          muatSample();
+        }).catch(function(err){btn.disabled=false;
+          popupSimpan(false,"Gagal menyimpan: "+err.message);});};
     el.scrollIntoView({behavior:"smooth",block:"center"});
   }
   function cariIsbnSample(isbn,sumber){
     sumberScan=sumber;
-    if(!sampleTarget){popupSimpan(false,"Pilih sales dulu");return;}
+    if(!wajibSalesSample())return;
     document.getElementById("konfirmasi-sample").innerHTML=
       '<p><span class="putar"></span> Mencari buku ISBN '+aman(isbn)+'…</p>';
     apiToko("cari_sample_isbn",{token:token,username:sampleTarget,isbn:isbn})
       .then(simpanToken).then(function(d){tampilKonfirmasiSample(d.buku);})
       .catch(function(e){
         document.getElementById("konfirmasi-sample").innerHTML=
-          '<div class="catatan">'+aman(e.message)+"</div>";
+          '<div class="catatan">'+aman(e.message)+
+          '<p class="baris" style="flex-wrap:wrap">'+
+          '<button class="tombol" id="btn-ke-cari-judul" type="button">'+
+          "Cari Judul / Penulis</button>"+
+          '<button class="tombol" id="btn-ke-manual" type="button">'+
+          "Input Manual Buku Ini</button></p></div>";
+        document.getElementById("btn-ke-cari-judul").onclick=function(){
+          document.getElementById("cari-sample").focus();};
+        document.getElementById("btn-ke-manual").onclick=function(){
+          bukaFormManual(isbn);};
         popupSimpan(false,e.message);});
   }
+  function cariJudulSample(kata){
+    kata=String(kata||"").trim();sampleCariTerakhir=kata;
+    var ind=document.getElementById("indikator-sample");
+    if(!kata){document.getElementById("hasil-cari-sample").innerHTML="";
+      ind.textContent="";return;}
+    if(!wajibSalesSample())return;
+    ind.innerHTML='<span class="putar"></span> Mencari buku…';
+    apiToko("cari_sample",{token:token,username:sampleTarget,cari:kata})
+      .then(simpanToken).then(function(d){
+        if(sampleCariTerakhir!==kata)return;
+        ind.textContent=(d.hasil||[]).length+" buku ditemukan";
+        var el=document.getElementById("hasil-cari-sample");
+        el.innerHTML=(d.hasil||[]).length?
+          "<table><tr><th></th><th>Buku</th><th>Harga</th><th>Tindakan</th></tr>"+
+          d.hasil.map(function(b,i){
+            return barisBukuKarya(b,b.sudah_ditandai?
+              '<button class="tombol" disabled>✓ Sudah di Sample</button>':
+              '<button class="tombol tombol-utama" data-pilih-sample="'+i+
+              '">Pilih Buku Ini</button>');
+          }).join("")+"</table>"
+          :"<p>Tidak ketemu di katalog. Coba kata lain, atau input manual.</p>";
+        el.querySelectorAll("[data-pilih-sample]").forEach(function(btn){
+          btn.onclick=function(){sumberScan="cari";
+            tampilKonfirmasiSample(d.hasil[Number(btn.dataset.pilihSample)]);};});
+      }).catch(function(e){ind.textContent="";
+        popupSimpan(false,"Gagal mencari: "+e.message);});
+  }
+  document.getElementById("cari-sample").addEventListener("input",function(){
+    var kata=this.value;clearTimeout(sampleTimer);
+    sampleTimer=setTimeout(function(){cariJudulSample(kata);},350);});
+  function bukaFormManual(isbn){
+    var form=document.getElementById("form-manual-sample");
+    form.hidden=false;
+    if(isbn)form.elements.isbn.value=String(isbn).replace(/[^0-9Xx]/g,"");
+    form.scrollIntoView({behavior:"smooth",block:"center"});
+    form.elements.judul.focus();
+  }
+  document.getElementById("btn-input-manual").onclick=function(){
+    bukaFormManual("");};
+  document.getElementById("form-manual-sample").onsubmit=function(e){
+    e.preventDefault();
+    if(!wajibSalesSample())return;
+    var f=new FormData(e.target);
+    var btn=e.target.querySelector("[type=submit]");btn.disabled=true;
+    apiToko("tambah_sample",{token:token,username:sampleTarget,
+      sumber:"input-manual",
+      manual:{judul:f.get("judul"),penulis:f.get("penulis"),
+        isbn:f.get("isbn"),harga:f.get("harga")}})
+      .then(simpanToken).then(function(d){
+        popupSimpan(!d.dobel,d.pesan||"Sample manual tersimpan");
+        e.target.reset();e.target.hidden=true;muatSample();})
+      .catch(function(err){btn.disabled=false;
+        popupSimpan(false,"Gagal menyimpan: "+err.message);});};
   function berhentiScan(){
     sedangScan=false;
     if(aliranKamera){aliranKamera.getTracks().forEach(function(t){t.stop();});
@@ -400,8 +797,6 @@
     cariIsbnSample(String(isbn||"").replace(/[^0-9Xx]/g,""),"scan");
   }
   function mulaiScanCadangan(){
-    /* Browser tanpa BarcodeDetector (mis. Safari): pustaka pemindai
-       html5-qrcode dari CDN terpercaya, dimuat hanya saat dibutuhkan. */
     var status=document.getElementById("status-scan");
     function jalan(){
       pemindaiCadangan=new window.Html5Qrcode("pemindai-cadangan");
@@ -411,8 +806,8 @@
            window.Html5QrcodeSupportedFormats.EAN_8]},
         function(teks){hasilScan(teks);},function(){})
         .catch(function(){
-          status.textContent="Kamera tidak bisa dibuka. Izinkan akses kamera, atau ketik ISBN manual di bawah.";
-          popupSimpan(false,"Kamera tidak bisa dibuka — ketik ISBN manual saja");});
+          status.textContent="Kamera tidak bisa dibuka. Izinkan akses kamera, ketik ISBN, cari judul, atau input manual.";
+          popupSimpan(false,"Kamera tidak bisa dibuka — pakai jalan lain di bawah");});
     }
     if(window.Html5Qrcode){jalan();return;}
     status.textContent="Menyiapkan pemindai…";
@@ -421,12 +816,12 @@
     skrip.onload=function(){status.textContent=
       "Arahkan kamera ke barcode ISBN di sampul belakang buku…";jalan();};
     skrip.onerror=function(){
-      status.textContent="Pemindai tidak bisa dimuat. Ketik ISBN manual di bawah.";
-      popupSimpan(false,"Pemindai gagal dimuat — ketik ISBN manual saja");};
+      status.textContent="Pemindai tidak bisa dimuat. Ketik ISBN, cari judul, atau input manual.";
+      popupSimpan(false,"Pemindai gagal dimuat — pakai jalan lain di bawah");};
     document.head.appendChild(skrip);
   }
   function mulaiScan(){
-    if(!sampleTarget){popupSimpan(false,"Pilih sales dulu");return;}
+    if(!wajibSalesSample())return;
     sedangScan=true;
     document.getElementById("kotak-scan").hidden=false;
     document.getElementById("btn-stop-scan").hidden=false;
@@ -457,8 +852,8 @@
         })();
       }).catch(function(){
         document.getElementById("status-scan").textContent=
-          "Kamera tidak bisa dibuka. Izinkan akses kamera, atau ketik ISBN manual di bawah.";
-        popupSimpan(false,"Kamera tidak bisa dibuka — ketik ISBN manual saja");
+          "Kamera tidak bisa dibuka. Izinkan akses kamera, ketik ISBN, cari judul, atau input manual.";
+        popupSimpan(false,"Kamera tidak bisa dibuka — pakai jalan lain di bawah");
       });
   }
   document.getElementById("btn-scan").onclick=mulaiScan;
@@ -472,6 +867,6 @@
 
   document.getElementById("keluar").onclick=function(){
     sessionStorage.removeItem("token_rgp");location.href=tautanSales("../login/");};
-  muat();muatKarya();muatSample();
+  muat();
 })();
 </script></body></html>
