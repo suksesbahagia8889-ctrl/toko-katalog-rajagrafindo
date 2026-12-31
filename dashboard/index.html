@@ -2508,7 +2508,9 @@
       var a=document.createElement("a");
       a.href=URL.createObjectURL(blob);a.download=namaFile;
       document.body.appendChild(a);a.click();a.remove();
-      setTimeout(function(){URL.revokeObjectURL(a.href);},3000);
+      /* Jangan cabut alamat unduhan terlalu cepat: Chrome HP bisa
+         menandai unduhan gagal padahal foto sudah masuk galeri. */
+      setTimeout(function(){URL.revokeObjectURL(a.href);},30000);
       var pembaca=new FileReader();
       pembaca.onload=function(){
         apiToko("absensi_simpan",{token:token,username:absensiTarget,
