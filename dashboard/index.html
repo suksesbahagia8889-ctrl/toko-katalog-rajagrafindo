@@ -216,6 +216,7 @@
           <option value="belum">Penerima belum diisi dulu</option>
         </select></label>
       <button class="tombol tombol-utama" id="btn-pdf-sample" type="button">📄 Buat PDF Bukti untuk Gudang</button>
+      <button class="tombol tombol-utama" id="btn-wa-gudang" type="button">Kirim PDF ke Mas Slamet (WhatsApp)</button>
       <button class="tombol" id="btn-unduh-excel" type="button">⬇ Unduh Excel Sample</button>
     </div>
     <div class="bilah-massal" id="bilah-sample" hidden>
@@ -1039,6 +1040,118 @@
     jendela.document.close();
   }
   document.getElementById("btn-pdf-sample").onclick=buatPdfSample;
+  /* Kirim bukti sample ke staff gudang Mas Slamet via WhatsApp:
+     file PDF dibuat di browser; di HP memakai menu bagikan
+     (pilih WhatsApp -> Mas Slamet), di komputer PDF terunduh
+     dan chat WhatsApp Mas Slamet terbuka dengan rekapnya. */
+  var WA_GUDANG="6281809295111";
+  function pdfSederhana(judulDok,baris){
+    function esc(t){return String(t).replace(/\\/g,"\\\\")
+      .replace(/\(/g,"\\(").replace(/\)/g,"\\)")
+      .replace(/[^\x20-\x7E]/g,"-");}
+    var perHalaman=42,halaman=[];
+    for(var i=0;i<baris.length;i+=perHalaman)
+      halaman.push(baris.slice(i,i+perHalaman));
+    if(!halaman.length)halaman=[[]];
+    var objek=[],n=3+halaman.length*2;
+    objek[1]="<< /Type /Catalog /Pages 2 0 R >>";
+    objek[2]="<< /Type /Pages /Kids ["+
+      halaman.map(function(_,i){return (3+i*2)+" 0 R";}).join(" ")+
+      "] /Count "+halaman.length+" >>";
+    halaman.forEach(function(isi,hi){
+      var aliran="BT /F1 13 Tf 42 800 Td 16 TL ("+esc(judulDok)+") Tj";
+      isi.forEach(function(b){
+        aliran+=" T* /F1 "+(b.besar?11:10)+" Tf ("+esc(b.teks)+") Tj";});
+      aliran+=" ET";
+      objek[3+hi*2]="<< /Type /Page /Parent 2 0 R "+
+        "/MediaBox [0 0 595 842] /Contents "+(4+hi*2)+" 0 R "+
+        "/Resources << /Font << /F1 "+n+" 0 R >> >> >>";
+      objek[4+hi*2]="<< /Length "+aliran.length+" >>\nstream\n"+
+        aliran+"\nendstream";
+    });
+    objek[n]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+    var pdf="%PDF-1.4\n",posisi=[0];
+    for(var i=1;i<=n;i++){
+      posisi[i]=pdf.length;
+      pdf+=i+" 0 obj\n"+objek[i]+"\nendobj\n";
+    }
+    var xref=pdf.length;
+    pdf+="xref\n0 "+(n+1)+"\n0000000000 65535 f \n";
+    for(var i=1;i<=n;i++)
+      pdf+=("0000000000"+posisi[i]).slice(-10)+" 00000 n \n";
+    pdf+="trailer\n<< /Size "+(n+1)+" /Root 1 0 R >>\nstartxref\n"+
+      xref+"\n%%EOF";
+    return new Blob([pdf],{type:"application/pdf"});
+  }
+  function bungkusBaris(teks,lebar){
+    var kata=String(teks).split(" "),hasil=[],kini="";
+    kata.forEach(function(k){
+      if((kini+" "+k).trim().length>lebar&&kini){
+        hasil.push(kini);kini=k;
+      }else kini=(kini+" "+k).trim();
+    });
+    if(kini)hasil.push(kini);
+    return hasil;
+  }
+  function kirimPdfGudang(){
+    var list=sampleTampil;
+    if(!list.length){
+      popupSimpan(false,"Tidak ada sample pada periode "+
+        labelPeriodeSample()+" untuk dikirim ke Mas Slamet");
+      return;
+    }
+    var total=list.reduce(function(j,b){return j+(Number(b.harga)||0);},0);
+    var namaSales=sampleTarget?namaSalesSample(sampleTarget):"Semua Sales";
+    var baris=[{teks:"RAJAGRAFINDO PERSADA",besar:true},
+      {teks:"Bukti Pengambilan Sample Promosi",besar:true},
+      {teks:"Sales: "+namaSales},
+      {teks:"Periode: "+labelPeriodeSample()},
+      {teks:"Jumlah: "+list.length+" buku"},
+      {teks:""}];
+    list.forEach(function(b,i){
+      var p=b.penerima||{};
+      bungkusBaris((i+1)+". "+(b.judul||"-"),88)
+        .forEach(function(t){baris.push({teks:t});});
+      bungkusBaris("   "+(b.penulis||"")+" | ISBN "+(b.isbn||"-")+
+        " | "+tanggalIndoSample(b.ditambah)+" | "+rupiah(b.harga||0),88)
+        .forEach(function(t){baris.push({teks:t});});
+      baris.push({teks:"   Penerima: "+(p.nama
+        ?p.nama+(p.perguruan_tinggi?" - "+p.perguruan_tinggi:"")
+        :"Belum diisi")});
+    });
+    baris.push({teks:""},{teks:"Total nilai buku: "+rupiah(total),besar:true},
+      {teks:""},{teks:"Diambil oleh: "+namaSales},
+      {teks:"Diketahui: Mas Slamet (Staff Gudang)"});
+    var namaFile="bukti-sample-"+namaSales.toLowerCase()
+      .replace(/[^a-z0-9]+/g,"-")+".pdf";
+    var berkas=new File([pdfSederhana("Bukti Sample Promosi",baris)],
+      namaFile,{type:"application/pdf"});
+    var teks="Assalamualaikum Mas Slamet, berikut bukti pengambilan "+
+      "sample promosi.\n\nSales: "+namaSales+"\nPeriode: "+
+      labelPeriodeSample()+"\nJumlah: "+list.length+
+      " buku\nTotal nilai: "+rupiah(total)+
+      "\n\nRinciannya ada di file PDF terlampir. Terima kasih.";
+    if(navigator.canShare&&navigator.canShare({files:[berkas]})){
+      navigator.share({files:[berkas],title:"Bukti Sample Promosi",
+        text:teks}).catch(function(){});
+      popupSimpan(true,"Pilih WhatsApp lalu kontak Mas Slamet");
+      return;
+    }
+    var url=URL.createObjectURL(berkas);
+    var a=document.createElement("a");
+    a.href=url;a.download=namaFile;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},60000);
+    var wa=document.createElement("a");
+    wa.href="https://wa.me/"+WA_GUDANG+"?text="+
+      encodeURIComponent(teks+"\n\n(File PDF "+namaFile+
+      " baru saja terunduh, mohon dilampirkan di chat ini.)");
+    wa.target="_blank";wa.rel="noopener";
+    document.body.appendChild(wa);wa.click();wa.remove();
+    popupSimpan(true,"PDF terunduh, chat Mas Slamet dibuka");
+  }
+  document.getElementById("btn-wa-gudang").onclick=kirimPdfGudang;
+
 
   /* Unduh Excel (.xls) dari data server yang sedang tampil. */
   function selExcel(v){
