@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101a">
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101b">
 <style>
 .halaman-haki{font-size:15px}
 .halaman-haki h1{font-size:32px;margin:16px 0 6px}
@@ -92,8 +92,17 @@
     <h2>Langkah 3 · Unggah Dokumen PDF</h2><div class="garis-emas"></div>
     <p><small>Kirim scan atau foto dokumen berikut, format PDF,
     masing-masing maksimal sekitar 10 MB.</small></p>
-    <div style="display:grid;gap:10px">
-      <div id="dokumen-penulis" style="display:grid;gap:10px"></div>
+    <div class="sub-haki">
+      <div class="kepala-sub"><span class="huruf-sub">A</span>
+        <strong>Dokumen Penulis</strong></div>
+      <p><small>File pertama KTP semua penulis digabung otomatis jadi satu
+      PDF. File kedua NPWP semua penulis digabung otomatis jadi satu PDF.</small></p>
+      <div id="dokumen-penulis" style="display:grid;gap:14px"></div>
+    </div>
+    <div class="sub-haki">
+      <div class="kepala-sub"><span class="huruf-sub">B</span>
+        <strong>Surat yang Sudah Ditandatangani</strong></div>
+      <div style="display:grid;gap:10px">
       <label class="dokumen-haki"><span style="font-size:22px">📄</span>
         <span style="flex:1"><strong>Surat Pernyataan Keaslian</strong>
         (sudah diisi dan ditandatangani)<br>
@@ -106,6 +115,11 @@
         <span class="nama-file" id="nama-permohonan">Ketuk untuk pilih file PDF</span></span>
         <strong style="color:#b98a16">Unggah</strong>
         <input type="file" id="file-permohonan" accept="application/pdf"></label>
+      </div>
+    </div>
+    <div class="sub-haki">
+      <div class="kepala-sub"><span class="huruf-sub">C</span>
+        <strong>Naskah</strong></div>
       <label class="dokumen-haki"><span style="font-size:22px">📄</span>
         <span style="flex:1"><strong>Naskah Lengkap</strong><br>
         <span class="nama-file" id="nama-naskah">Ketuk untuk pilih file PDF</span></span>
@@ -120,7 +134,8 @@
   </section>
   <footer>PT RajaGrafindo Persada — penerbit &amp; percetakan buku sejak 1980.</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101a"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101b"></script>
 <script>
 (function(){
   var sales=salesAktif();
@@ -190,9 +205,11 @@
     return hasil;
   }
   function gambarDokumenPenulis(){
-    var html="";
-    for(var i=0;i<jumlahPenulis;i++){
-      (i===0?["ktp","npwp"]:["ktp"]).forEach(function(k){
+    function kelompok(k,judul){
+      var html='<div style="border:1px dashed #d9c27a;border-radius:14px;'+
+        'padding:12px"><strong>'+judul+'</strong>'+
+        '<div style="display:grid;gap:9px;margin-top:10px">';
+      for(var i=0;i<jumlahPenulis;i++){
         html+='<label class="dokumen-haki"><span style="font-size:22px">📄</span>'+
           '<span style="flex:1"><strong>'+k.toUpperCase()+" Penulis "+(i+1)+
           '</strong><br><span class="nama-file" id="nama-'+k+"-"+i+
@@ -200,19 +217,97 @@
           '<strong style="color:#b98a16">Unggah</strong>'+
           '<input type="file" id="file-'+k+"-"+i+
           '" accept="application/pdf"></label>';
-      });
+      }
+      html+='</div><button type="button" class="tombol tombol-utama '+
+        'tombol-besar" style="margin-top:11px" data-gabung="'+k+'">'+
+        "🧩 Gabungkan "+k.toUpperCase()+" Jadi Satu PDF</button>"+
+        '<div id="hasil-gabung-'+k+'" style="display:none;margin-top:10px;'+
+        'background:#eaf7ee;border:1px solid #9fd3ae;border-radius:12px;'+
+        'padding:11px"></div></div>';
+      return html;
     }
-    document.getElementById("dokumen-penulis").innerHTML=html;
+    document.getElementById("dokumen-penulis").innerHTML=
+      kelompok("ktp","File pertama · KTP semua penulis")+
+      kelompok("npwp","File kedua · NPWP semua penulis");
     for(var j=0;j<jumlahPenulis;j++)(function(i){
-      (i===0?["ktp","npwp"]:["ktp"]).forEach(function(k){
+      ["ktp","npwp"].forEach(function(k){
         document.getElementById("file-"+k+"-"+i).onchange=function(){
           var f=this.files[0];
           document.getElementById("nama-"+k+"-"+i).textContent=f
             ?f.name+" ("+(f.size/1048576).toFixed(1)+" MB)"
             :"Ketuk untuk pilih file PDF";
+          window["gabungan_"+k]=null;
+          document.getElementById("hasil-gabung-"+k).style.display="none";
         };
       });
     })(j);
+    document.querySelectorAll("[data-gabung]").forEach(function(b){
+      b.onclick=function(){gabungDokumen(b.dataset.gabung,b);};
+    });
+  }
+  function gabungDokumen(k,btn){
+    var berkas=[];
+    for(var i=0;i<jumlahPenulis;i++){
+      var f=document.getElementById("file-"+k+"-"+i).files[0];
+      if(!f){
+        popupSimpan(false,"Unggah "+k.toUpperCase()+" Penulis "+(i+1)+
+          " dulu sebelum menggabungkan.");
+        return Promise.reject(new Error("belum lengkap"));
+      }
+      berkas.push(f);
+    }
+    if(btn){btn.disabled=true;btn.textContent="Menggabungkan…";}
+    return Promise.all(berkas.map(function(f){return f.arrayBuffer();}))
+    .then(function(isi){
+      return PDFLib.PDFDocument.create().then(function(gabungan){
+        var rantai=Promise.resolve();
+        isi.forEach(function(buffer){
+          rantai=rantai.then(function(){
+            return PDFLib.PDFDocument.load(buffer).then(function(sumber){
+              return gabungan.copyPages(sumber,
+                sumber.getPageIndices()).then(function(halaman){
+                halaman.forEach(function(h){gabungan.addPage(h);});
+              });
+            });
+          });
+        });
+        return rantai.then(function(){
+          return gabungan.save().then(function(bytes){
+            var nama=(k==="ktp"?"KTP":"NPWP")+"-Semua-Penulis.pdf";
+            var blob=new Blob([bytes],{type:"application/pdf"});
+            var hasil={nama:nama,halaman:gabungan.getPageCount(),
+              blob:blob};
+            window["gabungan_"+k]=hasil;
+            var el=document.getElementById("hasil-gabung-"+k);
+            el.innerHTML="<strong>✓ "+nama+"</strong><br><small>"+
+              hasil.halaman+" halaman, urutan "+k.toUpperCase()+
+              " Penulis 1 sampai "+jumlahPenulis+
+              ". File gabungan ini yang terkirim final.</small>";
+            el.style.display="block";
+            if(btn){btn.disabled=false;
+              btn.textContent="🧩 Gabungkan "+k.toUpperCase()+
+                " Jadi Satu PDF";}
+            return hasil;
+          });
+        });
+      });
+    }).catch(function(e){
+      if(btn){btn.disabled=false;
+        btn.textContent="🧩 Gabungkan "+k.toUpperCase()+" Jadi Satu PDF";}
+      if(e.message!=="belum lengkap"){
+        popupSimpan(false,"Gagal menggabungkan "+k.toUpperCase()+": "+
+          e.message);
+      }
+      throw e;
+    });
+  }
+  function bacaBlob(blob,nama){
+    return new Promise(function(selesai,gagal){
+      var pembaca=new FileReader();
+      pembaca.onload=function(){selesai({nama:nama,base64:pembaca.result});};
+      pembaca.onerror=function(){gagal(new Error("Gagal membaca "+nama));};
+      pembaca.readAsDataURL(blob);
+    });
   }
   document.getElementById("jumlah-penulis").oninput=function(){
     var n=parseInt(this.value,10);
@@ -385,26 +480,26 @@
       }
     }
     btn.disabled=true;btn.textContent="Mengirim pendaftaran…";
-    var janji=[];
-    for(var j=0;j<jumlahPenulis;j++)janji.push(bacaFile("file-ktp-"+j));
-    janji.push(bacaFile("file-npwp-0"));
-    janji.push(bacaFile("file-pernyataan"));
-    janji.push(bacaFile("file-permohonan"));
-    janji.push(bacaFile("file-naskah"));
-    Promise.all(janji).then(function(dok){
-      var ktpNpwp=[];
-      for(var k=0;k<jumlahPenulis;k++){
-        ktpNpwp.push({ktp:dok[k],npwp:k===0?dok[jumlahPenulis]:null});
-      }
+    Promise.all([
+      window.gabungan_ktp?Promise.resolve(window.gabungan_ktp)
+        :gabungDokumen("ktp"),
+      window.gabungan_npwp?Promise.resolve(window.gabungan_npwp)
+        :gabungDokumen("npwp")
+    ]).then(function(gabungan){
+      return Promise.all([
+        bacaBlob(gabungan[0].blob,gabungan[0].nama),
+        bacaBlob(gabungan[1].blob,gabungan[1].nama),
+        bacaFile("file-pernyataan"),bacaFile("file-permohonan"),
+        bacaFile("file-naskah")]);
+    }).then(function(dok){
       return apiToko("haki_kirim",{sales:sales.slug,penulis:penulis,
         nama:penulis[0].nama,nik:penulis[0].nik,alamat:penulis[0].alamat,
         email:penulis[0].email,npwp:penulis[0].npwp,hp:penulis[0].hp,
-        judul:v("haki-judul"),jenis_ciptaan:"Karya Tulis",sub_jenis_ciptaan:v("haki-subjenis"),tahun_terbit:v("haki-tahun"),
+        judul:v("haki-judul"),tahun_terbit:v("haki-tahun"),
         institusi:v("haki-institusi"),tanggal_surat:v("haki-tanggal"),
-        dokumen:{ktp_npwp:ktpNpwp,
-          pernyataan:dok[jumlahPenulis+1],
-          permohonan:dok[jumlahPenulis+2],
-          naskah:dok[jumlahPenulis+3]}});
+        jenis_ciptaan:"Karya Tulis",sub_jenis_ciptaan:v("haki-subjenis"),
+        dokumen:{ktp_gabungan:dok[0],npwp_gabungan:dok[1],
+          pernyataan:dok[2],permohonan:dok[3],naskah:dok[4]}});
     }).then(function(d){
       btn.textContent="Kirim Pendaftaran HAKI";btn.disabled=false;
       document.getElementById("hasil-haki").innerHTML=
