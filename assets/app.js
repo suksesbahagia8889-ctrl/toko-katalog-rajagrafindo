@@ -164,6 +164,19 @@
   window.salesDariUrl = function () {
     return slugUrl ? salesDariSlug(slugUrl) : null;
   };
+  window.fotoBulat = function (s, ukuran) {
+    return '<div class="foto-bulat" style="width:' + ukuran + "px;height:" + ukuran +
+      'px"><img src="' + aman(s.foto) + '" alt="' + aman(s.nama) +
+      '" referrerpolicy="no-referrer" loading="lazy"></div>';
+  };
+
+  /* Sales aktif: ?sales= di alamat didahulukan; bila tidak ada,
+     pakai slug sales terakhir yang tersimpan / sales yang login.
+     Alamat polos tanpa simpanan -> null (tanpa foto sales). */
+  window.salesAktif = function () {
+    var slug = window.slugSalesAktif();
+    return slug ? salesDariSlug(slug) : null;
+  };
   /* Tanda sales aktif di semua halaman pembeli: pembeli selalu
      tahu web ini sedang dibuka atas nama sales siapa, walau
      pindah halaman. Klik tanda -> katalog sales itu. */
@@ -185,19 +198,6 @@
       '<span class="titik" aria-hidden="true"></span>';
     document.body.appendChild(a);
   })();
-  window.fotoBulat = function (s, ukuran) {
-    return '<div class="foto-bulat" style="width:' + ukuran + "px;height:" + ukuran +
-      'px"><img src="' + aman(s.foto) + '" alt="' + aman(s.nama) +
-      '" referrerpolicy="no-referrer" loading="lazy"></div>';
-  };
-
-  /* Sales aktif: ?sales= di alamat didahulukan; bila tidak ada,
-     pakai slug sales terakhir yang tersimpan / sales yang login.
-     Alamat polos tanpa simpanan -> null (tanpa foto sales). */
-  window.salesAktif = function () {
-    var slug = window.slugSalesAktif();
-    return slug ? salesDariSlug(slug) : null;
-  };
 
   /* Semua tautan antarhalaman mempertahankan ?sales= aktif:
      yang sudah ada di halaman ditulis ulang sekarang, yang dibuat
