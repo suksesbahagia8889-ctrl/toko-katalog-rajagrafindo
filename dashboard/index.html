@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231o"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20261231p"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -379,7 +379,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231o"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231p"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -3062,13 +3062,14 @@
       if(!blob){btn.disabled=false;btn.textContent=labelAwal;
         popupSimpan(false,"Foto gagal dibuat.");return;}
       var berkas=new File([blob],namaFile,{type:"image/jpeg"});
-      /* Unduh otomatis ke galeri/download HP pengguna. */
+      /* Unduh otomatis ke galeri/download HP pengguna.
+         Pakai data URL, bukan blob: unduhan blob di Chrome HP
+         sering ditandai "download gagal" oleh pengelola unduhan
+         walau fotonya masuk galeri. */
       var a=document.createElement("a");
-      a.href=URL.createObjectURL(blob);a.download=namaFile;
+      a.href=kanvas.toDataURL("image/jpeg",0.92);
+      a.download=namaFile;
       document.body.appendChild(a);a.click();a.remove();
-      /* Jangan cabut alamat unduhan terlalu cepat: Chrome HP bisa
-         menandai unduhan gagal padahal foto sudah masuk galeri. */
-      setTimeout(function(){URL.revokeObjectURL(a.href);},30000);
       var pembaca=new FileReader();
       pembaca.onload=function(){
         apiToko("absensi_simpan",{token:token,username:absensiTarget,
