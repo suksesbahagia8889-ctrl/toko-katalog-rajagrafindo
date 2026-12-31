@@ -48,8 +48,6 @@
     <div class="kisi-form">
       <label>Nama acara pameran
         <input id="pos-acara" placeholder="mis. Pameran Buku Bandung 2026"></label>
-      <label>Diskon pameran (%)
-        <input id="pos-diskon" type="number" min="0" max="100" value="0"></label>
     </div>
     <p><button class="tombol tombol-utama tombol-besar" id="btn-scan-pos" type="button">📷 Scan Barcode Buku</button></p>
     <div class="alat-cari">
@@ -80,7 +78,21 @@
       <label>Uang diterima (Rp, untuk tunai)
         <input id="pos-uang" type="number" min="0"></label>
     </div>
-    <div class="ringkasan-filter" id="ringkasan-pos"></div>
+    <div class="kotak-total-pos" id="ringkasan-pos">
+      <div class="baris-total-pos"><span>Jumlah buku</span>
+        <strong id="total-buku-pos">0 buku</strong></div>
+      <div class="baris-total-pos"><span>Subtotal</span>
+        <strong id="subtotal-pos">Rp0</strong></div>
+      <div class="baris-total-pos"><span>Diskon pameran</span>
+        <span class="diskon-pos-isi">
+          <input id="pos-diskon" type="number" min="0" max="100" value="0"
+            inputmode="numeric" aria-label="Diskon pameran persen">
+          <span>%</span><strong id="diskon-rupiah-pos">−Rp0</strong></span></div>
+      <div class="baris-total-pos baris-total-akhir"><span>Total bayar</span>
+        <strong id="total-pos">Rp0</strong></div>
+      <div class="baris-total-pos" id="baris-kembalian-pos" hidden>
+        <span>Kembalian</span><strong id="kembalian-pos">Rp0</strong></div>
+    </div>
     <p><button class="tombol tombol-utama tombol-besar" id="btn-simpan-pos" type="button">Simpan Transaksi &amp; Buat Struk</button></p>
     <div id="struk-pos"></div>
     <h3 style="margin-top:26px">Transaksi POS</h3>
@@ -1332,14 +1344,15 @@
         posKeranjang.splice(Number(btn.dataset.posHapus),1);
         gambarKeranjangPos();};});
     var h=hitungPos();
-    document.getElementById("ringkasan-pos").innerHTML=
-      "<span><strong>"+h.buku+"</strong> buku</span>"+
-      "<span>Subtotal <strong>"+rupiah(h.subtotal)+"</strong></span>"+
-      "<span>Diskon <strong>−"+rupiah(h.diskon)+"</strong></span>"+
-      "<span>Total <strong>"+rupiah(h.total)+"</strong></span>"+
-      (document.getElementById("pos-metode").value==="Tunai"&&h.uang
-        ?"<span>Kembalian <strong>"+rupiah(Math.max(h.kembali,0))+
-         "</strong></span>":"");
+    document.getElementById("total-buku-pos").textContent=h.buku+" buku";
+    document.getElementById("subtotal-pos").textContent=rupiah(h.subtotal);
+    document.getElementById("diskon-rupiah-pos").textContent=
+      "−"+rupiah(h.diskon);
+    document.getElementById("total-pos").textContent=rupiah(h.total);
+    var tunai=document.getElementById("pos-metode").value==="Tunai"&&h.uang;
+    document.getElementById("baris-kembalian-pos").hidden=!tunai;
+    if(tunai)document.getElementById("kembalian-pos").textContent=
+      rupiah(Math.max(h.kembali,0));
   }
   function tambahKeranjangPos(b,jumlah){
     var kunci=String(b.id||b.produk_id||"")+"|"+
@@ -1352,11 +1365,22 @@
       jumlah:jumlah||1});
     gambarKeranjangPos();
   }
+  function tanggalPos(t){
+    var w=String(t.waktu||"");
+    var m=w.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if(m)return m[1]+"-"+m[2]+"-"+m[3];
+    m=w.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if(m)return m[3]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2);
+    var d=new Date(w);
+    if(!isNaN(d))return d.getFullYear()+"-"+
+      ("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+    var n=String(t.no_transaksi||"").match(/POS-(\d{4})(\d{2})(\d{2})-/);
+    return n?n[1]+"-"+n[2]+"-"+n[3]:"";
+  }
   function gambarTransaksiPos(){
     var hariIni=tanggalHariIniSample();
     var tampil=posTransaksi.filter(function(t){
-      return posPeriode==="semua"||
-        String(t.waktu||"").slice(0,10)===hariIni;});
+      return posPeriode==="semua"||tanggalPos(t)===hariIni;});
     var aktif=tampil.filter(function(t){return t.status!=="Batal";});
     var omzet=aktif.reduce(function(j,t){return j+(t.total||0);},0);
     var buku=aktif.reduce(function(j,t){return j+(t.jumlah_buku||0);},0);
@@ -1378,6 +1402,11 @@
           '</div><div class="meta-ringkas">'+aman(t.waktu||"")+" · "+
           aman(t.sales_nama||t.username||"")+
           (t.acara?" · "+aman(t.acara):"")+"<br>"+rincian+"<br>"+
+          "Subtotal "+rupiah(t.subtotal||0)+
+          ((t.diskon_persen||0)>0
+            ?" · Diskon "+t.diskon_persen+"% −"+
+             rupiah(t.diskon_rupiah||0):"")+
+          " · Total "+rupiah(t.total||0)+"<br>"+
           aman(t.metode_bayar||"")+
           (t.pembeli?" · Pembeli: "+aman(t.pembeli):"")+"</div>"+
           '<div class="aksi-ringkas">'+
@@ -1520,8 +1549,11 @@
       }
       t.whatsapp=isi;
     }
-    window.open("https://wa.me/"+nomor+"?text="+
-      encodeURIComponent(teksStrukWaPos(t)),"_blank");
+    var a=document.createElement("a");
+    a.href="https://wa.me/"+nomor+"?text="+
+      encodeURIComponent(teksStrukWaPos(t));
+    a.target="_blank";a.rel="noopener";
+    document.body.appendChild(a);a.click();a.remove();
   }
   function buatStrukPos(t){
     var rincian=(t.rincian||[]).map(function(r){
@@ -1571,12 +1603,11 @@
       aman(t.no_transaksi)+"</div>"+
       "<script>window.onload=function(){setTimeout(function(){"+
       "window.print();},350);};<\/script></body></html>";
-    var jendela=window.open("","_blank");
-    if(!jendela){
-      popupSimpan(false,"Popup struk diblokir browser. Izinkan popup lalu coba lagi.");
-      return;
-    }
-    jendela.document.write(html);jendela.document.close();
+    var url=URL.createObjectURL(new Blob([html],{type:"text/html"}));
+    var a=document.createElement("a");
+    a.href=url;a.target="_blank";a.rel="noopener";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},60000);
   }
   document.getElementById("btn-scan-pos").onclick=function(){
     if(!wajibSalesPos())return;
@@ -1625,10 +1656,11 @@
           harga:x.harga,jumlah:x.jumlah};})})
       .then(simpanToken).then(function(d){
         popupSimpan(true,"Transaksi "+d.transaksi.no_transaksi+" tersimpan");
-        posKeranjang=[];gambarKeranjangPos();
+        posKeranjang=[];
         document.getElementById("pos-pembeli").value="";
         document.getElementById("pos-wa").value="";
         document.getElementById("pos-uang").value="";
+        gambarKeranjangPos();
         document.getElementById("struk-pos").innerHTML=
           '<div class="kotak-scan"><p><strong>✓ Transaksi '+
           aman(d.transaksi.no_transaksi)+" tersimpan — "+

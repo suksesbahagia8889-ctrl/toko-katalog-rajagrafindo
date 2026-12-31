@@ -702,6 +702,17 @@ padding:14px;background:#fffdf4}
 .ringkasan-filter{display:flex;justify-content:space-between;gap:10px;
   flex-wrap:wrap;background:#fff8e1;border:1.5px dashed var(--garis);
   border-radius:14px;padding:11px 14px;margin:12px 0;font-size:15px}
+.kotak-total-pos{background:#fff8e1;border:1.5px dashed var(--garis);
+  border-radius:14px;padding:6px 14px;margin:14px 0;font-size:16px}
+.baris-total-pos{display:flex;justify-content:space-between;align-items:center;
+  gap:12px;padding:9px 0;border-bottom:1px dashed var(--garis)}
+.baris-total-pos:last-child{border-bottom:0}
+.baris-total-pos strong{white-space:nowrap}
+.baris-total-akhir{font-size:19px;font-weight:900}
+.diskon-pos-isi{display:flex;align-items:center;gap:7px}
+.diskon-pos-isi input{width:74px;min-height:44px;text-align:center;
+  font-size:17px;font-weight:800;border:1.5px solid var(--garis);
+  border-radius:10px;background:#fff;color:inherit}
 .daftar-sample-ringkas{border-top:1px solid var(--garis)}
 .baris-sample-ringkas{display:flex;gap:11px;align-items:flex-start;
   padding:12px 2px;border-bottom:1px solid var(--garis)}
