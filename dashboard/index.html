@@ -263,6 +263,7 @@
     <span id="status-lokasi-absensi"></span></p>
     <div id="pratinjau-absensi"></div>
     <p><button class="tombol tombol-utama tombol-besar" id="btn-simpan-absensi" type="button" disabled>Simpan Absensi</button></p>
+    <p><button class="tombol tombol-besar" id="btn-wa-absensi" type="button" disabled style="width:100%;background:#25d366;color:#fff;border-color:#1da851">Simpan &amp; Kirim Foto ke WhatsApp</button></p>
     <h3 style="margin-top:26px">Data Absensi</h3>
     <div id="filter-sales-absensi"></div>
     <div class="filter-periode" id="filter-absensi" role="group" aria-label="Filter periode absensi">
@@ -2355,6 +2356,7 @@
     img.onload=function(){
       fotoAbsensiSiap=img;kodeFotoAbsensi=buatKodeFotoAbsensi();
       document.getElementById("btn-simpan-absensi").disabled=false;
+      document.getElementById("btn-wa-absensi").disabled=false;
       gambarPratinjauAbsensi();
     };
     img.onerror=function(){popupSimpan(false,"Foto tidak bisa dibuka.");};
@@ -2456,17 +2458,52 @@
     var wadah=document.getElementById("pratinjau-absensi");
     wadah.innerHTML="";wadah.appendChild(kanvas);
   }
-  document.getElementById("btn-simpan-absensi").onclick=function(){
+  function bagikanFotoAbsensiWa(berkas){
+    if(navigator.canShare&&navigator.canShare({files:[berkas]})){
+      return navigator.share({files:[berkas]});
+    }
+    return Promise.reject(new Error("tidak didukung"));
+  }
+  function tampilTombolWaAbsensi(berkas,urlDrive){
+    var lama=document.getElementById("overlay-wa-absensi");
+    if(lama)lama.remove();
+    var ov=document.createElement("div");
+    ov.id="overlay-wa-absensi";
+    ov.innerHTML='<div class="kotak-buku-besar">'+
+      "<strong>Absensi tersimpan di Drive</strong>"+
+      "<span>Tinggal kirim fotonya ke WhatsApp</span>"+
+      '<button class="tombol tombol-besar" id="btn-bagikan-wa-absensi" type="button" style="background:#25d366;color:#fff;border-color:#1da851">Kirim Foto ke WhatsApp</button>'+
+      (urlDrive?'<a class="tombol tombol-besar" href="https://wa.me/?text='+
+        encodeURIComponent("Foto absensi: "+urlDrive)+
+        '" target="_blank" rel="noopener">Kirim Link Drive ke WhatsApp</a>':"")+
+      '<button class="tombol tombol-besar" id="btn-tutup-wa-absensi" type="button">✕ Tutup</button></div>';
+    ov.style.cssText="position:fixed;inset:0;z-index:1000;"+
+      "background:rgba(20,16,4,.72);display:flex;"+
+      "align-items:center;justify-content:center;padding:16px";
+    document.body.appendChild(ov);
+    document.getElementById("btn-tutup-wa-absensi").onclick=
+      function(){ov.remove();};
+    document.getElementById("btn-bagikan-wa-absensi").onclick=function(){
+      bagikanFotoAbsensiWa(berkas).then(function(){ov.remove();})
+      .catch(function(){
+        popupSimpan(false,"Bagikan foto tidak didukung di browser ini, "+
+          "pakai tombol Kirim Link Drive.");
+      });
+    };
+  }
+  function simpanAbsensiDashboard(kirimWa,btn){
     var kanvas=document.getElementById("kanvas-absensi");
     if(!kanvas||!fotoAbsensiSiap){
       popupSimpan(false,"Ambil foto absensi dulu.");return;
     }
-    var btn=this;btn.disabled=true;btn.textContent="Menyimpan absensi…";
+    var labelAwal=btn.textContent;
+    btn.disabled=true;btn.textContent="Menyimpan absensi…";
     var namaFile="absensi-"+(absensiTarget||"sales")+"-"+
       tanggalHariIniSample()+"-"+kodeFotoAbsensi+".jpg";
     kanvas.toBlob(function(blob){
-      if(!blob){btn.disabled=false;btn.textContent="Simpan Absensi";
+      if(!blob){btn.disabled=false;btn.textContent=labelAwal;
         popupSimpan(false,"Foto gagal dibuat.");return;}
+      var berkas=new File([blob],namaFile,{type:"image/jpeg"});
       /* Unduh otomatis ke galeri/download HP pengguna. */
       var a=document.createElement("a");
       a.href=URL.createObjectURL(blob);a.download=namaFile;
@@ -2485,19 +2522,31 @@
           if(d.absensi)absensiSemua.unshift(d.absensi);
           gambarAbsensi();
           popupSimpan(true,(d.pesan||"Absensi tersimpan")+
-            " Foto juga terunduh ke galeri HP.");
+            " Foto tersimpan otomatis di Drive dan galeri HP.");
           fotoAbsensiSiap=null;
           document.getElementById("pratinjau-absensi").innerHTML="";
-          btn.textContent="Simpan Absensi";
+          document.getElementById("btn-simpan-absensi").disabled=true;
+          document.getElementById("btn-wa-absensi").disabled=true;
+          btn.textContent=labelAwal;
+          if(kirimWa){
+            bagikanFotoAbsensiWa(berkas).catch(function(){
+              tampilTombolWaAbsensi(berkas,
+                d.absensi&&d.absensi.url);
+            });
+          }
         }).catch(function(e){
-          btn.disabled=false;btn.textContent="Simpan Absensi";
+          btn.disabled=false;btn.textContent=labelAwal;
           popupSimpan(false,"Foto terunduh ke HP, tetapi gagal masuk "+
-            "dashboard: "+e.message);
+            "dashboard/Drive: "+e.message);
         });
       };
       pembaca.readAsDataURL(blob);
     },"image/jpeg",0.88);
-  };
+  }
+  document.getElementById("btn-simpan-absensi").onclick=function(){
+    simpanAbsensiDashboard(false,this);};
+  document.getElementById("btn-wa-absensi").onclick=function(){
+    simpanAbsensiDashboard(true,this);};
   document.getElementById("btn-excel-absensi").onclick=function(){
     var list=absensiTampil().slice().reverse();
     if(!list.length){
