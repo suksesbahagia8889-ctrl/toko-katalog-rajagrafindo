@@ -177,6 +177,14 @@
     var slug = window.slugSalesAktif();
     return slug ? salesDariSlug(slug) : null;
   };
+  /* Sales sudah dipilih/dibagikan lewat link: sales lain tidak
+     ditampilkan lagi di halaman mana pun, supaya aman dan jelas
+     pembeli dilayani sales itu. Belum ada sales aktif: semua tampil
+     untuk dipilih di Beranda. */
+  window.daftarSalesTampil = function () {
+    var aktif = window.salesAktif();
+    return aktif ? [aktif] : (K.sales || []);
+  };
   /* Tanda sales aktif di semua halaman pembeli: pembeli selalu
      tahu web ini sedang dibuka atas nama sales siapa, walau
      pindah halaman. Klik tanda -> katalog sales itu. */
