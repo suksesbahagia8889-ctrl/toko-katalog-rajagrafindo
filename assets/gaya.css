@@ -900,3 +900,13 @@ body.sedang-scan{overflow:hidden}
   .kertas-struk-pos{box-shadow:none;width:72mm;margin:0 auto;padding:4mm 2mm}
   @page{size:80mm auto;margin:4mm}
 }
+.rincian-pos-daftar{margin:10px 0;border-top:1px dashed var(--garis)}
+.baris-rincian-pos{display:flex;justify-content:space-between;gap:14px;
+  padding:9px 0;border-bottom:1px dashed var(--garis)}
+.baris-rincian-pos strong{white-space:nowrap}
+.judul-rincian-pos{font-weight:800;line-height:1.4}
+.penulis-rincian-pos{color:#6b5d2e;line-height:1.4;margin-top:2px}
+.harga-rincian-pos{color:#6b5d2e;margin-top:2px}
+#daftar-pos .aksi-ringkas{display:grid;grid-template-columns:1fr;gap:9px}
+#daftar-pos .aksi-ringkas .tombol{width:100%;white-space:normal;
+  overflow-wrap:anywhere}

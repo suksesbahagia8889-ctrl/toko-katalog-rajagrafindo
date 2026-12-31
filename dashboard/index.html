@@ -1392,8 +1392,16 @@
     var el=document.getElementById("daftar-pos");
     el.innerHTML=tampil.length?
       '<div class="daftar-sample-ringkas">'+tampil.map(function(t,i){
-        var rincian=(t.rincian||[]).map(function(r){
-          return r.jumlah+" × "+aman(r.judul);}).join("<br>");
+        var rincian='<div class="rincian-pos-daftar">'+
+          (t.rincian||[]).map(function(r){
+            return '<div class="baris-rincian-pos"><div>'+
+              '<div class="judul-rincian-pos">'+aman(r.judul)+"</div>"+
+              (r.penulis?'<div class="penulis-rincian-pos">'+
+                aman(r.penulis)+"</div>":"")+
+              '<div class="harga-rincian-pos">'+r.jumlah+" × "+
+              rupiah(r.harga)+"</div></div>"+
+              '<strong>'+rupiah(r.subtotal||r.harga*r.jumlah)+
+              "</strong></div>";}).join("")+"</div>";
         return '<div class="baris-sample-ringkas"><div class="isi-ringkas">'+
           '<div class="judul-ringkas">'+aman(t.no_transaksi)+" · "+
           rupiah(t.total||0)+
@@ -1401,7 +1409,8 @@
             ?' <span class="label-status label-manual">Batal</span>':"")+
           '</div><div class="meta-ringkas">'+aman(tanggalCantikPos(t))+" · "+
           aman(t.sales_nama||t.username||"")+
-          (t.acara?" · "+aman(t.acara):"")+"<br>"+rincian+"<br>"+
+          (t.acara?" · "+aman(t.acara):"")+"</div>"+rincian+
+          '<div class="meta-ringkas">'+
           "Subtotal "+rupiah(t.subtotal||0)+
           ((t.diskon_persen||0)>0
             ?" · Diskon "+t.diskon_persen+"% −"+
@@ -1539,7 +1548,6 @@
     (t.rincian||[]).forEach(function(r,i){
       baris.push("*"+(i+1)+". "+r.judul+"*");
       if(r.penulis)baris.push("   "+r.penulis);
-      if(r.isbn)baris.push("   ISBN "+r.isbn);
       baris.push("   "+r.jumlah+" × "+rupiah(r.harga)+" = *"+
         rupiah(r.subtotal||r.harga*r.jumlah)+"*","");
     });
@@ -1581,7 +1589,7 @@
   function buatStrukPos(t){
     var rincian=(t.rincian||[]).map(function(r){
       return "<div class='struk-judul'>"+aman(r.judul)+"</div>"+
-        (r.isbn?"<div class='struk-baris'><span>"+aman(r.isbn)+"</span></div>":"")+
+        (r.penulis?"<div>"+aman(r.penulis)+"</div>":"")+
         "<div class='struk-baris'><span>"+r.jumlah+" × "+rupiah(r.harga)+
         "</span><span>"+rupiah(r.subtotal||r.harga*r.jumlah)+"</span></div>";
     }).join("");
