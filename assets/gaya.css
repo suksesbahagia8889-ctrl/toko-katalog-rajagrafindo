@@ -687,7 +687,11 @@ padding:14px;background:#fffdf4}
 
 /* Sample Promosi lengkap + penerima + Admin Gudang */
 .gulir-tabel{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:12px}
-.tabel-sample{min-width:1180px}
+.tabel-sample{min-width:1320px}
+.tabel-sample th:last-child,.tabel-sample td:last-child{min-width:196px}
+.tabel-sample .aksi-sample{display:grid;gap:8px}
+.tabel-sample .aksi-sample .tombol{width:100%;white-space:nowrap;
+  padding:11px 14px;font-size:15px;line-height:1.25}
 .ringkasan-sample{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 6px}
 .ringkasan-sample>div{background:#fffdf4;border:1.5px solid var(--garis);
 border-radius:16px;padding:14px;text-align:center}
