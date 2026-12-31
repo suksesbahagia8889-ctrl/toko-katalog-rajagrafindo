@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231t"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20261231u"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -357,6 +357,18 @@
       type="button">🖨 Cetak / Simpan PDF Label</button></p>
     </div></div></div>
   </section>
+
+  <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-haki">
+    <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-haki" aria-expanded="false" aria-controls="panel-haki">
+      <span class="judul-bab">Pendaftaran HAKI</span>
+      <span class="ringkasan-bab" id="ringkasan-bab-haki">…</span>
+      <span class="panah-bab" aria-hidden="true"></span></button></h2>
+    <div class="panel-bab" id="panel-haki" role="region" aria-labelledby="kepala-haki" aria-hidden="true" inert>
+    <div class="panel-bab-dalam"><div class="panel-bab-isi">
+    <div id="pilih-sales-haki"></div>
+    <div id="daftar-haki">Memuat…</div>
+    </div></div></div>
+  </section>
   <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-akun-gudang" hidden>
     <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-akun-gudang" aria-expanded="false" aria-controls="panel-akun-gudang">
       <span class="judul-bab">Akun Admin Gudang</span>
@@ -418,7 +430,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231t"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231u"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -457,6 +469,7 @@
     ["bagian-sample","🎁","Sample Promosi","sample"],
     ["bagian-absensi","🤳","Foto Absensi","absensi"],
     ["bagian-label","🏷️","Label Pengiriman","label"],
+    ["bagian-haki","⚖️","HAKI","haki"],
     ["bagian-akun-gudang","🏬","Admin Gudang","akun-gudang"],
     ["bagian-profil","👤","Profil Sales","profil"],
     ["bagian-password","🔐","Kata Sandi","password"]
@@ -565,6 +578,7 @@
         pilihBabDashboard("bagian-sample",false);}
       gambarMenuIkonDashboard();
       pilihBabDashboard(babAktifDashboard,false);
+      muatHaki();
       if(peranSaya==="admin")gambarAkunGudang(d.akun||[]);
       if(gudang){
         document.getElementById("judul-bagian-sample").textContent=
@@ -3346,6 +3360,63 @@
     w.document.close();
   };
   gambarLabel();
+
+
+  /* ---------- Pendaftaran HAKI ---------- */
+  var hakiTarget="",hakiSales=[];
+  function gambarHaki(list){
+    ringkasanBab("haki",list.length+" pendaftaran");
+    var el=document.getElementById("daftar-haki");
+    el.innerHTML=list.length?list.map(function(h){
+      function tautan(label,url){
+        return url?'<a class="tombol" target="_blank" rel="noopener" href="'+
+          aman(url)+'">'+label+"</a>":"";
+      }
+      return '<details class="baris-sample-ringkas" style="display:block;padding:8px 2px">'+
+        '<summary style="display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none">'+
+        '<span style="font-size:24px">⚖️</span>'+
+        '<span style="flex:1;min-width:0"><strong style="font-size:15px">'+
+        aman(h.judul||"-")+"</strong><br><small>"+aman(h.nama||"")+" · "+
+        aman(h.sales_nama||"")+" · "+aman(String(h.waktu||"").slice(0,10))+
+        "</small></span><span>›</span></summary>"+
+        '<div style="margin:8px 0 2px 42px;font-size:14px;line-height:1.6">'+
+        "NIK: "+aman(h.nik||"-")+"<br>Alamat: "+aman(h.alamat||"-")+
+        "<br>Email: "+aman(h.email||"-")+"<br>NPWP: "+aman(h.npwp||"-")+
+        "<br>HP: "+aman(h.hp||"-")+"<br>Tahun terbit: "+
+        aman(h.tahun_terbit||"-")+"<br>Institusi: "+
+        aman(h.institusi||"-")+"<br>Tanggal surat: "+
+        aman(h.tanggal_surat||"-")+"<br>Status: "+aman(h.status||"Baru")+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">'+
+        tautan("KTP",h.ktp_url)+tautan("NPWP",h.npwp_url)+
+        tautan("Surat Pernyataan",h.pernyataan_url)+
+        tautan("Naskah",h.naskah_url)+tautan("Folder Drive",h.folder_url)+
+        "</div></div></details>";
+    }).join("")
+    :"<p class='kosong-ringkas'>Belum ada pendaftaran HAKI.</p>";
+  }
+  function muatHaki(){
+    if(peranSaya==="admin_gudang"){
+      document.getElementById("bagian-haki").hidden=true;
+      gambarMenuIkonDashboard();return;
+    }
+    apiToko("haki_daftar",{token:token,
+      username:peranSaya==="admin"?(hakiTarget||undefined):undefined})
+      .then(simpanToken).then(function(d){
+        if((d.sales||[]).length&&!hakiSales.length){
+          hakiSales=d.sales;
+          var pilih=document.getElementById("pilih-sales-haki");
+          pilih.innerHTML="<label>Pilih Sales <select id='sales-haki'>"+
+            "<option value=''>Semua Sales</option>"+
+            hakiSales.map(function(x){
+              return "<option value='"+aman(x.slug)+"'>"+aman(x.nama)+
+                "</option>";}).join("")+"</select></label>";
+          document.getElementById("sales-haki").onchange=function(){
+            hakiTarget=this.value;muatHaki();};
+        }
+        gambarHaki(d.haki||[]);
+      }).catch(function(e){
+        document.getElementById("daftar-haki").textContent=e.message;});
+  }
 
   muat();
 })();

@@ -1034,3 +1034,9 @@ body.sedang-scan{overflow:hidden}
   .halaman-checkout .profil-sales h2{font-size:24px}
   .halaman-checkout .kartu{padding:14px}
 }
+
+/* Menu per sales tiga tombol: Katalog, Cetak, HAKI */
+.menu-per-sales{grid-template-columns:repeat(3,1fr)}
+@media(max-width:640px){
+  .menu-sales-tombol{font-size:14.5px;padding:13px 4px}
+}
