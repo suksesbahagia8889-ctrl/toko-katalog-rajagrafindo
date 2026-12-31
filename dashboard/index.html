@@ -1267,6 +1267,13 @@
   var posPeriode="hari",posTimer=null,posCariTerakhir="",modeScan="sample";
   var usernameSaya="";
   function wajibSalesPos(){
+    if(peranSaya==="admin"&&!posTarget&&posSales.length){
+      var utama=posSales.filter(function(x){
+        return x.slug==="ahmad-fauzi";})[0]||posSales[0];
+      posTarget=utama.slug;
+      var pilih=document.getElementById("sales-pos");
+      if(pilih)pilih.value=posTarget;
+    }
     if(peranSaya==="admin"&&!posTarget){
       popupSimpan(false,"Pilih sales dulu untuk POS pameran.");
       bukaBab("bagian-pos");return false;
@@ -1412,6 +1419,12 @@
                 aman(s.nama||s.slug)+"</option>";}).join("")+
             "</select></label>"+
             "<p><small>Untuk scan dan simpan transaksi, pilih satu sales dulu.</small></p>";
+          var utamaPos=posSales.filter(function(x){
+            return x.slug==="ahmad-fauzi";})[0]||posSales[0];
+          if(utamaPos&&!posTarget){
+            posTarget=utamaPos.slug;
+            document.getElementById("sales-pos").value=posTarget;
+          }
           document.getElementById("sales-pos").onchange=function(){
             posTarget=this.value;muatPos();};
         }
