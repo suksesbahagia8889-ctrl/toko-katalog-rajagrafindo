@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231z">
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101a">
 <style>
 .halaman-haki{font-size:15px}
 .halaman-haki h1{font-size:32px;margin:16px 0 6px}
@@ -21,6 +21,11 @@
 .huruf-sub{width:34px;height:34px;border-radius:50%;background:#b98a16;
   color:#fff;display:grid;place-items:center;font-weight:900;flex:none}
 .kepala-sub strong{font-size:17px}
+.pratinjau-surat{background:#fff;color:#222;border:1px solid #e5d9ae;
+  border-radius:8px;padding:18px;font-family:Georgia,serif;font-size:13px;
+  line-height:1.65;max-height:480px;overflow:auto;margin:12px 0}
+.cek-surat{display:flex;gap:9px;align-items:center;font-size:14.5px;
+  margin-top:12px}
 </style></head>
 <body class="halaman-haki" data-akar="../"><div id="menu"></div>
 <main class="bungkus bungkus-sempit">
@@ -55,15 +60,32 @@
 
   <section class="kartu" style="margin-top:22px" id="langkah-2" hidden>
     <h2>Langkah 2 · Cetak dan Tanda Tangani Surat</h2><div class="garis-emas"></div>
-    <p><small>Surat terisi otomatis dari data di atas. Cetak atau simpan
-    PDF, tanda tangani, Surat Pernyataan di atas materai 10.000, lalu
-    scan/foto menjadi PDF untuk diunggah pada Langkah 3.</small></p>
-    <div class="baris" style="flex-wrap:wrap">
-      <button class="tombol tombol-utama" id="btn-surat-pernyataan" type="button">🖨 Surat Pernyataan Hak Cipta</button>
-      <button class="tombol tombol-utama" id="btn-surat-softfile" type="button">🖨 Surat Permohonan Soft File</button>
+    <p><small>Surat terisi otomatis dari data di atas. Periksa tampilannya,
+    cetak atau simpan PDF, tanda tangani, lalu scan/foto menjadi PDF
+    untuk diunggah pada Langkah 3.</small></p>
+    <div class="sub-haki">
+      <div class="kepala-sub"><span class="huruf-sub">A</span>
+        <strong>Surat Pernyataan Hak Cipta</strong></div>
+      <p><small>Semua penulis tanda tangan di atas materai 10.000.</small></p>
+      <div class="pratinjau-surat" id="pratinjau-pernyataan"></div>
+      <button class="tombol tombol-utama tombol-besar" id="btn-surat-pernyataan" type="button">🖨 Cetak Surat Pernyataan</button>
+      <label class="cek-surat"><input type="checkbox" id="cek-pernyataan">
+        Surat pernyataan sudah dicetak dan ditandatangani semua penulis</label>
+    </div>
+    <div class="sub-haki">
+      <div class="kepala-sub"><span class="huruf-sub">B</span>
+        <strong>Surat Permohonan Soft File Buku</strong></div>
+      <p><small>Yang tanda tangan penulis pertama saja. Bila penulis lebih
+      dari 3, nama ditulis penulis pertama, dkk.</small></p>
+      <div class="pratinjau-surat" id="pratinjau-softfile"></div>
+      <button class="tombol tombol-utama tombol-besar" id="btn-surat-softfile" type="button">🖨 Cetak Surat Permohonan Soft File</button>
+      <label class="cek-surat"><input type="checkbox" id="cek-softfile">
+        Surat permohonan sudah dicetak dan ditandatangani penulis pertama</label>
     </div>
     <p style="margin-top:16px"><button class="tombol tombol-utama tombol-besar"
-      id="btn-lanjut-unggah" type="button">Surat Sudah Ditandatangani, Lanjut Unggah Dokumen →</button></p>
+      id="btn-lanjut-unggah" type="button" disabled>Lanjut Unggah Dokumen →</button></p>
+    <p><small>Tombol lanjut aktif setelah kedua surat ditandai sudah
+    ditandatangani.</small></p>
   </section>
 
   <section class="kartu" style="margin-top:22px" id="langkah-3" hidden>
@@ -98,7 +120,7 @@
   </section>
   <footer>PT RajaGrafindo Persada — penerbit &amp; percetakan buku sejak 1980.</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231z"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101a"></script>
 <script>
 (function(){
   var sales=salesAktif();
@@ -122,9 +144,13 @@
     var html="";
     for(var i=0;i<jumlahPenulis;i++){
       html+='<div style="border:1px solid #ead9a0;border-radius:14px;'+
-        'padding:12px;margin-bottom:12px"><div style="display:flex;'+
-        'justify-content:space-between;align-items:center">'+
-        "<strong>Penulis "+(i+1)+"</strong>"+
+        'padding:12px;margin-bottom:12px"><div style="display:flex;gap:10px;'+
+        'align-items:center">'+
+        '<span style="width:30px;height:30px;border-radius:50%;'+
+        'background:#fff3cf;border:1.5px solid #b98a16;color:#8a6d1d;'+
+        'display:grid;place-items:center;font-weight:900;flex:none">'+
+        (i+1)+"</span><strong>Penulis "+(i+1)+
+        (i===0?" · data lengkap":"")+"</strong>"+
 ""+"</div>"+
         kolomPenulis(i,"nama","Nama lengkap",'autocomplete="name" placeholder="Sesuai KTP"')+
         kolomPenulis(i,"nik","Nomor Induk Kependudukan (NIK)",
@@ -250,15 +276,18 @@
     ", sebagai bagian dari pemenuhan data pendukung kegiatan akademik dan laporan kinerja dosen (BKD), <b>serta untuk keperluan pendaftaran Hak Kekayaan Intelektual (HAKI)</b>, bersama ini kami bermaksud mengajukan permohonan kepada PT Rajagrafindo Persada untuk dapat memberikan soft file buku:</p>"+
     '<table style="border-collapse:collapse">'+
     '<tr><td style="padding-right:14px">Judul Buku</td><td>: <b>'+aman(v("haki-judul")||"....................")+"</b></td></tr>"+
-    "<tr><td>Penulis</td><td>: "+aman(dataPenulis().map(function(x){
-      return x.nama;}).filter(Boolean).join(", ")||"....................")+"</td></tr>"+
+    "<tr><td>Penulis</td><td>: "+aman((function(){
+      var nama=dataPenulis().map(function(x){return x.nama;})
+        .filter(Boolean);
+      if(!nama.length)return "....................";
+      return nama.length>3?nama[0]+", dkk.":nama.join(", ");
+    })())+"</td></tr>"+
     "<tr><td>Tahun terbit</td><td>: "+aman(v("haki-tahun")||"....................")+"</td></tr></table>"+
     "<p>Softfile buku tersebut akan digunakan secara terbatas untuk kepentingan akademik, integrasi data publikasi pada sistem internal "+institusi+
     ", <b>dan sebagai dokumen pendukung pendaftaran HAKI</b>, serta tetap menghormati dan mematuhi ketentuan hak cipta yang berlaku.</p>"+
     "<p>Demikian permohonan ini disampaikan, atas perhatian dan kerjasama yang baik, kami ucapkan terima kasih.</p>"+
     '<div style="text-align:right;margin-top:26px"><i>Wassalam,</i> Penulis Buku,<br><br><br><br><b>'+
-    aman(dataPenulis().map(function(x){return x.nama;})
-      .filter(Boolean).join(", ")||"....................")+"</b></div>";
+    aman(dataPenulis()[0].nama||"....................")+"</b></div>";
   }
   function cetakSurat(judul,isi){
     if(!dataPenulis()[0].nama||!v("haki-judul")){
@@ -316,8 +345,24 @@
     }
     return true;
   }
+  function gambarPratinjauSurat(){
+    document.getElementById("pratinjau-pernyataan").innerHTML=
+      suratPernyataan();
+    document.getElementById("pratinjau-softfile").innerHTML=
+      suratSoftFile();
+  }
+  function cekSuratDitandatangani(){
+    document.getElementById("btn-lanjut-unggah").disabled=
+      !(document.getElementById("cek-pernyataan").checked&&
+        document.getElementById("cek-softfile").checked);
+  }
+  document.getElementById("cek-pernyataan").onchange=
+    cekSuratDitandatangani;
+  document.getElementById("cek-softfile").onchange=
+    cekSuratDitandatangani;
   document.getElementById("btn-lanjut-surat").onclick=function(){
     if(!dataLengkap())return;
+    gambarPratinjauSurat();
     document.getElementById("langkah-2").hidden=false;
     document.getElementById("langkah-2").scrollIntoView({behavior:"smooth"});
   };
