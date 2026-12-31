@@ -3,13 +3,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231h"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20261231i"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
     <h1 style="margin:0">Dashboard</h1>
   </div><div class="garis-emas"></div>
   <div id="sambutan"></div>
+  <div id="chart-dashboard"></div>
   <nav class="menu-ikon-dashboard" id="menu-ikon-dashboard"
     aria-label="Menu dashboard"></nav>
   <section class="kartu bab-accordion terbuka" style="margin-top:22px" id="bagian-pesanan">
@@ -378,7 +379,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231h"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231i"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -557,6 +558,82 @@
     }).catch(function(e){popupSimpan(false,e.message);
       document.getElementById("daftar-pesanan").textContent=e.message;});
   }
+
+  /* Dua chart pie di bawah biodata: status pesanan dan
+     omzet bulan ini website vs POS pameran. */
+  function donutDashboard(bagian){
+    var total=bagian.reduce(function(a,b){return a+b.nilai;},0);
+    var geser=0;
+    var lingkaran='<circle cx="21" cy="21" r="15.9" fill="none" '+
+      'stroke="#e8d9a8" stroke-width="7"/>';
+    if(total>0)bagian.forEach(function(b){
+      var persen=b.nilai/total*100;
+      lingkaran+='<circle cx="21" cy="21" r="15.9" fill="none" stroke="'+
+        b.warna+'" stroke-width="7" stroke-dasharray="'+persen.toFixed(1)+
+        ' '+(100-persen).toFixed(1)+'" stroke-dashoffset="'+
+        (-geser).toFixed(1)+'" transform="rotate(-90 21 21)"/>';
+      geser+=persen;
+    });
+    var legenda=bagian.map(function(b){
+      var persen=total?Math.round(b.nilai/total*100):0;
+      return '<div><span style="color:'+b.warna+'">●</span> '+
+        aman(b.label)+" "+persen+"%</div>";
+    }).join("");
+    return '<svg viewBox="0 0 42 42" style="width:118px;height:118px;'+
+      'margin:8px auto;display:block">'+lingkaran+"</svg>"+
+      '<div style="font-size:12.5px;text-align:left;line-height:1.7">'+
+      legenda+"</div>";
+  }
+  function bulanIniDashboard(nilai){
+    var t=String(nilai||"");
+    var kini=new Date();
+    var pola=t.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if(pola)return Number(pola[1])===kini.getFullYear()&&
+      Number(pola[2])===kini.getMonth()+1;
+    var d=new Date(t);
+    return !isNaN(d)&&d.getFullYear()===kini.getFullYear()&&
+      d.getMonth()===kini.getMonth();
+  }
+  function gambarChartDashboard(){
+    var el=document.getElementById("chart-dashboard");
+    if(!el)return;
+    var pesanan=(typeof pesananSemua!=="undefined"?pesananSemua:[])||[];
+    var pos=(typeof posTransaksi!=="undefined"?posTransaksi:[])||[];
+    function jumlahStatus(kata){
+      return pesanan.filter(function(o){
+        return kata.some(function(k){
+          return String(o.status||"").toLowerCase().indexOf(k)>=0;});
+      }).length;
+    }
+    var omzetWeb=pesanan.filter(function(o){
+      var st=String(o.status||"").toLowerCase();
+      return bulanIniDashboard(o.tanggal||o.waktu)&&
+        st.indexOf("belum")<0&&st.indexOf("batal")<0;
+    }).reduce(function(a,o){
+      return a+Number(o.total||o.total_bayar||0);},0);
+    var omzetPos=pos.filter(function(t){
+      return bulanIniDashboard(t.waktu)&&
+        String(t.status||"").toLowerCase().indexOf("batal")<0;
+    }).reduce(function(a,t){return a+Number(t.total||0);},0);
+    var kartu='background:#fff;border:1px solid #e8d9a8;border-radius:18px;'+
+      'padding:14px;text-align:center';
+    el.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;'+
+      'gap:12px;margin-top:16px">'+
+      '<div style="'+kartu+'"><div style="font-weight:800;font-size:14px">'+
+      "Status Pesanan</div>"+donutDashboard([
+        {label:"Belum bayar",nilai:jumlahStatus(["belum"]),warna:"#b98a16"},
+        {label:"Sudah bayar",nilai:jumlahStatus(["sudah"]),warna:"#2e7d32"},
+        {label:"Dikirim/Selesai",nilai:jumlahStatus(["dikirim","selesai"]),
+          warna:"#1565c0"}
+      ])+"</div>"+
+      '<div style="'+kartu+'"><div style="font-weight:800;font-size:14px">'+
+      "Omzet Bulan Ini</div>"+donutDashboard([
+        {label:"Pesanan website",nilai:omzetWeb,warna:"#6a1b9a"},
+        {label:"POS pameran",nilai:omzetPos,warna:"#ef6c00"}
+      ])+'<div style="font-weight:900;margin-top:6px">Total '+
+      rupiah(omzetWeb+omzetPos)+"</div></div></div>";
+  }
+
   function gambarFilterPesanan(){
     var el=document.getElementById("filter-pesanan");
     var pilihan=[""].concat(statusPilihan);
@@ -593,6 +670,7 @@
     }).length;
     ringkasanBab("pesanan",belumBayar+" belum bayar · "+
       pesananSemua.length+" total");
+    gambarChartDashboard();
     gambarFilterPesanan();
     var tampil=pesananSemua.filter(function(o){
       if(filterStatusPesanan&&o.status!==filterStatusPesanan)return false;
@@ -1741,6 +1819,7 @@
       username:peranSaya==="admin"?(posTarget||undefined):undefined})
       .then(simpanToken).then(function(d){
         posTransaksi=d.transaksi||[];
+        gambarChartDashboard();
         if((d.sales||[]).length&&!posSales.length){
           posSales=d.sales;
           document.getElementById("pilih-sales-pos").innerHTML=
