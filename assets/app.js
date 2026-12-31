@@ -121,15 +121,15 @@
     var p = document.getElementById("popup-simpan");
     if (!p) {
       p = document.createElement("div");
-      p.id = "popup-simpan"; p.className = "popup";
+      p.id = "popup-simpan"; p.className = "popup"; p.setAttribute("role","status"); p.setAttribute("aria-live","polite");
       document.body.appendChild(p);
     }
     p.textContent = berhasil ? "✓ " + (pesan || "Penyimpanan berhasil")
                              : "✕ " + (pesan || "Gagal menyimpan");
     p.classList.toggle("gagal", !berhasil);
-    requestAnimationFrame(function () { p.classList.add("tampil"); });
+    void p.offsetWidth; p.classList.add("tampil");
     clearTimeout(p._t);
-    p._t = setTimeout(function () { p.classList.remove("tampil"); }, 3200);
+    p._t = setTimeout(function () { p.classList.remove("tampil"); }, berhasil ? 3600 : 5200);
   };
 
   /* Keranjang (localStorage pembeli) */
