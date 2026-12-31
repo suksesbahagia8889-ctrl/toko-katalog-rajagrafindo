@@ -960,3 +960,20 @@ body.sedang-scan{overflow:hidden}
 .kotak-buku-besar strong{font-size:19px;line-height:1.35}
 .kotak-buku-besar span{color:var(--tinta-lembut)}
 .kotak-buku-besar .harga{font-size:21px}
+
+/* Tanda web dibuka atas nama sales: melayang kiri bawah di semua
+   halaman pembeli, foto bulat + nama, klik kembali ke katalognya. */
+.tanda-sales-aktif{position:fixed;left:14px;bottom:18px;z-index:59;
+  display:flex;align-items:center;gap:9px;background:#fff;
+  border:2px solid #d9b23c;border-radius:999px;padding:5px 16px 5px 5px;
+  box-shadow:0 8px 24px rgba(90,70,10,.28);text-decoration:none;
+  color:#2a2205;max-width:min(78vw,320px)}
+.tanda-sales-aktif img{width:38px;height:38px;border-radius:50%;
+  object-fit:cover;border:2px solid #d9b23c;flex:0 0 auto}
+.tanda-sales-aktif .kecil{display:block;font-size:11px;line-height:1.2;
+  color:#8a6d1d;font-weight:700}
+.tanda-sales-aktif .nama{display:block;font-size:15px;line-height:1.25;
+  font-weight:900;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.tanda-sales-aktif .titik{width:9px;height:9px;border-radius:50%;
+  background:#1d8a4c;flex:0 0 auto;box-shadow:0 0 0 3px #d9f2e2}

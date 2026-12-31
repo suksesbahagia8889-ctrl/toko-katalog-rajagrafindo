@@ -2339,6 +2339,8 @@
       "</small>"+
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
       '<button class="tombol tombol-utama" type="button" '+
+      'id="btn-bagikan-promo">📤 Bagikan Link</button>'+
+      '<button class="tombol" type="button" '+
       'id="btn-salin-promo">Salin Link</button>'+
       '<button class="tombol" type="button" id="btn-unduh-qr-promo">'+
       "Unduh QR</button>"+
@@ -2347,9 +2349,25 @@
     gambarQrPromo(document.getElementById("qr-hasil-promo"),link,150);
     document.getElementById("btn-salin-promo").onclick=function(){
       salinTeksPromo(link);};
+    document.getElementById("btn-bagikan-promo").onclick=function(){
+      bagikanPromo(pr);};
     document.getElementById("btn-unduh-qr-promo").onclick=function(){
       unduhQrPromo(document.getElementById("qr-hasil-promo"),
         "qr-"+pr.kode.toLowerCase()+".png");};
+  }
+  function bagikanPromo(pr){
+    var link=tautanPromo(pr);
+    var teks="Promo "+pr.nama_promo+" dari "+(pr.sales_nama||"")+
+      " Rajagrafindo Persada: diskon "+pr.diskon_persen+
+      "% untuk buku pilihan. Buka link ini, buku sudah di keranjang, "+
+      "tinggal checkout: "+link;
+    if(navigator.share){
+      navigator.share({title:"Promo "+pr.nama_promo,
+        text:teks,url:link}).catch(function(){});
+    }else{
+      window.open("https://wa.me/?text="+encodeURIComponent(teks),
+        "_blank","noopener");
+    }
   }
   function salinTeksPromo(teks){
     if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -2404,6 +2422,8 @@
         "</small></div></div>"+
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
         '<button class="tombol tombol-utama" type="button" '+
+        'data-bagikan-promo="'+i+'">📤 Bagikan Link</button>'+
+        '<button class="tombol" type="button" '+
         'data-salin-promo="'+i+'">Salin Link</button>'+
         '<button class="tombol" type="button" data-qr-unduh="'+i+
         '">Unduh QR</button>'+
@@ -2418,6 +2438,9 @@
     el.querySelectorAll("[data-qr-promo]").forEach(function(kotak){
       var pr=promoDaftar[Number(kotak.dataset.qrPromo)];
       gambarQrPromo(kotak,tautanPromo(pr),110);});
+    el.querySelectorAll("[data-bagikan-promo]").forEach(function(btn){
+      btn.onclick=function(){
+        bagikanPromo(promoDaftar[Number(btn.dataset.bagikanPromo)]);};});
     el.querySelectorAll("[data-salin-promo]").forEach(function(btn){
       btn.onclick=function(){
         salinTeksPromo(tautanPromo(

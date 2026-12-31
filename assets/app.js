@@ -164,6 +164,27 @@
   window.salesDariUrl = function () {
     return slugUrl ? salesDariSlug(slugUrl) : null;
   };
+  /* Tanda sales aktif di semua halaman pembeli: pembeli selalu
+     tahu web ini sedang dibuka atas nama sales siapa, walau
+     pindah halaman. Klik tanda -> katalog sales itu. */
+  (function tandaSalesAktif() {
+    if (/\/(dashboard|login)\/?$/.test(location.pathname)) return;
+    var sales = window.salesAktif();
+    if (!sales) return;
+    var a = document.createElement("a");
+    a.className = "tanda-sales-aktif";
+    a.href = window.tautanSales(akar + "katalog/");
+    a.setAttribute("aria-label",
+      "Web dibuka atas nama " + sales.nama + ", buka katalognya");
+    a.innerHTML = (sales.foto
+      ? '<img src="' + aman(sales.foto) + '" alt="" ' +
+        'referrerpolicy="no-referrer">'
+      : "") +
+      '<span><span class="kecil">Dibuka atas nama</span>' +
+      '<span class="nama">' + aman(sales.nama) + "</span></span>" +
+      '<span class="titik" aria-hidden="true"></span>';
+    document.body.appendChild(a);
+  })();
   window.fotoBulat = function (s, ukuran) {
     return '<div class="foto-bulat" style="width:' + ukuran + "px;height:" + ukuran +
       'px"><img src="' + aman(s.foto) + '" alt="' + aman(s.nama) +
