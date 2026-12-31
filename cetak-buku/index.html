@@ -165,6 +165,15 @@ document.documentElement.classList.add("anim-siap");</script></head>
     <p class="info-konsultasi" id="info-konsultasi" aria-live="polite"></p>
   </div>
 
+  <section id="bagian-sample" hidden>
+    <h2 class="judul-seksi" id="judul-sample">Sample Promosi</h2>
+    <div class="garis-emas" style="max-width:420px;margin:8px auto 0"></div>
+    <p class="catatan-kaki" style="margin-bottom:24px">Buku sample promosi
+    yang dibawa sales Anda — bisa dilihat contoh fisiknya, dan tetap bisa
+    dipesan di sini.</p>
+    <div class="kisi-buku" id="daftar-sample"></div>
+  </section>
+
   <h2 class="judul-seksi geser-naik" id="judul-karya">Buku-buku Hasil Kerja Keras Tim Kami</h2>
   <div class="garis-emas garis-scroll" style="max-width:420px;margin:8px auto 0"></div>
   <p class="catatan-kaki geser-naik" id="ket-karya" style="margin-bottom:24px">Buku yang
@@ -259,6 +268,28 @@ document.documentElement.classList.add("anim-siap");</script></head>
     perbaruiTombolKeranjang();
     return;
   }
+  /* Sample promosi sales ini, langsung dari backend aksi "sample" */
+  apiToko("sample",{sales:sales.slug}).then(function(d){
+    var list=d.sample||[];
+    if(!list.length)return;
+    document.getElementById("judul-sample").textContent=
+      "Sample Promosi "+sales.nama;
+    document.getElementById("daftar-sample").innerHTML=list.map(function(b,i){
+      return '<article class="buku" style="animation-delay:'+(i%8*0.06)+'s">'+
+        '<div class="sampul"><span class="label-sample">Sample Promosi</span>'+
+        (b.foto?'<img src="'+aman(b.foto)+'" alt="Sampul '+aman(b.judul)+'" loading="lazy" referrerpolicy="no-referrer">':"")+
+        (b.tahun?'<span class="label-tahun">'+aman(b.tahun)+"</span>":"")+
+        '</div><div class="isi"><strong>'+aman(b.judul)+"</strong>"+
+        (b.penulis?"<span>"+aman(b.penulis)+"</span>":"")+
+        (b.label==="Pre-Order"?"<span>Pre-Order</span>":"")+
+        '<span class="harga">'+rupiah(b.harga)+"</span>"+
+        '<button class="tombol" data-sample-tambah="'+i+'">+ Keranjang</button></div></article>';
+    }).join("");
+    document.getElementById("bagian-sample").hidden=false;
+    document.querySelectorAll("[data-sample-tambah]").forEach(function(btn){
+      btn.onclick=function(){
+        keranjang.tambah(list[Number(btn.dataset.sampleTambah)]);};});
+  }).catch(function(){/* sample belum ada / backend lama: sembunyi */});
   /* Karya sales checkoutable, langsung dari backend aksi "karya" */
   apiToko("karya",{sales:sales?sales.slug:""}).then(function(d){
     var list=d.karya||d.produk||[];

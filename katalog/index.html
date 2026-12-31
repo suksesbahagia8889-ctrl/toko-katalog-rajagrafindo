@@ -13,6 +13,13 @@
   <h1 class="naik">Katalog Buku Resmi</h1>
   <div class="garis-emas"></div>
   <p>Buku asli dari penerbitnya. Harga final di website ini tanpa potongan marketplace.</p>
+  <section id="bagian-sample" hidden>
+    <h2>Sample Promosi <span id="nama-sample"></span></h2>
+    <div class="garis-emas"></div>
+    <p><small>Buku sample promosi yang dibawa sales Anda — bisa dilihat
+    contoh fisiknya, dan tetap bisa dipesan di sini.</small></p>
+    <div class="kisi-buku" id="daftar-sample"></div>
+  </section>
   <div id="peringatan"></div>
   <div class="alat-cari">
     <input id="cari" type="search" autocomplete="off"
@@ -138,6 +145,29 @@
     if(halaman>1){halaman--;muat();}};
   document.getElementById("berikutnya").onclick=function(){
     if(halaman<totalHalaman){halaman++;muat();}};
+  if(backendSiap){
+    apiToko("sample",{sales:sales.slug}).then(function(d){
+      var list=d.sample||[];
+      if(!list.length)return;
+      document.getElementById("nama-sample").textContent=sales.nama;
+      document.getElementById("daftar-sample").innerHTML=list.map(function(b,i){
+        return '<article class="buku naik" style="animation-delay:'+(i%8*0.06)+'s">'+
+        '<div class="sampul"><span class="label-sample">Sample Promosi</span>'+
+        (b.foto?'<img src="'+aman(b.foto)+'" alt="Sampul '+aman(b.judul)+'" loading="lazy" referrerpolicy="no-referrer">':"")+
+        (b.tahun?'<span class="label-tahun">'+aman(b.tahun)+"</span>":"")+"</div>"+
+        '<div class="isi"><strong>'+aman(b.judul)+"</strong>"+
+        (b.penulis?"<span>"+aman(b.penulis)+"</span>":"")+
+        (b.label==="Pre-Order"?"<span>Pre-Order</span>":"")+
+        '<span class="harga">'+rupiah(b.harga)+"</span>"+
+        '<button class="tombol" data-sample-tambah="'+i+'">+ Keranjang</button></div></article>';
+      }).join("");
+      document.getElementById("bagian-sample").hidden=false;
+      document.querySelectorAll("[data-sample-tambah]").forEach(function(btn){
+        btn.onclick=function(){
+          keranjang.tambah(list[Number(btn.dataset.sampleTambah)]);
+          gambarKeranjang();};});
+    }).catch(function(){/* sample belum ada / backend lama: sembunyi */});
+  }
   muat();gambarKeranjang();
 })();
 </script></body></html>
