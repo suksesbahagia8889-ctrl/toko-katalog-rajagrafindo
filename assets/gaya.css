@@ -977,3 +977,20 @@ body.sedang-scan{overflow:hidden}
   text-overflow:ellipsis}
 .tanda-sales-aktif .titik{width:9px;height:9px;border-radius:50%;
   background:#1d8a4c;flex:0 0 auto;box-shadow:0 0 0 3px #d9f2e2}
+
+/* Menu ikon dashboard seperti aplikasi HP: semua menu terlihat,
+   tombol besar berlabel, isi bab terpilih tampil di bawahnya. */
+.menu-ikon-dashboard{display:grid;grid-template-columns:repeat(4,1fr);
+  gap:12px;margin-top:18px}
+@media(min-width:760px){
+  .menu-ikon-dashboard{grid-template-columns:repeat(8,1fr)}
+}
+.ikon-dashboard{border:1px solid #e8d9a8;background:#fff;
+  border-radius:18px;padding:13px 4px 10px;cursor:pointer;
+  font-family:inherit;color:#2a2205;box-shadow:0 4px 14px rgba(90,70,10,.08)}
+.ikon-dashboard .gambar{font-size:30px;line-height:1.15;display:block}
+.ikon-dashboard .nama{font-size:12.5px;font-weight:800;line-height:1.25;
+  margin-top:5px;display:block}
+.ikon-dashboard .ringkas{font-size:11px;color:#8a6d1d;line-height:1.25;
+  margin-top:2px;display:block}
+.ikon-dashboard.aktif{border:2px solid #b98a16;background:#fff8e6}

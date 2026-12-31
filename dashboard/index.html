@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231c"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20261231d"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -11,6 +11,8 @@
     <span style="flex:0 0 auto"><button class="tombol" id="keluar">Keluar</button></span>
   </div><div class="garis-emas"></div>
   <div id="sambutan"></div>
+  <nav class="menu-ikon-dashboard" id="menu-ikon-dashboard"
+    aria-label="Menu dashboard"></nav>
   <section class="kartu bab-accordion terbuka" style="margin-top:22px" id="bagian-pesanan">
     <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-pesanan" aria-expanded="true" aria-controls="panel-pesanan">
       <span class="judul-bab">Pesanan</span>
@@ -377,7 +379,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231c"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231d"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -406,9 +408,60 @@
     };
     aturBab(bab,bab.classList.contains("terbuka"));
   });
+
+  /* Menu ikon dashboard seperti aplikasi HP */
+  var menuIkonDashboard=[
+    ["bagian-pesanan","🧾","Pesanan","pesanan"],
+    ["bagian-pos","🛒","POS Pameran","pos"],
+    ["bagian-promo","🔗","Link & QR Promo","promo"],
+    ["bagian-karya","📚","Hasil Karya","karya"],
+    ["bagian-sample","🎁","Sample Promosi","sample"],
+    ["bagian-absensi","🤳","Foto Absensi","absensi"],
+    ["bagian-akun-gudang","🏬","Admin Gudang","akun-gudang"],
+    ["bagian-profil","👤","Profil Sales","profil"],
+    ["bagian-password","🔐","Kata Sandi","password"]
+  ];
+  var babAktifDashboard="bagian-pesanan";
+  function gambarMenuIkonDashboard(){
+    var el=document.getElementById("menu-ikon-dashboard");
+    if(!el)return;
+    el.innerHTML=menuIkonDashboard.filter(function(m){
+      var bab=document.getElementById(m[0]);
+      return bab&&!bab.hidden;
+    }).map(function(m){
+      var ringkas=document.getElementById("ringkasan-bab-"+m[3]);
+      return '<button type="button" class="ikon-dashboard'+
+        (m[0]===babAktifDashboard?" aktif":"")+
+        '" data-menu-ikon="'+m[0]+'">'+
+        '<span class="gambar">'+m[1]+"</span>"+
+        '<span class="nama">'+m[2]+"</span>"+
+        '<span class="ringkas">'+
+        aman(ringkas?ringkas.textContent:"")+"</span></button>";
+    }).join("");
+    el.querySelectorAll("[data-menu-ikon]").forEach(function(btn){
+      btn.onclick=function(){
+        pilihBabDashboard(btn.dataset.menuIkon,true);};});
+  }
+  function pilihBabDashboard(id,gulir){
+    babAktifDashboard=id;
+    menuIkonDashboard.forEach(function(m){
+      var bab=document.getElementById(m[0]);
+      if(bab&&!bab.hidden)bab.style.display=m[0]===id?"":"none";
+    });
+    bukaBab(id);
+    gambarMenuIkonDashboard();
+    if(gulir){
+      var bab=document.getElementById(id);
+      if(bab)bab.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  }
+  gambarMenuIkonDashboard();
+  pilihBabDashboard("bagian-pesanan",false);
+
   function ringkasanBab(id,teks){
     var el=document.getElementById("ringkasan-bab-"+id);
     if(el)el.textContent=teks;
+    gambarMenuIkonDashboard();
   }
   function simpanToken(d){if(d&&d.token){token=d.token;
     sessionStorage.setItem("token_rgp",token);}return d;}
@@ -469,7 +522,9 @@
       document.getElementById("bagian-akun-gudang").hidden=
         peranSaya!=="admin";
       if(gudang&&!muat.babGudang){muat.babGudang=true;
-        bukaBab("bagian-sample");}
+        pilihBabDashboard("bagian-sample",false);}
+      gambarMenuIkonDashboard();
+      pilihBabDashboard(babAktifDashboard,false);
       if(peranSaya==="admin")gambarAkunGudang(d.akun||[]);
       if(gudang){
         document.getElementById("judul-bagian-sample").textContent=
