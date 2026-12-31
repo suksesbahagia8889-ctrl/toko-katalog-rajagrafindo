@@ -2195,7 +2195,10 @@
          sales lain wajib foto langsung dari kamera. */
       var bolehGaleri=peranSaya==="admin"||
         usernameSaya==="ahmad-fauzi";
-      document.getElementById("btn-galeri-absensi").hidden=!bolehGaleri;
+      var btnGaleri=document.getElementById("btn-galeri-absensi");
+      btnGaleri.hidden=!bolehGaleri;
+      if(btnGaleri.parentElement)
+        btnGaleri.parentElement.hidden=!bolehGaleri;
       gambarAbsensi();ambilLokasiAbsensi();
     }).catch(function(e){
       document.getElementById("daftar-absensi").textContent=e.message;
