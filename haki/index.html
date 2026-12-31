@@ -175,6 +175,7 @@
         <strong style="color:#b98a16">Unggah</strong>
         <input type="file" id="file-naskah" accept="application/pdf"></label>
     </div>
+    <label style="position:absolute;left:-9999px" aria-hidden="true">Website<input id="haki-website" tabindex="-1" autocomplete="off"></label>
     <p style="margin-top:18px"><button class="tombol tombol-utama tombol-besar"
       id="btn-kirim-haki" type="button">Kirim Pendaftaran HAKI</button></p>
     <p id="hasil-haki" role="status"></p>
@@ -547,7 +548,7 @@
         document.getElementById("file-naskah").files[0]
           ?bacaFile("file-naskah"):Promise.resolve(null)]);
     }).then(function(dok){
-      return apiToko("haki_kirim",{sales:sales.slug,penulis:penulis,
+      return apiToko("haki_kirim",{website:document.getElementById("haki-website").value,sales:sales.slug,penulis:penulis,
         nama:penulis[0].nama,nik:penulis[0].nik,alamat:penulis[0].alamat,
         email:penulis[0].email,npwp:penulis[0].npwp,hp:penulis[0].hp,
         judul:v("haki-judul"),tahun_terbit:v("haki-tahun"),

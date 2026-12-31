@@ -87,7 +87,7 @@
         <strong id="subtotal-pos">Rp0</strong></div>
       <div class="baris-total-pos"><span>Diskon pameran</span>
         <span class="diskon-pos-isi">
-          <input id="pos-diskon" type="number" min="0" max="100" value="0"
+          <input id="pos-diskon" type="number" min="0" max="50" value="0"
             inputmode="numeric" aria-label="Diskon pameran persen">
           <span>%</span><strong id="diskon-rupiah-pos">−Rp0</strong></span></div>
       <div class="baris-total-pos baris-total-akhir"><span>Total bayar</span>
@@ -95,6 +95,8 @@
       <div class="baris-total-pos" id="baris-kembalian-pos" hidden>
         <span>Kembalian</span><strong id="kembalian-pos">Rp0</strong></div>
     </div>
+    <label>Alasan diskon / harga manual (wajib bila ada)
+      <input id="pos-alasan-diskon" placeholder="mis. Promo pameran kampus"></label>
     <p><button class="tombol tombol-utama tombol-besar" id="btn-simpan-pos" type="button">Simpan Transaksi &amp; Buat Struk</button></p>
     <div id="struk-pos"></div>
     <h3 style="margin-top:26px">Transaksi POS</h3>
@@ -124,8 +126,10 @@
       <label>Nama promo
         <input id="promo-nama" placeholder="mis. Promo Kampus UPI"></label>
       <label>Diskon pembeli (%)
-        <input id="promo-diskon" type="number" min="1" max="90" value="20"
+        <input id="promo-diskon" type="number" min="1" max="50" value="15"
           inputmode="numeric"></label>
+      <label>Alasan diskon (wajib)
+        <input id="promo-alasan-diskon" placeholder="mis. Promo kampus"></label>
       <label>Berlaku sampai (opsional)
         <input id="promo-berlaku" type="date"></label>
     </div>
@@ -610,7 +614,9 @@
       ringkasanBab("password",d.username?"Akun "+d.username:"Kata sandi login");
       gambarPesanan(d.pesanan||[]);
     }).catch(function(e){popupSimpan(false,e.message);
-      document.getElementById("daftar-pesanan").textContent=e.message;});
+      document.getElementById("daftar-pesanan").textContent=e.message;
+      if(/Wajib ganti kata sandi/.test(e.message))
+        pilihBabDashboard("bagian-password",true);});
   }
 
   /* Dua chart pie di bawah biodata: status pesanan dan
@@ -1003,8 +1009,8 @@
   var sampleSemua=[],sampleTampil=[],sampleRingkasan=[],sampleTimer=null,sampleCariTerakhir="";
   var samplePeriode="hari",sampleNilaiPeriode="";
   var aliranKamera=null,detektorBarcode=null,sedangScan=false,pemindaiCadangan=null;
-  function bisaUbahSample(){return true;}
-  function bisaHapusSample(){return peranSaya==="admin_gudang";}
+  function bisaUbahSample(){return peranSaya!=="admin_gudang";}
+  function bisaHapusSample(){return peranSaya!=="admin_gudang";}
   function namaSalesSample(slug){
     return (sampleSales.filter(function(s){return s.slug===slug;})[0]||{}).nama||slug;
   }
@@ -1132,11 +1138,7 @@
       (lengkapFilter?"<span>"+lengkapFilter+
         " sudah lengkap, tidak ditampilkan</span>":"");
     var lengkapFilter=tersaring.length-belumFilter;
-    /* Yang sudah lengkap hilang dari daftar, kecuali Admin Gudang
-       yang tetap melihat semua untuk keperluan hapus data. */
-    var tampil=urutkanSample(bisaHapusSample()?tersaring:
-      tersaring.filter(function(b){
-        return b.status_penerima!=="Lengkap";}));
+    var tampil=urutkanSample(tersaring);
     sampleTampil=tampil;
     var el=document.getElementById("daftar-sample");
     document.getElementById("bilah-sample").hidden=
@@ -1149,9 +1151,10 @@
           ? aman(p.nama)+(p.perguruan_tinggi?" — "+aman(p.perguruan_tinggi):"")
           : "<em>Belum diisi</em>";
         var tindakan='<div class="aksi-ringkas">'+
-          '<button class="tombol" data-isi-penerima data-idx="'+i+'">'+
-          (b.status_penerima==="Lengkap"?"Lihat Penerima":"Isi Penerima")+
-          "</button>"+
+          (bisaUbahSample()
+            ?'<button class="tombol" data-isi-penerima data-idx="'+i+'">'+
+             (b.status_penerima==="Lengkap"?"Lihat Penerima":"Isi Penerima")+
+             "</button>":"")+
           (bisaHapusSample()
             ?'<button class="tombol" data-sample-hapus data-idx="'+i+
              '">Hapus</button>'
@@ -1414,15 +1417,17 @@
     var namaFile="spr-"+(sampleTarget||bukti.namaSales.toLowerCase()
       .replace(/[^a-z0-9]+/g,"-"))+"-"+
       tanggalHariIniSample()+".pdf";
-    apiToko("sample_pdf_link",{token:token,nama_file:namaFile,
-      folder_sales:bukti.namaSales,
-      html:bukti.html}).then(simpanToken).then(function(d){
+    apiToko("sample_pdf_link",{token:token,
+      username:sampleTarget||undefined,
+      periode:samplePeriode,nilai_periode:sampleNilaiPeriode})
+      .then(simpanToken).then(function(d){
         btn.disabled=false;btn.textContent="📤 Bagikan PDF";
         var teks="Assalamualaikum Mas Slamet, berikut bukti "+
           "pengambilan sample promosi.\n\nSales: "+bukti.namaSales+
           "\nPeriode: "+labelPeriodeSample()+"\nJumlah: "+
-          bukti.list.length+" buku\nTotal nilai: "+
-          rupiah(bukti.total)+"\n\nUnduh PDF-nya di sini:\n"+
+          (d.jumlah||bukti.list.length)+" buku\nTotal nilai: "+
+          rupiah(d.total_nilai||bukti.total)+
+          "\n\nUnduh PDF-nya di sini:\n"+
           d.url_unduh+"\n\nTerima kasih.";
         var berkas=null;
         try{
@@ -1739,7 +1744,7 @@
   function hitungPos(){
     var sub=posKeranjang.reduce(function(j,x){
       return j+(Number(x.harga)||0)*x.jumlah;},0);
-    var persen=Math.max(0,Math.min(100,
+    var persen=Math.max(0,Math.min(peranSaya==="admin"?50:15,
       Number(document.getElementById("pos-diskon").value)||0));
     var diskon=Math.round(sub*persen/100);
     var total=sub-diskon;
@@ -1859,7 +1864,8 @@
           '<div class="meta-ringkas">'+
           "Subtotal "+rupiah(t.subtotal||0)+
           ((t.diskon_persen||0)>0
-            ?" · Diskon "+t.diskon_persen+"% −"+
+            ?" · Diskon "+t.diskon_persen+"%"+
+             (t.alasan_diskon?" ("+aman(t.alasan_diskon)+")":"")+" −"+
              rupiah(t.diskon_rupiah||0):"")+
           " · Total "+rupiah(t.total||0)+"<br>"+
           aman(t.metode_bayar||"")+
@@ -2146,7 +2152,9 @@
       acara:document.getElementById("pos-acara").value,
       pembeli:document.getElementById("pos-pembeli").value,
       whatsapp:document.getElementById("pos-wa").value,
-      diskon_persen:h.persen,metode_bayar:metode,
+      diskon_persen:h.persen,
+      alasan_diskon:document.getElementById("pos-alasan-diskon").value,
+      metode_bayar:metode,
       uang_diterima:h.uang,
       items:posKeranjang.map(function(x){
         return {id:x.id,isbn:x.isbn,judul:x.judul,penulis:x.penulis,
@@ -2182,7 +2190,7 @@
       popupSimpan(false,"Belum ada transaksi POS untuk diunduh.");return;}
     var baris=[["No Transaksi","Waktu","Sales","Acara","Pembeli",
       "WhatsApp","Rincian","Jumlah Buku","Subtotal","Diskon %",
-      "Diskon Rp","Total","Metode Bayar","Uang Diterima","Kembalian",
+      "Diskon Rp","Alasan Diskon","Total","Metode Bayar","Uang Diterima","Kembalian",
       "Status"]];
     tampil.forEach(function(t){
       baris.push([t.no_transaksi,t.waktu,t.sales_nama||t.username,
@@ -2191,6 +2199,7 @@
           return r.jumlah+" x "+r.judul+" ("+rupiah(r.harga)+")";
         }).join("; "),
         t.jumlah_buku,t.subtotal,t.diskon_persen,t.diskon_rupiah,
+        t.alasan_diskon||"",
         t.total,t.metode_bayar,t.uang_diterima,t.kembalian,t.status]);});
     var html="<table>"+baris.map(function(r,i){
       return "<tr>"+r.map(function(sel){
@@ -2526,12 +2535,15 @@
     var berlaku=document.getElementById("promo-berlaku").value;
     if(!nama){popupSimpan(false,"Nama promo wajib diisi");return;}
     if(!diskon){popupSimpan(false,"Diskon pembeli wajib diisi");return;}
+    var alasanPromo=document.getElementById("promo-alasan-diskon").value.trim();
+    if(!alasanPromo){popupSimpan(false,"Alasan diskon wajib diisi");return;}
     if(!promoTerpilih.length){
       popupSimpan(false,"Pilih minimal satu buku dulu");return;}
     var btn=this;btn.disabled=true;btn.textContent="Membuat link…";
     apiToko("promo_simpan",{token:token,
       username:peranSaya==="admin"?promoTarget:undefined,
-      nama_promo:nama,diskon_persen:diskon,berlaku_sampai:berlaku,
+      nama_promo:nama,diskon_persen:diskon,alasan_diskon:alasanPromo,
+      berlaku_sampai:berlaku,
       produk_ids:promoTerpilih.map(function(b){return b.id;})})
     .then(simpanToken).then(function(d){
       popupSimpan(true,"Link promo berhasil dibuat");
@@ -2803,8 +2815,7 @@
       el.innerHTML="<p>Belum ada absensi pada periode ini.</p>";return;
     }
     el.innerHTML=list.map(function(a){
-      var thumb=a.file_id?"https://drive.google.com/thumbnail?id="+
-        encodeURIComponent(a.file_id)+"&sz=w160":"";
+      var thumb="";
       /* Ringkas seperti SPR: satu baris ke samping, detail terlipat,
          klik baris untuk membuka keterangan dan tombol. */
       return '<details class="baris-sample-ringkas" '+
@@ -2824,12 +2835,27 @@
         (a.alamat?aman(a.alamat)+"<br>":"")+
         "Kode: "+aman(a.kode_foto)+"</small>"+
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+
-        (a.url?'<a class="tombol" href="'+aman(a.url)+
-          '" target="_blank" rel="noopener">Lihat Foto</a>':"")+
+        '<button class="tombol" type="button" data-lihat-absensi="'+
+        aman(a.kode_foto)+'">Lihat Foto</button>'+
         '<button class="tombol tombol-hapus" type="button" '+
         'data-hapus-absensi="'+aman(a.kode_foto)+'">Hapus</button>'+
         "</div></div></details>";
     }).join("");
+    el.querySelectorAll("[data-lihat-absensi]").forEach(function(b){
+      b.onclick=function(){
+        b.disabled=true;b.textContent="Memuat foto…";
+        apiToko("absensi_foto",{token:token,
+          kode_foto:b.dataset.lihatAbsensi}).then(simpanToken)
+        .then(function(d){
+          var w=window.open("","_blank");
+          if(w){w.document.write('<title>Foto Absensi</title>'+
+            '<img src="'+d.foto_base64+'" style="max-width:100%">');
+            w.document.close();}
+          else popupSimpan(false,"Popup diblokir browser.");
+        }).catch(function(e){popupSimpan(false,e.message);})
+        .then(function(){b.disabled=false;b.textContent="Lihat Foto";});
+      };
+    });
     el.querySelectorAll("[data-hapus-absensi]").forEach(function(b){
       b.onclick=function(){
         if(!confirm("Hapus data absensi ini? Foto di Drive ikut dihapus."))
@@ -3094,9 +3120,7 @@
       "<strong>Absensi tersimpan di Drive</strong>"+
       "<span>Tinggal kirim fotonya ke WhatsApp</span>"+
       '<button class="tombol tombol-besar" id="btn-bagikan-wa-absensi" type="button" style="background:#25d366;color:#fff;border-color:#1da851">Kirim Foto ke WhatsApp</button>'+
-      (urlDrive?'<a class="tombol tombol-besar" href="https://wa.me/?text='+
-        encodeURIComponent("Foto absensi: "+urlDrive)+
-        '" target="_blank" rel="noopener">Kirim Link Drive ke WhatsApp</a>':"")+
+      ""+
       '<button class="tombol tombol-besar" id="btn-tutup-wa-absensi" type="button">✕ Tutup</button></div>';
     ov.style.cssText="position:fixed;inset:0;z-index:1000;"+
       "background:rgba(20,16,4,.72);display:flex;"+
@@ -3108,7 +3132,7 @@
       bagikanFotoAbsensiWa(berkas).then(function(){ov.remove();})
       .catch(function(){
         popupSimpan(false,"Bagikan foto tidak didukung di browser ini, "+
-          "pakai tombol Kirim Link Drive.");
+          "unduh fotonya dari galeri lalu kirim manual.");
       });
     };
   }
@@ -3154,8 +3178,7 @@
           btn.textContent=labelAwal;
           if(kirimWa){
             bagikanFotoAbsensiWa(berkas).catch(function(){
-              tampilTombolWaAbsensi(berkas,
-                d.absensi&&d.absensi.url);
+              tampilTombolWaAbsensi(berkas,null);
             });
           }
         }).catch(function(e){
@@ -3177,7 +3200,7 @@
       popupSimpan(false,"Belum ada data absensi untuk diunduh");return;
     }
     var kepala=["No","Tanggal","Jam","Sales","Jenis","Keterangan",
-      "Alamat","Latitude","Longitude","Kode Foto","Link Foto"];
+      "Alamat","Latitude","Longitude","Kode Foto"];
     var isi='<html xmlns:x="urn:schemas-microsoft-com:office:excel">'+
       '<head><meta charset="utf-8"></head><body>'+
       '<table border="1"><tr>'+
@@ -3186,7 +3209,7 @@
         var w=String(a.waktu||"");
         return "<tr>"+[i+1,w.slice(0,10),w.slice(11,19),
           a.sales_nama||namaSalesAbsensi(a.username),a.jenis,
-          a.keterangan,a.alamat,a.latitude,a.longitude,a.kode_foto,a.url]
+          a.keterangan,a.alamat,a.latitude,a.longitude,a.kode_foto]
           .map(selExcel).join("")+"</tr>";
       }).join("")+"</table></body></html>";
     var blob=new Blob(["\ufeff"+isi],
