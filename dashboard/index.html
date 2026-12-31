@@ -35,6 +35,64 @@
     <div id="daftar-pesanan">Memuat…</div>
     </div></div></div>
   </section>
+  <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-pos">
+    <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-pos" aria-expanded="false" aria-controls="panel-pos">
+      <span class="judul-bab">POS Pameran</span>
+      <span class="ringkasan-bab" id="ringkasan-bab-pos">…</span>
+      <span class="panah-bab" aria-hidden="true"></span></button></h2>
+    <div class="panel-bab" id="panel-pos" role="region" aria-labelledby="kepala-pos" aria-hidden="true" inert>
+    <div class="panel-bab-dalam"><div class="panel-bab-isi">
+    <p><small>Kasir acara pameran: scan barcode ISBN buku, periksa datanya,
+    masukkan keranjang, lalu simpan transaksi dan buat struk PDF.</small></p>
+    <div id="pilih-sales-pos"></div>
+    <div class="kisi-form">
+      <label>Nama acara pameran
+        <input id="pos-acara" placeholder="mis. Pameran Buku Bandung 2026"></label>
+      <label>Diskon pameran (%)
+        <input id="pos-diskon" type="number" min="0" max="100" value="0"></label>
+    </div>
+    <p><button class="tombol tombol-utama tombol-besar" id="btn-scan-pos" type="button">📷 Scan Barcode Buku</button></p>
+    <div class="alat-cari">
+      <input id="cari-pos" placeholder="atau ketik ISBN / judul / penulis buku">
+    </div>
+    <div id="indikator-pos"></div>
+    <div id="hasil-cari-pos"></div>
+    <details style="margin-top:12px">
+      <summary style="font-weight:800;cursor:pointer">Buku belum ada di katalog? Input manual</summary>
+      <form id="form-manual-pos" class="kisi-form" style="margin-top:10px">
+        <label>Judul buku <input name="judul" required></label>
+        <label>Penulis <input name="penulis"></label>
+        <label>ISBN <input name="isbn"></label>
+        <label>Harga (Rp) <input name="harga" type="number" min="1" required></label>
+        <p><button class="tombol" type="submit">Tambah Manual ke Keranjang</button></p>
+      </form>
+    </details>
+    <h3 style="margin-top:24px">Keranjang POS</h3>
+    <div id="keranjang-pos"></div>
+    <div class="kisi-form">
+      <label>Nama pembeli (opsional) <input id="pos-pembeli"></label>
+      <label>WhatsApp pembeli (opsional) <input id="pos-wa" inputmode="tel"></label>
+      <label>Pembayaran
+        <select id="pos-metode">
+          <option>Tunai</option><option>QRIS</option>
+          <option>Transfer</option><option>Kartu Debit</option>
+        </select></label>
+      <label>Uang diterima (Rp, untuk tunai)
+        <input id="pos-uang" type="number" min="0"></label>
+    </div>
+    <div class="ringkasan-filter" id="ringkasan-pos"></div>
+    <p><button class="tombol tombol-utama tombol-besar" id="btn-simpan-pos" type="button">Simpan Transaksi &amp; Buat Struk</button></p>
+    <div id="struk-pos"></div>
+    <h3 style="margin-top:26px">Transaksi POS</h3>
+    <div class="filter-periode" id="filter-pos" role="group" aria-label="Filter transaksi POS">
+      <button type="button" class="chip-periode aktif" data-pos-periode="hari">Hari Ini</button>
+      <button type="button" class="chip-periode" data-pos-periode="semua">Semua</button>
+    </div>
+    <div id="ringkasan-transaksi-pos"></div>
+    <p><button class="tombol" id="btn-excel-pos" type="button">⬇ Unduh Excel Transaksi POS</button></p>
+    <div id="daftar-pos">Memuat…</div>
+    </div></div></div>
+  </section>
   <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-karya">
     <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-karya" aria-expanded="false" aria-controls="panel-karya">
       <span class="judul-bab">Buku Hasil Karya Saya</span>
@@ -299,9 +357,10 @@
       statusPilihan=d.status_pesanan||["Belum bayar","Sudah bayar","Dikirim","Selesai","Batal"];
       var s=window.KONFIG_TOKO.sales.filter(function(x){
         return x.slug===d.username;})[0];
-      peranSaya=d.peran||"";
+      peranSaya=d.peran||"";usernameSaya=d.username||"";
       var gudang=peranSaya==="admin_gudang";
       document.getElementById("bagian-pesanan").hidden=gudang;
+      document.getElementById("bagian-pos").hidden=gudang;
       document.getElementById("bagian-karya").hidden=gudang;
       document.getElementById("bagian-profil").hidden=gudang;
       document.getElementById("bagian-akun-gudang").hidden=
@@ -329,6 +388,7 @@
         "</p></div></section>";
       if(!gudang&&!muat.karyaDimuat){muat.karyaDimuat=true;muatKarya();}
       if(!muat.sampleDimuat){muat.sampleDimuat=true;muatSample();}
+      if(!gudang&&!muat.posDimuat){muat.posDimuat=true;muatPos();}
       var p=d.profil||{},f=document.getElementById("form-profil");
       ["nama","wa","email","wilayah","biografi","foto_url"].forEach(function(k){
         if(f.elements[k])f.elements[k].value=p[k]||"";});
@@ -1202,6 +1262,354 @@
       o.start();o.stop(ctx.currentTime+.24);
     }catch(e){}
   }
+  /* ================= POS Pameran ================= */
+  var posTarget="",posSales=[],posKeranjang=[],posTransaksi=[];
+  var posPeriode="hari",posTimer=null,posCariTerakhir="",modeScan="sample";
+  var usernameSaya="";
+  function wajibSalesPos(){
+    if(peranSaya==="admin"&&!posTarget){
+      popupSimpan(false,"Pilih sales dulu untuk POS pameran.");
+      bukaBab("bagian-pos");return false;
+    }
+    return true;
+  }
+  function namaSalesPos(slug){
+    return (posSales.filter(function(s){return s.slug===slug;})[0]||{}).nama||
+      slug||"";
+  }
+  function hitungPos(){
+    var sub=posKeranjang.reduce(function(j,x){
+      return j+(Number(x.harga)||0)*x.jumlah;},0);
+    var persen=Math.max(0,Math.min(100,
+      Number(document.getElementById("pos-diskon").value)||0));
+    var diskon=Math.round(sub*persen/100);
+    var total=sub-diskon;
+    var uang=Number(document.getElementById("pos-uang").value)||0;
+    return {subtotal:sub,persen:persen,diskon:diskon,total:total,
+      uang:uang,kembali:uang-total,
+      buku:posKeranjang.reduce(function(j,x){return j+x.jumlah;},0)};
+  }
+  function gambarKeranjangPos(){
+    var el=document.getElementById("keranjang-pos");
+    el.innerHTML=posKeranjang.length?
+      '<div class="daftar-sample-ringkas">'+posKeranjang.map(function(b,i){
+        return '<div class="baris-sample-ringkas">'+
+          '<div class="sampul-ringkas">'+sampulKecil(b)+"</div>"+
+          '<div class="isi-ringkas"><div class="judul-ringkas">'+
+          aman(b.judul||"-")+
+          (b.manual?' <span class="label-status label-manual">Manual</span>':"")+
+          '</div><div class="meta-ringkas">'+
+          (b.penulis?aman(b.penulis)+"<br>":"")+
+          "ISBN "+aman(b.isbn||"-")+" · "+rupiah(b.harga||0)+"</div>"+
+          '<div class="aksi-ringkas">'+
+          '<button class="tombol" data-pos-kurang="'+i+'" type="button">−</button>'+
+          '<button class="tombol" type="button" disabled>'+b.jumlah+"</button>"+
+          '<button class="tombol" data-pos-tambah="'+i+'" type="button">+</button>'+
+          '<button class="tombol" data-pos-hapus="'+i+'" type="button">Hapus</button>'+
+          "</div></div>"+
+          '<div style="font-weight:900;white-space:nowrap">'+
+          rupiah((b.harga||0)*b.jumlah)+"</div></div>";
+      }).join("")+"</div>"
+      :"<p class='kosong-ringkas'>Keranjang kosong. Scan buku pertama.</p>";
+    el.querySelectorAll("[data-pos-kurang]").forEach(function(btn){
+      btn.onclick=function(){var i=Number(btn.dataset.posKurang);
+        posKeranjang[i].jumlah--;
+        if(posKeranjang[i].jumlah<1)posKeranjang.splice(i,1);
+        gambarKeranjangPos();};});
+    el.querySelectorAll("[data-pos-tambah]").forEach(function(btn){
+      btn.onclick=function(){
+        posKeranjang[Number(btn.dataset.posTambah)].jumlah++;
+        gambarKeranjangPos();};});
+    el.querySelectorAll("[data-pos-hapus]").forEach(function(btn){
+      btn.onclick=function(){
+        posKeranjang.splice(Number(btn.dataset.posHapus),1);
+        gambarKeranjangPos();};});
+    var h=hitungPos();
+    document.getElementById("ringkasan-pos").innerHTML=
+      "<span><strong>"+h.buku+"</strong> buku</span>"+
+      "<span>Subtotal <strong>"+rupiah(h.subtotal)+"</strong></span>"+
+      "<span>Diskon <strong>−"+rupiah(h.diskon)+"</strong></span>"+
+      "<span>Total <strong>"+rupiah(h.total)+"</strong></span>"+
+      (document.getElementById("pos-metode").value==="Tunai"&&h.uang
+        ?"<span>Kembalian <strong>"+rupiah(Math.max(h.kembali,0))+
+         "</strong></span>":"");
+  }
+  function tambahKeranjangPos(b,jumlah){
+    var kunci=String(b.id||b.produk_id||"")+"|"+
+      String(b.isbn||"").replace(/[^0-9Xx]/g,"")+"|"+(b.judul||"");
+    var ada=posKeranjang.filter(function(x){return x._kunci===kunci;})[0];
+    if(ada)ada.jumlah+=jumlah||1;
+    else posKeranjang.push({_kunci:kunci,id:b.id||b.produk_id||"",
+      judul:b.judul||"",penulis:b.penulis||"",isbn:b.isbn||"",
+      harga:Number(b.harga)||0,foto:b.foto||"",manual:!!b.manual,
+      jumlah:jumlah||1});
+    gambarKeranjangPos();
+  }
+  function gambarTransaksiPos(){
+    var hariIni=tanggalHariIniSample();
+    var tampil=posTransaksi.filter(function(t){
+      return posPeriode==="semua"||
+        String(t.waktu||"").slice(0,10)===hariIni;});
+    var aktif=tampil.filter(function(t){return t.status!=="Batal";});
+    var omzet=aktif.reduce(function(j,t){return j+(t.total||0);},0);
+    var buku=aktif.reduce(function(j,t){return j+(t.jumlah_buku||0);},0);
+    document.getElementById("ringkasan-transaksi-pos").innerHTML=
+      '<div class="ringkasan-filter"><span><strong>'+aktif.length+
+      "</strong> transaksi</span><span><strong>"+buku+
+      "</strong> buku</span><span>Omzet <strong>"+rupiah(omzet)+
+      "</strong></span></div>";
+    var el=document.getElementById("daftar-pos");
+    el.innerHTML=tampil.length?
+      '<div class="daftar-sample-ringkas">'+tampil.map(function(t,i){
+        var rincian=(t.rincian||[]).map(function(r){
+          return r.jumlah+" × "+aman(r.judul);}).join("<br>");
+        return '<div class="baris-sample-ringkas"><div class="isi-ringkas">'+
+          '<div class="judul-ringkas">'+aman(t.no_transaksi)+" · "+
+          rupiah(t.total||0)+
+          (t.status==="Batal"
+            ?' <span class="label-status label-manual">Batal</span>':"")+
+          '</div><div class="meta-ringkas">'+aman(t.waktu||"")+" · "+
+          aman(t.sales_nama||t.username||"")+
+          (t.acara?" · "+aman(t.acara):"")+"<br>"+rincian+"<br>"+
+          aman(t.metode_bayar||"")+
+          (t.pembeli?" · Pembeli: "+aman(t.pembeli):"")+"</div>"+
+          '<div class="aksi-ringkas">'+
+          '<button class="tombol" data-pos-struk="'+i+'" type="button">Struk PDF</button>'+
+          (t.status!=="Batal"
+            ?'<button class="tombol" data-pos-batal="'+i+'" type="button">Batalkan</button>':"")+
+          "</div></div></div>";
+      }).join("")+"</div>"
+      :"<p class='kosong-ringkas'>Belum ada transaksi POS pada periode ini.</p>";
+    el.querySelectorAll("[data-pos-struk]").forEach(function(btn){
+      btn.onclick=function(){buatStrukPos(tampil[Number(btn.dataset.posStruk)]);};});
+    el.querySelectorAll("[data-pos-batal]").forEach(function(btn){
+      btn.onclick=function(){
+        var t=tampil[Number(btn.dataset.posBatal)];
+        if(!confirm("Batalkan transaksi "+t.no_transaksi+"?"))return;
+        apiToko("pos_batal",{token:token,no_transaksi:t.no_transaksi})
+          .then(simpanToken).then(function(d){
+            popupSimpan(true,d.pesan);muatPos();})
+          .catch(function(e){popupSimpan(false,e.message);});};});
+    return tampil;
+  }
+  function muatPos(){
+    if(peranSaya==="admin_gudang")return;
+    apiToko("pos_daftar",{token:token,
+      username:peranSaya==="admin"?(posTarget||undefined):undefined})
+      .then(simpanToken).then(function(d){
+        posTransaksi=d.transaksi||[];
+        if((d.sales||[]).length&&!posSales.length){
+          posSales=d.sales;
+          document.getElementById("pilih-sales-pos").innerHTML=
+            '<label>Pilih Sales <select id="sales-pos">'+
+            '<option value="">Semua Sales (lihat transaksi)</option>'+
+            posSales.map(function(s){
+              return '<option value="'+aman(s.slug)+'">'+
+                aman(s.nama||s.slug)+"</option>";}).join("")+
+            "</select></label>"+
+            "<p><small>Untuk scan dan simpan transaksi, pilih satu sales dulu.</small></p>";
+          document.getElementById("sales-pos").onchange=function(){
+            posTarget=this.value;muatPos();};
+        }
+        var rh=d.ringkasan_hari_ini||{};
+        ringkasanBab("pos",(rh.transaksi||0)+" transaksi hari ini · "+
+          rupiah(rh.omzet||0));
+        gambarTransaksiPos();
+      }).catch(function(e){
+        document.getElementById("daftar-pos").textContent=e.message;});
+  }
+  function cariPos(kata){
+    kata=String(kata||"").trim();posCariTerakhir=kata;
+    var ind=document.getElementById("indikator-pos");
+    if(!kata){document.getElementById("hasil-cari-pos").innerHTML="";
+      ind.textContent="";return;}
+    if(!wajibSalesPos())return;
+    ind.innerHTML='<span class="putar"></span> Mencari buku…';
+    var isbnBersih=kata.replace(/[^0-9Xx]/g,"");
+    var janji=(isbnBersih.length===13||isbnBersih.length===10)
+      ?apiToko("cari_sample_isbn",{token:token,username:posTarget,
+          isbn:isbnBersih}).then(function(d){return {hasil:[d.buku]};})
+      :apiToko("cari_sample",{token:token,username:posTarget,cari:kata});
+    janji.then(simpanToken).then(function(d){
+      if(posCariTerakhir!==kata)return;
+      ind.textContent=(d.hasil||[]).length+" buku ditemukan";
+      var el=document.getElementById("hasil-cari-pos");
+      el.innerHTML=(d.hasil||[]).length?
+        '<div class="daftar-sample-ringkas">'+d.hasil.map(function(b,i){
+          return '<div class="baris-sample-ringkas">'+
+            '<div class="sampul-ringkas">'+sampulKecil(b)+"</div>"+
+            '<div class="isi-ringkas"><div class="judul-ringkas">'+
+            aman(b.judul||"-")+'</div><div class="meta-ringkas">'+
+            aman(b.penulis||"")+"<br>ISBN "+aman(b.isbn||"-")+" · "+
+            rupiah(b.harga||0)+'</div><div class="aksi-ringkas">'+
+            '<button class="tombol tombol-utama" data-pos-pilih="'+i+
+            '" type="button">Tambah ke Keranjang</button></div></div></div>';
+        }).join("")+"</div>"
+        :"<p>Tidak ketemu di katalog. Coba kata lain, atau input manual.</p>";
+      el.querySelectorAll("[data-pos-pilih]").forEach(function(btn){
+        btn.onclick=function(){
+          tambahKeranjangPos(d.hasil[Number(btn.dataset.posPilih)],1);
+          popupSimpan(true,"Buku masuk keranjang POS");};});
+    }).catch(function(e){ind.textContent="";
+      document.getElementById("hasil-cari-pos").innerHTML=
+        "<p>"+aman(e.message)+"</p>";});
+  }
+  function buatStrukPos(t){
+    var rincian=(t.rincian||[]).map(function(r){
+      return "<div class='judul'>"+aman(r.judul)+"</div>"+
+        (r.isbn?"<div class='baris'><span>"+aman(r.isbn)+"</span></div>":"")+
+        "<div class='baris'><span>"+r.jumlah+" × "+rupiah(r.harga)+
+        "</span><span>"+rupiah(r.subtotal||r.harga*r.jumlah)+"</span></div>";
+    }).join("");
+    var html="<!doctype html><html lang='id'><head><meta charset='utf-8'>"+
+      "<meta name='viewport' content='width=device-width,initial-scale=1'>"+
+      "<title>Struk "+aman(t.no_transaksi)+"</title><style>"+
+      "@page{size:80mm auto;margin:4mm}"+
+      "body{font-family:'Courier New',monospace;color:#111;width:72mm;"+
+      "margin:0 auto;padding:8px 2px;font-size:12.5px}"+
+      ".tengah{text-align:center}.nama{font-size:17px;font-weight:900;"+
+      "letter-spacing:1px}.garis{border-top:1px dashed #555;margin:9px 0}"+
+      ".baris{display:flex;justify-content:space-between;gap:10px;"+
+      "line-height:1.55}.judul{font-weight:700;line-height:1.45;margin-top:7px}"+
+      ".total{font-size:16px;font-weight:900}"+
+      ".barcode{text-align:center;font-size:26px;letter-spacing:4px}"+
+      "</style></head><body>"+
+      "<div class='tengah'><div class='nama'>RAJAGRAFINDO PERSADA</div>"+
+      "Penerbit &amp; Percetakan Buku<br>"+
+      aman(t.acara||"Pameran Buku — Booth Rajagrafindo")+"<br>"+
+      "Bandung, Jawa Barat</div><div class='garis'></div>"+
+      "<div>No. Transaksi : "+aman(t.no_transaksi)+"<br>"+
+      "Tanggal : "+aman(t.waktu||"")+"<br>"+
+      "Sales : "+aman(t.sales_nama||t.username||"")+
+      (t.pembeli?"<br>Pembeli : "+aman(t.pembeli):"")+"</div>"+
+      "<div class='garis'></div>"+rincian+"<div class='garis'></div>"+
+      "<div class='baris'><span>Subtotal ("+(t.jumlah_buku||0)+
+      " buku)</span><span>"+rupiah(t.subtotal||0)+"</span></div>"+
+      "<div class='baris'><span>Diskon pameran "+
+      (t.diskon_persen||0)+"%</span><span>−"+
+      rupiah(t.diskon_rupiah||0)+"</span></div>"+
+      "<div class='baris total'><span>TOTAL</span><span>"+
+      rupiah(t.total||0)+"</span></div>"+
+      "<div class='baris'><span>"+aman(t.metode_bayar||"Tunai")+
+      "</span><span>"+rupiah(t.uang_diterima||t.total||0)+"</span></div>"+
+      ((t.kembalian||0)>0
+        ?"<div class='baris'><span>Kembalian</span><span>"+
+         rupiah(t.kembalian)+"</span></div>":"")+
+      "<div class='garis'></div><div class='tengah'>"+
+      "Terima kasih sudah berbelanja.<br><b>Ilmu asli, buku asli.</b><br>"+
+      "Simpan struk ini sebagai bukti pembelian."+
+      "<div class='barcode'>||||| || ||||| | ||||</div>"+
+      aman(t.no_transaksi)+"</div>"+
+      "<script>window.onload=function(){setTimeout(function(){"+
+      "window.print();},350);};<\/script></body></html>";
+    var jendela=window.open("","_blank");
+    if(!jendela){
+      popupSimpan(false,"Popup struk diblokir browser. Izinkan popup lalu coba lagi.");
+      return;
+    }
+    jendela.document.write(html);jendela.document.close();
+  }
+  document.getElementById("btn-scan-pos").onclick=function(){
+    if(!wajibSalesPos())return;
+    mulaiScan("pos");};
+  document.getElementById("cari-pos").addEventListener("input",function(){
+    var kata=this.value;clearTimeout(posTimer);
+    posTimer=setTimeout(function(){cariPos(kata);},350);});
+  document.getElementById("form-manual-pos").onsubmit=function(e){
+    e.preventDefault();
+    var f=new FormData(e.target);
+    tambahKeranjangPos({judul:f.get("judul"),penulis:f.get("penulis"),
+      isbn:f.get("isbn"),harga:Number(f.get("harga"))||0,manual:true},1);
+    e.target.reset();
+    popupSimpan(true,"Buku manual masuk keranjang POS");};
+  ["pos-diskon","pos-uang","pos-metode"].forEach(function(id){
+    document.getElementById(id).addEventListener("input",
+      gambarKeranjangPos);
+    document.getElementById(id).addEventListener("change",
+      gambarKeranjangPos);});
+  document.getElementById("filter-pos").addEventListener("click",
+    function(e){
+      var btn=e.target.closest("[data-pos-periode]");
+      if(!btn)return;
+      document.querySelectorAll("[data-pos-periode]").forEach(function(c){
+        c.classList.toggle("aktif",c===btn);});
+      posPeriode=btn.dataset.posPeriode;
+      gambarTransaksiPos();});
+  document.getElementById("btn-simpan-pos").onclick=function(){
+    if(!wajibSalesPos())return;
+    if(!posKeranjang.length){
+      popupSimpan(false,"Keranjang POS masih kosong.");return;}
+    var h=hitungPos();
+    var metode=document.getElementById("pos-metode").value;
+    if(metode==="Tunai"&&h.uang&&h.uang<h.total){
+      popupSimpan(false,"Uang diterima kurang dari total belanja.");return;}
+    var btn=this;btn.disabled=true;btn.textContent="Menyimpan…";
+    apiToko("pos_simpan",{token:token,
+      username:peranSaya==="admin"?posTarget:undefined,
+      acara:document.getElementById("pos-acara").value,
+      pembeli:document.getElementById("pos-pembeli").value,
+      whatsapp:document.getElementById("pos-wa").value,
+      diskon_persen:h.persen,metode_bayar:metode,
+      uang_diterima:h.uang,
+      items:posKeranjang.map(function(x){
+        return {id:x.id,isbn:x.isbn,judul:x.judul,penulis:x.penulis,
+          harga:x.harga,jumlah:x.jumlah};})})
+      .then(simpanToken).then(function(d){
+        popupSimpan(true,"Transaksi "+d.transaksi.no_transaksi+" tersimpan");
+        posKeranjang=[];gambarKeranjangPos();
+        document.getElementById("pos-pembeli").value="";
+        document.getElementById("pos-wa").value="";
+        document.getElementById("pos-uang").value="";
+        var wa=String(d.transaksi.whatsapp||"").replace(/[^0-9]/g,"");
+        if(wa.indexOf("0")===0)wa="62"+wa.slice(1);
+        document.getElementById("struk-pos").innerHTML=
+          '<div class="kotak-scan"><p><strong>✓ Transaksi '+
+          aman(d.transaksi.no_transaksi)+" tersimpan — "+
+          rupiah(d.transaksi.total)+'</strong></p>'+
+          '<p class="baris" style="flex-wrap:wrap">'+
+          '<button class="tombol tombol-utama" id="btn-struk-pos" type="button">📄 Struk PDF / Cetak</button>'+
+          (wa?'<a class="tombol" target="_blank" rel="noopener" href="https://wa.me/'+
+            wa+"?text="+encodeURIComponent(
+              "Terima kasih sudah berbelanja di Rajagrafindo Persada. "+
+              "No. transaksi "+d.transaksi.no_transaksi+", total "+
+              rupiah(d.transaksi.total)+". Ilmu asli, buku asli.")+
+            '">Kirim ke WhatsApp</a>':"")+
+          "</p></div>";
+        document.getElementById("btn-struk-pos").onclick=function(){
+          buatStrukPos(d.transaksi);};
+        muatPos();
+      }).catch(function(e){
+        popupSimpan(false,"Gagal menyimpan POS: "+e.message);})
+      .finally(function(){btn.disabled=false;
+        btn.textContent="Simpan Transaksi & Buat Struk";});};
+  document.getElementById("btn-excel-pos").onclick=function(){
+    var tampil=gambarTransaksiPos();
+    if(!tampil.length){
+      popupSimpan(false,"Belum ada transaksi POS untuk diunduh.");return;}
+    var baris=[["No Transaksi","Waktu","Sales","Acara","Pembeli",
+      "WhatsApp","Rincian","Jumlah Buku","Subtotal","Diskon %",
+      "Diskon Rp","Total","Metode Bayar","Uang Diterima","Kembalian",
+      "Status"]];
+    tampil.forEach(function(t){
+      baris.push([t.no_transaksi,t.waktu,t.sales_nama||t.username,
+        t.acara||"",t.pembeli||"",t.whatsapp||"",
+        (t.rincian||[]).map(function(r){
+          return r.jumlah+" x "+r.judul+" ("+rupiah(r.harga)+")";
+        }).join("; "),
+        t.jumlah_buku,t.subtotal,t.diskon_persen,t.diskon_rupiah,
+        t.total,t.metode_bayar,t.uang_diterima,t.kembalian,t.status]);});
+    var html="<table>"+baris.map(function(r,i){
+      return "<tr>"+r.map(function(sel){
+        return (i?"<td>":"<th>")+aman(sel)+(i?"</td>":"</th>");
+      }).join("")+"</tr>";}).join("")+"</table>";
+    var blob=new Blob(["\ufeff"+html],
+      {type:"application/vnd.ms-excel"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="transaksi-pos-pameran.xls";a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);};
+  gambarKeranjangPos();
+
   function statusScan(teks){
     document.getElementById("status-scan-layar").textContent=teks;
     document.getElementById("status-scan").textContent=teks;
@@ -1241,14 +1649,14 @@
   }
   function pasangTombolPanelScan(){
     var lagi=document.getElementById("btn-scan-lagi");
-    if(lagi)lagi.onclick=function(){panelScan("");mulaiScan();};
+    if(lagi)lagi.onclick=function(){panelScan("");mulaiScan(modeScan);};
     var tutup=document.getElementById("btn-scan-tutup");
     if(tutup)tutup.onclick=berhentiScan;
     /* Batal: tanpa menyimpan, buku dibersihkan, layar scan tetap
        terbuka dan kamera jalan lagi siap scan berikutnya. */
     var batal=document.getElementById("btn-batal-scan");
     if(batal)batal.onclick=function(){
-      bukuScan=null;panelScan("");mulaiScan();};
+      bukuScan=null;panelScan("");mulaiScan(modeScan);};
   }
   function hasilScan(isbn){
     if(!sedangScan)return;
@@ -1260,9 +1668,34 @@
     statusScan("Barcode terbaca: "+isbn);
     panelScan('<p class="scan-mencari"><span class="putar"></span> '+
       "Mencari buku ISBN "+aman(isbn)+"…</p>");
-    apiToko("cari_sample_isbn",{token:token,username:sampleTarget,isbn:isbn})
+    apiToko("cari_sample_isbn",{token:token,
+      username:modeScan==="pos"?posTarget:sampleTarget,isbn:isbn})
       .then(simpanToken).then(function(d){
         bukuScan=d.buku;
+        if(modeScan==="pos"){
+          panelScan('<div class="buku-ketemu">'+sampulKecil(bukuScan)+
+            "<div><small>✓ Buku ditemukan</small><strong>"+
+            aman(bukuScan.judul||"-")+"</strong><span>"+
+            aman(bukuScan.penulis||"")+"<br>ISBN "+
+            aman(bukuScan.isbn||"-")+
+            (bukuScan.kategori&&bukuScan.kategori.length
+              ?"<br>"+aman([].concat(bukuScan.kategori).join(", ")):"")+
+            "<br>"+aman(bukuScan.status_buku||"Reguler")+
+            "</span><b>"+rupiah(bukuScan.harga||0)+"</b></div></div>"+
+            '<div class="scan-aksi">'+
+            '<button class="tombol tombol-utama tombol-besar" id="btn-pos-keranjang" type="button">🛒 Tambah ke Keranjang</button>'+
+            '<button class="tombol tombol-besar" id="btn-scan-lagi" type="button">📷 Scan Berikutnya</button>'+
+            tombolBatalScan()+
+            '<button class="tombol tombol-besar" id="btn-scan-tutup" type="button">✓ Selesai</button></div>');
+          pasangTombolPanelScan();
+          document.getElementById("btn-pos-keranjang").onclick=function(){
+            tambahKeranjangPos(bukuScan,1);
+            popupSimpan(true,"Buku masuk keranjang POS");
+            panelScan('<p class="scan-sukses">✓ '+aman(bukuScan.judul||"Buku")+
+              " masuk keranjang</p>"+tombolScanBerikutnya(true));
+            pasangTombolPanelScan();};
+          return;
+        }
         panelScan('<div class="buku-ketemu">'+sampulKecil(bukuScan)+
           "<div><small>✓ Buku ketemu</small><strong>"+
           aman(bukuScan.judul||"-")+"</strong><span>"+
@@ -1330,8 +1763,10 @@
       popupSimpan(false,"Pemindai gagal dimuat — pakai jalan lain di bawah");};
     document.head.appendChild(skrip);
   }
-  function mulaiScan(){
-    if(!wajibSalesSample())return;
+  function mulaiScan(mode){
+    modeScan=(mode==="pos")?"pos":"sample";
+    if(modeScan==="pos"){if(!wajibSalesPos())return;}
+    else if(!wajibSalesSample())return;
     sedangScan=true;bukuScan=null;
     document.getElementById("layar-scan").hidden=false;
     document.body.classList.add("sedang-scan");
@@ -1364,7 +1799,7 @@
         popupSimpan(false,"Kamera tidak bisa dibuka — pakai jalan lain di bawah");
       });
   }
-  document.getElementById("btn-scan").onclick=mulaiScan;
+  document.getElementById("btn-scan").onclick=function(){mulaiScan("sample");};
   document.getElementById("btn-stop-scan").onclick=berhentiScan;
   document.getElementById("btn-selesai-scan").onclick=berhentiScan;
   document.getElementById("btn-isbn-manual").onclick=function(){

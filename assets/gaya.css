@@ -719,6 +719,7 @@ padding:14px;background:#fffdf4}
   padding:10px 14px;font-size:15px;min-height:46px}
 .kosong-ringkas{text-align:center;color:var(--tinta-lembut);
   padding:24px 10px;font-size:16px}
+#keranjang-pos .aksi-ringkas .tombol{flex:1 1 56px;padding:10px 8px}
 .ringkasan-sample{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 6px}
 .ringkasan-sample>div{background:#fffdf4;border:1.5px solid var(--garis);
 border-radius:16px;padding:14px;text-align:center}
