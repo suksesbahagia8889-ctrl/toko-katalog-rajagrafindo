@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231d"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20261231e"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -379,7 +379,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231d"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231e"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -716,12 +716,25 @@
       'border-radius:8px;background:#faf3dd"></span>';
   }
   function barisBukuKarya(b,aksi,pilihHtml){
-    return "<tr>"+(pilihHtml!=null?"<td class='sel-pilih'>"+pilihHtml+"</td>":"")+
-      "<td>"+sampulKecil(b)+"</td><td><strong>"+aman(b.judul||"-")+
-      "</strong><br>"+aman(b.penulis||"")+(b.tahun?" · "+aman(b.tahun):"")+
-      "<br><small>ISBN "+aman(b.isbn||"-")+"</small>"+
+    /* Ringkas seperti SPR: satu baris ke samping, detail terlipat. */
+    return '<details class="baris-sample-ringkas" '+
+      'style="display:block;padding:8px 2px">'+
+      '<summary style="display:flex;gap:10px;align-items:center;'+
+      'cursor:pointer;list-style:none">'+
+      (pilihHtml!=null?pilihHtml:"")+
+      sampulKecil(b)+
+      '<span style="flex:1;min-width:0">'+
+      '<strong style="font-size:15px;line-height:1.35">'+
+      aman(b.judul||"-")+"</strong><br><small>"+
+      aman(b.penulis||"")+(b.tahun?" · "+aman(b.tahun):"")+
+      " · "+rupiah(b.harga||0)+"</small></span>"+
+      '<span aria-hidden="true">›</span></summary>'+
+      '<div style="margin:8px 0 2px 52px"><small>ISBN '+
+      aman(b.isbn||"-")+
       (b.hilang?'<br><em style="color:#b3261e">Tidak ada di katalog — periksa</em>':"")+
-      "</td><td>"+rupiah(b.harga||0)+"</td><td>"+aksi+"</td></tr>";
+      "</small>"+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+
+      aksi+"</div></div></details>";
   }
   var karyaTampil=[];
   function gambarKarya(list){
@@ -730,7 +743,6 @@
     document.getElementById("bilah-karya").hidden=!karyaTampil.length;
     var el=document.getElementById("daftar-karya");
     el.innerHTML=list.length?
-      "<table><tr><th>Pilih</th><th></th><th>Buku</th><th>Harga</th><th>Tindakan</th></tr>"+
       list.map(function(b,i){
         var id=aman(b.produk_id||b.id||""),isbn=aman(b.isbn||"");
         return barisBukuKarya(b,
@@ -743,9 +755,11 @@
           '">Hapus Tanda</button></div>',
           '<label class="kotak-pilih"><input type="checkbox" data-pilih-karya data-idx="'+i+
           '" aria-label="Pilih buku ini"></label>');
-      }).join("")+"</table>"
+      }).join("")
       :"<p>Belum ada buku hasil karya yang ditandai. Cari dari katalog di bawah, lalu klik + Hasil Karya.</p>";
     massalKarya.perbarui();
+    el.querySelectorAll("[data-pilih-karya]").forEach(function(kotak){
+      kotak.onclick=function(e){e.stopPropagation();};});
     el.querySelectorAll("[data-karya-naik]").forEach(function(btn){
       btn.onclick=function(){aksiKarya("pindah_karya",btn,{arah:"naik"},
         "Urutan hasil karya diperbarui");};});
@@ -773,14 +787,13 @@
   function gambarHasilCari(list){
     var el=document.getElementById("hasil-cari-karya");
     el.innerHTML=list.length?
-      "<table><tr><th></th><th>Buku</th><th>Harga</th><th>Tindakan</th></tr>"+
       list.map(function(b){
         return barisBukuKarya(b,b.sudah_ditandai?
           '<button class="tombol" disabled>✓ Sudah Hasil Karya</button>':
           '<button class="tombol tombol-utama" data-karya-tambah data-id="'+
           aman(b.id||b.produk_id||"")+'" data-isbn="'+aman(b.isbn||"")+
           '">+ Hasil Karya</button>');
-      }).join("")+"</table>"
+      }).join("")
       :"<p>Tidak ada buku yang cocok. Coba kata judul, penulis, atau ISBN lain.</p>";
     el.querySelectorAll("[data-karya-tambah]").forEach(function(btn){
       btn.onclick=function(){aksiKarya("tambah_karya",btn,{},
