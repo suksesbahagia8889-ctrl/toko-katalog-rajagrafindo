@@ -1399,7 +1399,7 @@
           rupiah(t.total||0)+
           (t.status==="Batal"
             ?' <span class="label-status label-manual">Batal</span>':"")+
-          '</div><div class="meta-ringkas">'+aman(t.waktu||"")+" · "+
+          '</div><div class="meta-ringkas">'+aman(tanggalCantikPos(t))+" · "+
           aman(t.sales_nama||t.username||"")+
           (t.acara?" · "+aman(t.acara):"")+"<br>"+rincian+"<br>"+
           "Subtotal "+rupiah(t.subtotal||0)+
@@ -1508,30 +1508,53 @@
     else if(n.indexOf("8")===0)n="62"+n;
     return n;
   }
+  function tanggalCantikPos(t){
+    var w=String(t.waktu||"");
+    var bulan=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep",
+      "Okt","Nov","Des"];
+    var m=w.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if(m)return Number(m[3])+" "+bulan[Number(m[2])-1]+" "+m[1]+", "+
+      m[4]+"."+m[5]+" WIB";
+    var d=new Date(w);
+    if(!isNaN(d)){
+      var jam=("0"+d.getHours()).slice(-2);
+      var menit=("0"+d.getMinutes()).slice(-2);
+      return d.getDate()+" "+bulan[d.getMonth()]+" "+d.getFullYear()+
+        ", "+jam+"."+menit+" WIB";
+    }
+    return w;
+  }
   function teksStrukWaPos(t){
-    var baris=["*RAJAGRAFINDO PERSADA*",
-      t.acara||"Pameran Buku — Booth Rajagrafindo","",
-      "No. Transaksi: "+t.no_transaksi,
-      "Tanggal: "+(t.waktu||""),
-      "Sales: "+(t.sales_nama||t.username||"")];
-    if(t.pembeli)baris.push("Pembeli: "+t.pembeli);
-    baris.push("");
-    (t.rincian||[]).forEach(function(r){
-      baris.push(r.judul);
-      if(r.isbn)baris.push(r.isbn);
-      baris.push(r.jumlah+" x "+rupiah(r.harga)+" = "+
-        rupiah(r.subtotal||r.harga*r.jumlah));
+    var garis="━━━━━━━━━━━━━━━";
+    var baris=[garis,
+      "*RAJAGRAFINDO PERSADA*",
+      "Penerbit & Percetakan Buku",
+      t.acara||"Pameran Buku — Booth Rajagrafindo",
+      garis,
+      "No. Transaksi : "+t.no_transaksi,
+      "Tanggal       : "+tanggalCantikPos(t),
+      "Sales         : "+(t.sales_nama||t.username||"")];
+    if(t.pembeli)baris.push("Pembeli       : "+t.pembeli);
+    baris.push(garis,"*RINCIAN BUKU*","");
+    (t.rincian||[]).forEach(function(r,i){
+      baris.push("*"+(i+1)+". "+r.judul+"*");
+      if(r.penulis)baris.push("   "+r.penulis);
+      if(r.isbn)baris.push("   ISBN "+r.isbn);
+      baris.push("   "+r.jumlah+" × "+rupiah(r.harga)+" = *"+
+        rupiah(r.subtotal||r.harga*r.jumlah)+"*","");
     });
-    baris.push("","Subtotal ("+(t.jumlah_buku||0)+" buku): "+
-      rupiah(t.subtotal||0),
-      "Diskon pameran "+(t.diskon_persen||0)+"%: −"+
-      rupiah(t.diskon_rupiah||0),
-      "*TOTAL: "+rupiah(t.total||0)+"*",
-      (t.metode_bayar||"Tunai")+": "+
+    baris.push(garis,
+      "Subtotal ("+(t.jumlah_buku||0)+" buku) : "+rupiah(t.subtotal||0));
+    if((t.diskon_persen||0)>0)
+      baris.push("Diskon pameran "+t.diskon_persen+"% : −"+
+        rupiah(t.diskon_rupiah||0));
+    baris.push("*TOTAL BAYAR : "+rupiah(t.total||0)+"*",
+      (t.metode_bayar||"Tunai")+" : "+
       rupiah(t.uang_diterima||t.total||0));
     if((t.kembalian||0)>0)
-      baris.push("Kembalian: "+rupiah(t.kembalian));
-    baris.push("","Terima kasih sudah berbelanja.",
+      baris.push("Kembalian : "+rupiah(t.kembalian));
+    baris.push(garis,
+      "Terima kasih sudah berbelanja.",
       "*Ilmu asli, buku asli.*",
       "Simpan pesan ini sebagai bukti pembelian.");
     return baris.join("\n");
@@ -1568,7 +1591,7 @@
       aman(t.acara||"Pameran Buku — Booth Rajagrafindo")+"<br>"+
       "Bandung, Jawa Barat</div><div class='struk-garis'></div>"+
       "<div>No. Transaksi : "+aman(t.no_transaksi)+"<br>"+
-      "Tanggal : "+aman(t.waktu||"")+"<br>"+
+      "Tanggal : "+aman(tanggalCantikPos(t))+"<br>"+
       "Sales : "+aman(t.sales_nama||t.username||"")+
       (t.pembeli?"<br>Pembeli : "+aman(t.pembeli):"")+"</div>"+
       "<div class='struk-garis'></div>"+rincian+
