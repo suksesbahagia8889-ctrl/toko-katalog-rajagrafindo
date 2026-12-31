@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231y">
+<link rel="stylesheet" href="../assets/gaya.css?v=20261231z">
 <style>
 .halaman-haki{font-size:15px}
 .halaman-haki h1{font-size:32px;margin:16px 0 6px}
@@ -15,6 +15,12 @@
   border:1.5px dashed #d9c27a;border-radius:14px;padding:12px;cursor:pointer}
 .dokumen-haki input{display:none}
 .dokumen-haki .nama-file{color:#8a6d1d;font-weight:700;font-size:13px}
+.sub-haki{border:1px solid #ead9a0;border-radius:16px;background:#fffdf4;
+  padding:14px;margin:14px 0}
+.kepala-sub{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.huruf-sub{width:34px;height:34px;border-radius:50%;background:#b98a16;
+  color:#fff;display:grid;place-items:center;font-weight:900;flex:none}
+.kepala-sub strong{font-size:17px}
 </style></head>
 <body class="halaman-haki" data-akar="../"><div id="menu"></div>
 <main class="bungkus bungkus-sempit">
@@ -26,17 +32,23 @@
 
   <section class="kartu" id="langkah-1">
     <h2>Langkah 1 · Data Pendaftar</h2><div class="garis-emas"></div>
-    <label>Jumlah penulis <select id="jumlah-penulis"><option value="1">1 penulis</option><option value="2">2 penulis</option><option value="3">3 penulis</option><option value="4">4 penulis</option><option value="5">5 penulis</option><option value="6">6 penulis</option><option value="7">7 penulis</option><option value="8">8 penulis</option><option value="9">9 penulis</option><option value="10">10 penulis</option><option value="11">11 penulis</option><option value="12">12 penulis</option><option value="13">13 penulis</option><option value="14">14 penulis</option><option value="15">15 penulis</option><option value="16">16 penulis</option><option value="17">17 penulis</option><option value="18">18 penulis</option><option value="19">19 penulis</option><option value="20">20 penulis</option><option value="21">21 penulis</option><option value="22">22 penulis</option><option value="23">23 penulis</option><option value="24">24 penulis</option><option value="25">25 penulis</option><option value="26">26 penulis</option><option value="27">27 penulis</option><option value="28">28 penulis</option><option value="29">29 penulis</option><option value="30">30 penulis</option><option value="31">31 penulis</option><option value="32">32 penulis</option><option value="33">33 penulis</option><option value="34">34 penulis</option><option value="35">35 penulis</option><option value="36">36 penulis</option><option value="37">37 penulis</option><option value="38">38 penulis</option><option value="39">39 penulis</option><option value="40">40 penulis</option><option value="41">41 penulis</option><option value="42">42 penulis</option><option value="43">43 penulis</option><option value="44">44 penulis</option><option value="45">45 penulis</option><option value="46">46 penulis</option><option value="47">47 penulis</option><option value="48">48 penulis</option><option value="49">49 penulis</option><option value="50">50 penulis</option></select></label>
+    <div class="sub-haki">
+      <div class="kepala-sub"><span class="huruf-sub">A</span><strong>Data Penulis</strong></div>
+    <label>Jumlah penulis <input id="jumlah-penulis" type="number" inputmode="numeric" min="1" max="50" value="1" placeholder="Isi jumlah penulis, maksimal 50"></label>
     <p><small>Penulis pertama data lengkap. Penulis lain cukup nama, NIK,
     dan alamat, tetapi semua wajib ikut tanda tangan surat pernyataan
     dan mengunggah KTP.</small></p>
     <div id="daftar-penulis"></div>
+    </div>
+    <div class="sub-haki">
+      <div class="kepala-sub"><span class="huruf-sub">B</span><strong>Data Karya, Institusi, dan Surat</strong></div>
     <label>Jenis ciptaan <select id="haki-jenis" disabled><option>Karya Tulis</option></select></label>
     <label>Pilihan buku / sub-jenis ciptaan DJKI <select id="haki-subjenis"><option>Atlas</option><option>Biografi</option><option>Booklet</option><option selected>Buku</option><option>Buku Mewarnai</option><option>Buku Panduan/Petunjuk</option><option>Buku Pelajaran</option><option>Buku Saku</option><option>Bunga Rampai</option><option>Catatan Harian/Jurnal/Diary</option><option>Cerita Bergambar</option><option>Diktat</option><option>Dongeng</option><option>e-Book</option><option>Ensiklopedia</option><option>Jurnal</option><option>Kamus</option><option>Karya Ilmiah</option><option>Karya Tulis</option><option>Karya Tulis (Artikel)</option><option>Karya Tulis (Disertasi)</option><option>Karya Tulis (Skripsi)</option><option>Karya Tulis (Tesis)</option><option>Karya Tulis Lainnya</option><option>Komik</option><option>Laporan Penelitian</option><option>Majalah</option><option>Makalah</option><option>Modul</option><option>Naskah Drama/Pertunjukan</option><option>Naskah Film</option><option>Naskah Karya Siaran</option><option>Naskah Karya Sinematografi</option><option>Novel</option><option>Perwajahan Karya Tulis</option><option>Proposal Penelitian</option><option>Puisi</option><option>Resensi</option><option>Resume/Ringkasan</option><option>Saduran</option><option>Sinopsis</option><option>Tafsir</option><option>Terjemahan</option></select></label>
     <label>Judul karya <input id="haki-judul" placeholder="Judul buku / karya yang didaftarkan"></label>
     <label>Tahun terbit <input id="haki-tahun" inputmode="numeric" placeholder="2025"></label>
     <label>Institusi penulis <input id="haki-institusi" placeholder="Nama kampus / instansi"></label>
     <label>Tanggal surat <input id="haki-tanggal" type="date"></label>
+    </div>
     <p style="margin-top:16px"><button class="tombol tombol-utama tombol-besar"
       id="btn-lanjut-surat" type="button">Lanjut ke Cetak Surat →</button></p>
   </section>
@@ -86,7 +98,7 @@
   </section>
   <footer>PT RajaGrafindo Persada — penerbit &amp; percetakan buku sejak 1980.</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231y"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231z"></script>
 <script>
 (function(){
   var sales=salesAktif();
@@ -176,8 +188,11 @@
       });
     })(j);
   }
-  document.getElementById("jumlah-penulis").onchange=function(){
-    var data=dataPenulis();jumlahPenulis=+this.value;gambarPenulis(data);
+  document.getElementById("jumlah-penulis").oninput=function(){
+    var n=parseInt(this.value,10);
+    if(!n||n<1)return;
+    if(n>50){n=50;this.value=50;}
+    var data=dataPenulis();jumlahPenulis=n;gambarPenulis(data);
   };
   gambarPenulis();
   function tgl(){
