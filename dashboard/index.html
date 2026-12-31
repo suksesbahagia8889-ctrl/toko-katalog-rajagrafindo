@@ -216,7 +216,7 @@
           <option value="belum">Penerima belum diisi dulu</option>
         </select></label>
       <button class="tombol tombol-utama" id="btn-pdf-sample" type="button">📄 Buat PDF Bukti untuk Gudang</button>
-      <button class="tombol tombol-utama" id="btn-wa-gudang" type="button">Kirim PDF ke Mas Slamet (WhatsApp)</button>
+      <button class="tombol tombol-utama" id="btn-wa-gudang" type="button">Kirim Link PDF ke Mas Slamet (WhatsApp)</button>
       <button class="tombol" id="btn-unduh-excel" type="button">⬇ Unduh Excel Sample</button>
     </div>
     <div class="bilah-massal" id="bilah-sample" hidden>
@@ -973,13 +973,9 @@
   /* PDF bukti pengambilan sample untuk kontak gudang: dibuat dari
      data periode yang sedang tampil, dicetak/disimpan sebagai PDF
      dari browser lalu dibagikan manual lewat WhatsApp. */
-  function buatPdfSample(){
+  function htmlBuktiSample(){
     var list=sampleTampil;
-    if(!list.length){
-      popupSimpan(false,"Tidak ada sample pada periode "+
-        labelPeriodeSample()+" untuk dibuatkan PDF");
-      return;
-    }
+    if(!list.length)return null;
     var total=list.reduce(function(j,b){return j+(Number(b.harga)||0);},0);
     var namaSales=sampleTarget?namaSalesSample(sampleTarget):"Semua Sales";
     var baris=list.map(function(b,i){
@@ -1028,8 +1024,19 @@
       "<div class='ttd'><div>Diambil oleh,<div class='garis'>"+
       aman(sampleTarget?namaSales:"Sales")+"</div></div>"+
       "<div>Diketahui,<div class='garis'>Admin Gudang</div></div></div>"+
+      "</body></html>";
+    return {html:html,list:list,total:total,namaSales:namaSales};
+  }
+  function buatPdfSample(){
+    var bukti=htmlBuktiSample();
+    if(!bukti){
+      popupSimpan(false,"Tidak ada sample pada periode "+
+        labelPeriodeSample()+" untuk dibuatkan PDF");
+      return;
+    }
+    var html=bukti.html.replace("</body></html>",
       "<script>window.onload=function(){setTimeout(function(){"+
-      "window.print();},350);};<\/script></body></html>";
+      "window.print();},350);};<\/script></body></html>");
     var jendela=window.open("","_blank");
     if(!jendela){
       popupSimpan(false,"Popup PDF diblokir browser. Izinkan popup "+
@@ -1094,61 +1101,39 @@
     return hasil;
   }
   function kirimPdfGudang(){
-    var list=sampleTampil;
-    if(!list.length){
+    var bukti=htmlBuktiSample();
+    if(!bukti){
       popupSimpan(false,"Tidak ada sample pada periode "+
         labelPeriodeSample()+" untuk dikirim ke Mas Slamet");
       return;
     }
-    var total=list.reduce(function(j,b){return j+(Number(b.harga)||0);},0);
-    var namaSales=sampleTarget?namaSalesSample(sampleTarget):"Semua Sales";
-    var baris=[{teks:"RAJAGRAFINDO PERSADA",besar:true},
-      {teks:"Bukti Pengambilan Sample Promosi",besar:true},
-      {teks:"Sales: "+namaSales},
-      {teks:"Periode: "+labelPeriodeSample()},
-      {teks:"Jumlah: "+list.length+" buku"},
-      {teks:""}];
-    list.forEach(function(b,i){
-      var p=b.penerima||{};
-      bungkusBaris((i+1)+". "+(b.judul||"-"),88)
-        .forEach(function(t){baris.push({teks:t});});
-      bungkusBaris("   "+(b.penulis||"")+" | ISBN "+(b.isbn||"-")+
-        " | "+tanggalIndoSample(b.ditambah)+" | "+rupiah(b.harga||0),88)
-        .forEach(function(t){baris.push({teks:t});});
-      baris.push({teks:"   Penerima: "+(p.nama
-        ?p.nama+(p.perguruan_tinggi?" - "+p.perguruan_tinggi:"")
-        :"Belum diisi")});
-    });
-    baris.push({teks:""},{teks:"Total nilai buku: "+rupiah(total),besar:true},
-      {teks:""},{teks:"Diambil oleh: "+namaSales},
-      {teks:"Diketahui: Mas Slamet (Staff Gudang)"});
-    var namaFile="bukti-sample-"+namaSales.toLowerCase()
-      .replace(/[^a-z0-9]+/g,"-")+".pdf";
-    var berkas=new File([pdfSederhana("Bukti Sample Promosi",baris)],
-      namaFile,{type:"application/pdf"});
-    var teks="Assalamualaikum Mas Slamet, berikut bukti pengambilan "+
-      "sample promosi.\n\nSales: "+namaSales+"\nPeriode: "+
-      labelPeriodeSample()+"\nJumlah: "+list.length+
-      " buku\nTotal nilai: "+rupiah(total)+
-      "\n\nRinciannya ada di file PDF terlampir. Terima kasih.";
-    if(navigator.canShare&&navigator.canShare({files:[berkas]})){
-      navigator.share({files:[berkas],title:"Bukti Sample Promosi",
-        text:teks}).catch(function(){});
-      popupSimpan(true,"Pilih WhatsApp lalu kontak Mas Slamet");
-      return;
-    }
-    var url=URL.createObjectURL(berkas);
-    var a=document.createElement("a");
-    a.href=url;a.download=namaFile;
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(function(){URL.revokeObjectURL(url);},60000);
-    var wa=document.createElement("a");
-    wa.href="https://wa.me/"+WA_GUDANG+"?text="+
-      encodeURIComponent(teks+"\n\n(File PDF "+namaFile+
-      " baru saja terunduh, mohon dilampirkan di chat ini.)");
-    wa.target="_blank";wa.rel="noopener";
-    document.body.appendChild(wa);wa.click();wa.remove();
-    popupSimpan(true,"PDF terunduh, chat Mas Slamet dibuka");
+    var btn=document.getElementById("btn-wa-gudang");
+    btn.disabled=true;btn.textContent="Membuat link PDF…";
+    var namaFile="bukti-sample-"+bukti.namaSales.toLowerCase()
+      .replace(/[^a-z0-9]+/g,"-")+"-"+
+      tanggalHariIniSample()+".pdf";
+    apiToko("sample_pdf_link",{token:token,nama_file:namaFile,
+      html:bukti.html}).then(simpanToken).then(function(d){
+        btn.disabled=false;
+        btn.textContent="Kirim Link PDF ke Mas Slamet (WhatsApp)";
+        var teks="Assalamualaikum Mas Slamet, berikut bukti "+
+          "pengambilan sample promosi.\n\nSales: "+bukti.namaSales+
+          "\nPeriode: "+labelPeriodeSample()+"\nJumlah: "+
+          bukti.list.length+" buku\nTotal nilai: "+
+          rupiah(bukti.total)+"\n\nUnduh PDF-nya di sini:\n"+
+          d.url_unduh+"\n\nTerima kasih.";
+        var wa=document.createElement("a");
+        wa.href="https://wa.me/"+WA_GUDANG+"?text="+
+          encodeURIComponent(teks);
+        wa.target="_blank";wa.rel="noopener";
+        document.body.appendChild(wa);wa.click();wa.remove();
+        popupSimpan(true,"Link PDF siap, chat Mas Slamet dibuka");
+      }).catch(function(e){
+        btn.disabled=false;
+        btn.textContent="Kirim Link PDF ke Mas Slamet (WhatsApp)";
+        popupSimpan(false,"Gagal membuat link PDF: "+e.message+
+          " (pertama kali mungkin perlu izin Drive di editor Apps Script)");
+      });
   }
   document.getElementById("btn-wa-gudang").onclick=kirimPdfGudang;
 
