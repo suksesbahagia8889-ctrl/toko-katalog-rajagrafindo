@@ -118,17 +118,27 @@
     </div>
     <div id="ringkasan-sample"></div>
     <div id="ringkasan-per-sales"></div>
-    <h3 id="judul-daftar-sample" style="margin-top:26px">Daftar lengkap sample promosi</h3>
+    <h3 id="judul-daftar-sample" style="margin-top:26px">Daftar sample promosi</h3>
+    <div class="filter-periode" id="filter-sample" role="group" aria-label="Filter periode sample">
+      <button type="button" class="chip-periode aktif" data-periode="hari">Hari Ini</button>
+      <button type="button" class="chip-periode" data-periode="tanggal">Tanggal</button>
+      <button type="button" class="chip-periode" data-periode="bulan">Bulan</button>
+      <button type="button" class="chip-periode" data-periode="tahun">Tahun</button>
+      <button type="button" class="chip-periode" data-periode="semua">Semua</button>
+    </div>
+    <div id="pemilih-periode-sample"></div>
+    <div class="ringkasan-filter" id="ringkasan-filter-sample"></div>
     <div class="baris" style="flex-wrap:wrap">
       <label style="margin:0">Urutkan
         <select id="urut-sample">
-          <option value="urutan">Urutan simpan</option>
           <option value="terbaru">Terbaru ditambah</option>
+          <option value="urutan">Urutan simpan</option>
           <option value="judul">Judul A–Z</option>
           <option value="harga">Harga tertinggi</option>
           <option value="belum">Penerima belum diisi dulu</option>
         </select></label>
-      <button class="tombol tombol-utama" id="btn-unduh-excel" type="button">⬇ Unduh Excel Sample</button>
+      <button class="tombol tombol-utama" id="btn-pdf-sample" type="button">📄 Buat PDF Bukti untuk Gudang</button>
+      <button class="tombol" id="btn-unduh-excel" type="button">⬇ Unduh Excel Sample</button>
     </div>
     <div class="bilah-massal" id="bilah-sample" hidden>
       <label class="pilih-semua"><input type="checkbox" id="pilih-semua-sample"> Pilih Semua</label>
@@ -572,6 +582,7 @@
      Admin Gudang hanya lihat + unduh Excel semua sales. */
   var sampleTarget="",sampleSales=[],sumberScan="manual";
   var sampleSemua=[],sampleTampil=[],sampleRingkasan=[],sampleTimer=null,sampleCariTerakhir="";
+  var samplePeriode="hari",sampleNilaiPeriode="";
   var aliranKamera=null,detektorBarcode=null,sedangScan=false,pemindaiCadangan=null;
   function bisaUbahSample(){return peranSaya!=="admin_gudang";}
   function namaSalesSample(slug){
@@ -581,6 +592,62 @@
     return b.status_penerima==="Lengkap"
       ? '<span class="label-status label-lengkap">Lengkap</span>'
       : '<span class="label-status label-belum">Belum diisi</span>';
+  }
+
+  function tanggalHariIniSample(){
+    var d=new Date();
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+
+      "-"+String(d.getDate()).padStart(2,"0");
+  }
+  function tanggalIndoSample(t){
+    var b=["Januari","Februari","Maret","April","Mei","Juni","Juli",
+      "Agustus","September","Oktober","November","Desember"];
+    var p=String(t||"").slice(0,10).split("-");
+    if(p.length!==3)return String(t||"-");
+    return Number(p[2])+" "+b[Number(p[1])-1]+" "+p[0];
+  }
+  function labelPeriodeSample(){
+    if(samplePeriode==="hari")
+      return "Hari ini, "+tanggalIndoSample(tanggalHariIniSample());
+    if(samplePeriode==="tanggal")
+      return tanggalIndoSample(sampleNilaiPeriode);
+    if(samplePeriode==="bulan"){
+      var b=["Januari","Februari","Maret","April","Mei","Juni","Juli",
+        "Agustus","September","Oktober","November","Desember"];
+      var p=sampleNilaiPeriode.split("-");
+      return b[Number(p[1])-1]+" "+p[0];
+    }
+    if(samplePeriode==="tahun")return "Tahun "+sampleNilaiPeriode;
+    return "Semua tanggal";
+  }
+  function saringPeriodeSample(list){
+    var hariIni=tanggalHariIniSample();
+    return (list||[]).filter(function(b){
+      var t=String(b.ditambah||"").slice(0,10);
+      if(samplePeriode==="hari")return t===hariIni;
+      if(samplePeriode==="tanggal")return t===sampleNilaiPeriode;
+      if(samplePeriode==="bulan")return t.slice(0,7)===sampleNilaiPeriode;
+      if(samplePeriode==="tahun")return t.slice(0,4)===sampleNilaiPeriode;
+      return true;
+    });
+  }
+  function gambarPemilihPeriodeSample(){
+    var el=document.getElementById("pemilih-periode-sample");
+    if(samplePeriode==="tanggal")
+      el.innerHTML='<label>Pilih tanggal <input type="date" id="nilai-periode-sample" value="'+
+        aman(sampleNilaiPeriode)+'"></label>';
+    else if(samplePeriode==="bulan")
+      el.innerHTML='<label>Pilih bulan <input type="month" id="nilai-periode-sample" value="'+
+        aman(sampleNilaiPeriode)+'"></label>';
+    else if(samplePeriode==="tahun"){
+      var tahunIni=new Date().getFullYear(),opsi="";
+      for(var y=tahunIni;y>=tahunIni-5;y--)
+        opsi+='<option'+(String(y)===sampleNilaiPeriode?" selected":"")+">"+y+"</option>";
+      el.innerHTML='<label>Pilih tahun <select id="nilai-periode-sample">'+opsi+"</select></label>";
+    }else el.innerHTML="";
+    var inp=document.getElementById("nilai-periode-sample");
+    if(inp)inp.onchange=function(){
+      sampleNilaiPeriode=inp.value;gambarSample(sampleSemua);};
   }
   function urutkanSample(list){
     var cara=document.getElementById("urut-sample").value;
@@ -632,52 +699,63 @@
     ringkasanBab("sample",sampleSemua.length+" sample · "+
       belumDiisi+" belum diisi");
     gambarRingkasanSample(sampleSemua);
-    perbaruiJudulSample(sampleSemua);
-    var tampil=urutkanSample(sampleSemua);sampleTampil=tampil;
+    var tersaring=saringPeriodeSample(sampleSemua);
+    perbaruiJudulSample(tersaring);
+    var totalFilter=tersaring.reduce(function(j,b){
+      return j+(Number(b.harga)||0);},0);
+    var belumFilter=tersaring.filter(function(b){
+      return b.status_penerima!=="Lengkap";}).length;
+    document.getElementById("ringkasan-filter-sample").innerHTML=
+      "<span><strong>"+tersaring.length+"</strong> buku</span>"+
+      "<span>Total <strong>"+rupiah(totalFilter)+"</strong></span>"+
+      "<span>"+belumFilter+" belum diisi</span>";
+    var tampil=urutkanSample(tersaring);sampleTampil=tampil;
     var el=document.getElementById("daftar-sample");
     document.getElementById("bilah-sample").hidden=
       !tampil.length||!bisaUbahSample();
     el.innerHTML=tampil.length?
-      "<table class='tabel-sample'><tr>"+
-      (bisaUbahSample()?"<th>Pilih</th>":"")+
-      "<th>No</th><th></th><th>Sales</th>"+
-      "<th>Judul</th><th>Penulis</th><th>ISBN</th><th>Kategori</th>"+
-      "<th>Status Buku</th><th>Harga</th><th>Ditambah</th><th>Sumber</th>"+
-      "<th>Penerima</th><th>Status Penerima</th><th>Tindakan</th></tr>"+
+      '<div class="daftar-sample-ringkas">'+
       tampil.map(function(b,i){
         var p=b.penerima||{};
-        var penerima=p.nama?
-          "<strong>"+aman(p.nama)+"</strong><br>"+aman(p.perguruan_tinggi||"")+
-          "<br>"+aman(p.fakultas||"")+" · "+aman(p.program_studi||"")+
-          "<br>"+aman(p.hp||"")+"<br>"+aman(p.email||"")
-          :"<em>Belum diisi</em>";
+        var penerima=p.nama
+          ? aman(p.nama)+(p.perguruan_tinggi?" — "+aman(p.perguruan_tinggi):"")
+          : "<em>Belum diisi</em>";
         var tindakan=bisaUbahSample()?
-          '<div class="aksi-sample">'+
+          '<div class="aksi-ringkas">'+
           '<button class="tombol" data-isi-penerima data-idx="'+i+'">'+
-          (b.status_penerima==="Lengkap"?"Lihat / Ubah Penerima":"Isi Penerima")+
+          (b.status_penerima==="Lengkap"?"Lihat Penerima":"Isi Penerima")+
           "</button>"+
           '<button class="tombol" data-sample-hapus data-idx="'+i+
-          '">Hapus Sample</button></div>'
-          :"<small>Lihat saja</small>";
-        return "<tr>"+(bisaUbahSample()
-          ?"<td class='sel-pilih'><label class='kotak-pilih'>"+
-           "<input type='checkbox' data-pilih-sample data-idx='"+i+
-           "' aria-label='Pilih sample ini'></label></td>":"")+
-          "<td>"+(i+1)+"</td><td>"+sampulKecil(b)+"</td><td>"+
-          aman(b.sales_nama||namaSalesSample(b.username))+"</td><td><strong>"+
-          aman(b.judul||"-")+"</strong>"+
-          (b.manual?'<br><span class="label-status label-manual">'+
-            "Manual belum di katalog</span>":"")+
-          (b.hilang?'<br><em style="color:#b3261e">Tidak ada di katalog — periksa</em>':"")+
-          "</td><td>"+aman(b.penulis||"")+"</td><td>"+aman(b.isbn||"-")+
-          "</td><td>"+aman(b.kategori||"-")+"</td><td>"+
-          aman(b.status_buku||"-")+"</td><td>"+rupiah(b.harga||0)+
-          "</td><td>"+aman(b.ditambah||"-")+"</td><td>"+
-          aman(b.sumber||"-")+"</td><td>"+penerima+"</td><td>"+
-          labelPenerima(b)+"</td><td>"+tindakan+"</td></tr>";
-      }).join("")+"</table>"
-      :"<p>Belum ada sample promosi. Klik 📷 Scan Buku, ketik ISBN, "+
-       "cari judul, atau input manual.</p>";
+          '">Hapus</button></div>'
+          :"";
+        return '<div class="baris-sample-ringkas">'+
+          (bisaUbahSample()
+            ?"<label class='kotak-pilih'><input type='checkbox' "+
+             "data-pilih-sample data-idx='"+i+
+             "' aria-label='Pilih sample ini'></label>":"")+
+          '<div class="sampul-ringkas">'+sampulKecil(b)+"</div>"+
+          '<div class="isi-ringkas">'+
+          '<div class="judul-ringkas">'+aman(b.judul||"-")+" "+
+          labelPenerima(b)+
+          (b.manual?' <span class="label-status label-manual">'+
+            "Manual belum di katalog</span>":"")+"</div>"+
+          '<div class="meta-ringkas">'+
+          aman(b.sales_nama||namaSalesSample(b.username))+
+          (b.penulis?" · "+aman(b.penulis):"")+"<br>"+
+          tanggalIndoSample(b.ditambah)+" "+
+          aman(String(b.ditambah||"").slice(11,16))+" · "+
+          rupiah(b.harga||0)+"<br>"+
+          "ISBN "+aman(b.isbn||"-")+
+          (b.kategori?" · "+aman(b.kategori):"")+
+          (b.status_buku?" · "+aman(b.status_buku):"")+"<br>"+
+          "Penerima: "+penerima+
+          (b.hilang?'<br><em style="color:#b3261e">'+
+            "Tidak ada di katalog — periksa</em>":"")+
+          "</div>"+tindakan+"</div></div>";
+      }).join("")+"</div>"
+      :"<p class='kosong-ringkas'>Tidak ada sample pada periode "+
+       aman(labelPeriodeSample())+". Pilih periode lain atau klik "+
+       "📷 Scan Buku untuk menambah.</p>";
     massalSample.perbarui();
     el.querySelectorAll("[data-isi-penerima]").forEach(function(btn){
       btn.onclick=function(){tampilFormPenerima(tampil[Number(btn.dataset.idx)]);};});
@@ -697,7 +775,7 @@
   }
   function perbaruiJudulSample(list){
     document.getElementById("judul-daftar-sample").textContent=
-      "Daftar lengkap sample promosi"+
+      "Daftar sample promosi"+
       (sampleTarget?" "+namaSalesSample(sampleTarget):" semua sales")+
       " ("+list.length+" buku)";
     document.getElementById("btn-unduh-excel").textContent=
@@ -750,14 +828,98 @@
         popupSimpan(false,"Gagal menghapus: "+e.message);});};
   document.getElementById("urut-sample").onchange=function(){
     gambarSample(sampleSemua);};
+  document.getElementById("filter-sample").addEventListener("click",
+    function(e){
+      var btn=e.target.closest(".chip-periode");
+      if(!btn)return;
+      document.querySelectorAll(".chip-periode").forEach(function(c){
+        c.classList.toggle("aktif",c===btn);});
+      samplePeriode=btn.dataset.periode;
+      var hariIni=tanggalHariIniSample();
+      sampleNilaiPeriode=samplePeriode==="bulan"?hariIni.slice(0,7)
+        :samplePeriode==="tahun"?hariIni.slice(0,4):hariIni;
+      gambarPemilihPeriodeSample();
+      gambarSample(sampleSemua);
+    });
+
+  /* PDF bukti pengambilan sample untuk kontak gudang: dibuat dari
+     data periode yang sedang tampil, dicetak/disimpan sebagai PDF
+     dari browser lalu dibagikan manual lewat WhatsApp. */
+  function buatPdfSample(){
+    var list=sampleTampil;
+    if(!list.length){
+      popupSimpan(false,"Tidak ada sample pada periode "+
+        labelPeriodeSample()+" untuk dibuatkan PDF");
+      return;
+    }
+    var total=list.reduce(function(j,b){return j+(Number(b.harga)||0);},0);
+    var namaSales=sampleTarget?namaSalesSample(sampleTarget):"Semua Sales";
+    var baris=list.map(function(b,i){
+      var p=b.penerima||{};
+      var penerima=p.nama
+        ? aman(p.nama)+(p.perguruan_tinggi
+            ?"<br>"+aman(p.perguruan_tinggi):"")
+        : "Belum diisi";
+      return "<tr><td>"+(i+1)+"</td><td><strong>"+aman(b.judul||"-")+
+        "</strong><br>"+aman(b.penulis||"")+"</td><td>"+
+        aman(b.sales_nama||namaSalesSample(b.username))+"</td><td>"+
+        aman(b.isbn||"-")+"</td><td>"+tanggalIndoSample(b.ditambah)+
+        "</td><td class='kanan'>"+rupiah(b.harga||0)+"</td><td>"+
+        penerima+"</td></tr>";
+    }).join("");
+    var html="<!doctype html><html lang='id'><head><meta charset='utf-8'>"+
+      "<meta name='viewport' content='width=device-width,initial-scale=1'>"+
+      "<title>Bukti Sample Promosi "+aman(namaSales)+" "+
+      aman(labelPeriodeSample())+"</title><style>"+
+      "body{font-family:Arial,sans-serif;color:#111;margin:28px}"+
+      ".kop{text-align:center;border-bottom:3px solid #b8860b;"+
+      "padding-bottom:12px;margin-bottom:16px}"+
+      ".kop b{font-size:21px;letter-spacing:.5px}"+
+      "h1{text-align:center;font-size:17px;text-transform:uppercase}"+
+      "table{width:100%;border-collapse:collapse;font-size:12.5px}"+
+      "th,td{border:1px solid #999;padding:6px;text-align:left;"+
+      "vertical-align:top}th{background:#f3e5bb}"+
+      ".kanan{text-align:right;white-space:nowrap}"+
+      ".ttd{display:flex;justify-content:space-between;margin-top:44px;"+
+      "text-align:center}.ttd div{width:42%}"+
+      ".garis{border-top:1px solid #111;margin-top:64px;padding-top:5px}"+
+      "@media print{body{margin:12mm}}"+
+      "</style></head><body>"+
+      "<div class='kop'><b>RAJAGRAFINDO PERSADA</b><br>"+
+      "Bukti Pengambilan Sample Promosi</div>"+
+      "<h1>Daftar Buku Sample yang Diambil</h1>"+
+      "<p>Sales: <strong>"+aman(namaSales)+"</strong><br>"+
+      "Periode: <strong>"+aman(labelPeriodeSample())+"</strong><br>"+
+      "Jumlah: <strong>"+list.length+" buku</strong></p>"+
+      "<table><tr><th>No</th><th>Judul</th><th>Sales</th><th>ISBN</th>"+
+      "<th>Tanggal</th><th class='kanan'>Harga</th><th>Penerima</th></tr>"+
+      baris+
+      "<tr><td colspan='5' class='kanan'><strong>Total nilai buku</strong>"+
+      "</td><td class='kanan'><strong>"+rupiah(total)+"</strong></td>"+
+      "<td></td></tr></table>"+
+      "<div class='ttd'><div>Diambil oleh,<div class='garis'>"+
+      aman(sampleTarget?namaSales:"Sales")+"</div></div>"+
+      "<div>Diketahui,<div class='garis'>Admin Gudang</div></div></div>"+
+      "<script>window.onload=function(){setTimeout(function(){"+
+      "window.print();},350);};<\/script></body></html>";
+    var jendela=window.open("","_blank");
+    if(!jendela){
+      popupSimpan(false,"Popup PDF diblokir browser. Izinkan popup "+
+        "untuk situs ini lalu coba lagi.");
+      return;
+    }
+    jendela.document.write(html);
+    jendela.document.close();
+  }
+  document.getElementById("btn-pdf-sample").onclick=buatPdfSample;
 
   /* Unduh Excel (.xls) dari data server yang sedang tampil. */
   function selExcel(v){
     return "<td>"+aman(v==null?"":String(v))+"</td>";
   }
   function unduhExcelSample(slug){
-    var list=slug?sampleSemua.filter(function(b){return b.username===slug;})
-      :sampleSemua;
+    var list=slug?sampleTampil.filter(function(b){return b.username===slug;})
+      :sampleTampil;
     if(slug&&sampleTarget&&sampleTarget!==slug){
       /* Data sales lain belum termuat: ambil dulu dari server. */
       apiToko("sample_admin",{token:token,username:slug}).then(simpanToken)

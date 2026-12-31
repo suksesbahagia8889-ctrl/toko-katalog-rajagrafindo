@@ -692,6 +692,33 @@ padding:14px;background:#fffdf4}
 .tabel-sample .aksi-sample{display:grid;gap:8px}
 .tabel-sample .aksi-sample .tombol{width:100%;white-space:nowrap;
   padding:11px 14px;font-size:15px;line-height:1.25}
+/* Daftar sample ringkas + filter periode (31 Des 2026) */
+.filter-periode{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.chip-periode{border:1.5px solid var(--garis);background:#fffdf4;
+  color:#7a5f14;border-radius:999px;padding:10px 18px;font-weight:800;
+  font-size:15.5px;cursor:pointer;min-height:46px}
+.chip-periode.aktif{background:linear-gradient(135deg,#b98a16,#d9b23c);
+  color:#fff;border-color:transparent}
+.ringkasan-filter{display:flex;justify-content:space-between;gap:10px;
+  flex-wrap:wrap;background:#fff8e1;border:1.5px dashed var(--garis);
+  border-radius:14px;padding:11px 14px;margin:12px 0;font-size:15px}
+.daftar-sample-ringkas{border-top:1px solid var(--garis)}
+.baris-sample-ringkas{display:flex;gap:11px;align-items:flex-start;
+  padding:12px 2px;border-bottom:1px solid var(--garis)}
+.baris-sample-ringkas .kotak-pilih{min-width:34px;min-height:34px;
+  margin-top:8px}
+.sampul-ringkas{flex:0 0 auto}
+.sampul-ringkas img,.sampul-ringkas>span{width:46px!important;
+  height:62px!important;object-fit:cover;border-radius:6px;display:block}
+.isi-ringkas{flex:1;min-width:0}
+.judul-ringkas{font-weight:800;font-size:16px;line-height:1.35}
+.meta-ringkas{font-size:14px;color:var(--tinta-lembut);line-height:1.5;
+  margin-top:3px;overflow-wrap:anywhere}
+.aksi-ringkas{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.aksi-ringkas .tombol{flex:1 1 140px;white-space:nowrap;
+  padding:10px 14px;font-size:15px;min-height:46px}
+.kosong-ringkas{text-align:center;color:var(--tinta-lembut);
+  padding:24px 10px;font-size:16px}
 .ringkasan-sample{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 6px}
 .ringkasan-sample>div{background:#fffdf4;border:1.5px solid var(--garis);
 border-radius:16px;padding:14px;text-align:center}
