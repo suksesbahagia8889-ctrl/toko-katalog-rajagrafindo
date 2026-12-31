@@ -2311,8 +2311,10 @@
     navigator.geolocation.getCurrentPosition(function(pos){
       lokasiAbsensi={lat:String(pos.coords.latitude),
         lng:String(pos.coords.longitude)};
-      status.textContent="GPS didapat.";
-      fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+
+      status.textContent="GPS didapat, mendeteksi tempat…";
+      var lat=Number(lokasiAbsensi.lat),lng=Number(lokasiAbsensi.lng);
+      fetch("https://nominatim.openstreetmap.org/reverse?"+
+        "format=jsonv2&zoom=18&namedetails=1&extratags=1&lat="+
         encodeURIComponent(lokasiAbsensi.lat)+"&lon="+
         encodeURIComponent(lokasiAbsensi.lng))
       .then(function(r){return r.json();}).then(function(d){
@@ -2322,14 +2324,52 @@
           a.city_district,a.city||a.town||a.county,a.postcode]
           .filter(Boolean).join(", ");
         if(pendek)document.getElementById("alamat-absensi").value=pendek;
+        var nama=(d&&d.namedetails&&d.namedetails.name)||(d&&d.name)||
+          a.amenity||a.building||a.office||a.tourism||a.shop||"";
         var ket=document.getElementById("keterangan-absensi");
-        if(!ket.value.trim()){
-          ket.value=(d&&d.name)||a.amenity||a.building||a.office||
-            a.tourism||[jalan,a.suburb||a.village].filter(Boolean)
-            .join(", ");
+        if(nama&&nama!==jalan){
+          ket.value=nama;
+          status.textContent="GPS didapat · tempat terdeteksi: "+nama;
+          gambarPratinjauAbsensi();return null;
         }
+        /* Nama tempat belum ketemu: cari tempat bernama terdekat
+           di sekitar titik GPS (radius 75 meter). */
+        var q="[out:json][timeout:10];("+
+          "node(around:75,"+lat+","+lng+")[name];"+
+          "way(around:75,"+lat+","+lng+")[name];"+
+          "relation(around:75,"+lat+","+lng+")[name];);out center 30;";
+        return fetch("https://overpass-api.de/api/interpreter",{
+          method:"POST",
+          headers:{"Content-Type":"application/x-www-form-urlencoded"},
+          body:"data="+encodeURIComponent(q)
+        }).then(function(r){return r.json();}).then(function(o){
+          var terbaik=null,jarakTerbaik=1e18;
+          (o.elements||[]).forEach(function(el){
+            var t=el.tags||{};
+            if(!t.name)return;
+            if(!(t.amenity||t.shop||t.office||t.tourism||t.leisure||
+                t.building||t.healthcare||t.education))return;
+            var elat=el.lat||(el.center&&el.center.lat);
+            var elng=el.lon||(el.center&&el.center.lon);
+            if(elat==null||elng==null)return;
+            var jarak=Math.pow(elat-lat,2)+Math.pow(elng-lng,2);
+            if(jarak<jarakTerbaik){jarakTerbaik=jarak;terbaik=t.name;}
+          });
+          if(terbaik){
+            ket.value=terbaik;
+            status.textContent="GPS didapat · tempat terdeteksi: "+terbaik;
+          }else{
+            ket.value=[jalan,a.suburb||a.village].filter(Boolean)
+              .join(", ");
+            status.textContent="GPS didapat · nama tempat tidak "+
+              "terdeteksi, keterangan dari jalan terdekat.";
+          }
+          gambarPratinjauAbsensi();
+        });
+      }).catch(function(){
+        status.textContent="GPS didapat, deteksi tempat gagal.";
         gambarPratinjauAbsensi();
-      }).catch(function(){gambarPratinjauAbsensi();});
+      });
     },function(){
       status.textContent="GPS belum diizinkan, isi alamat manual.";
       gambarPratinjauAbsensi();
