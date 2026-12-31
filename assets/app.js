@@ -90,9 +90,34 @@
           new URL(t[1], location.href).pathname.replace(/\/$/, "") ||
           (t[0] === "Login / Dashboard" &&
             /\/(login|dashboard)$/.test(jalurSini));
+        var label = t[0] === "Login / Dashboard"
+          ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" ' +
+            'stroke-linejoin="round" aria-hidden="true">' +
+            '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>' +
+            '<path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>'
+          : t[0];
         return '<a href="' + t[1] + '"' + (t[2] ? " data-tanpa-sales" : "") +
-          (aktif ? ' class="aktif"' : "") + ">" + t[0] + "</a>";
-      }).join("") + "</nav></div></div>";
+          (t[0] === "Login / Dashboard"
+            ? ' title="Login / Dashboard" aria-label="Login / Dashboard"' : "") +
+          (aktif ? ' class="aktif"' : "") + ">" + label + "</a>";
+      }).join("") +
+      (sudahLogin
+        ? '<button type="button" id="ikon-keluar-menu" title="Keluar" ' +
+          'aria-label="Keluar" style="border:0;background:none;cursor:pointer;' +
+          'color:inherit;padding:9px 10px;border-radius:999px">' +
+          '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" ' +
+          'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" ' +
+          'stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>' +
+          '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>'
+        : "") +
+      "</nav></div></div>";
+    var ikonKeluar = document.getElementById("ikon-keluar-menu");
+    if (ikonKeluar) ikonKeluar.onclick = function () {
+      try { sessionStorage.removeItem("token_rgp"); } catch (e) { }
+      location.href = window.tautanSales(akar + "login/");
+    };
   }
 
   /* Panggil backend Apps Script (POST JSON sebagai text/plain,

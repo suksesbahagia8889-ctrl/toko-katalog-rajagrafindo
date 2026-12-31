@@ -3,12 +3,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231g"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20261231h"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
     <h1 style="margin:0">Dashboard</h1>
-    <span style="flex:0 0 auto"><button class="tombol" id="keluar">Keluar</button></span>
   </div><div class="garis-emas"></div>
   <div id="sambutan"></div>
   <nav class="menu-ikon-dashboard" id="menu-ikon-dashboard"
@@ -379,7 +378,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231g"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231h"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -3064,8 +3063,7 @@
   document.getElementById("isbn-manual").addEventListener("keydown",function(e){
     if(e.key==="Enter")document.getElementById("btn-isbn-manual").click();});
 
-  document.getElementById("keluar").onclick=function(){
-    sessionStorage.removeItem("token_rgp");location.href=tautanSales("../login/");};
+  /* Keluar sekarang ikon di menu utama atas, sejajar ikon masuk. */
   muat();
 })();
 </script>
