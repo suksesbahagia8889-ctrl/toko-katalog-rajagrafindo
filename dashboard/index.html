@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231n"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20261231o"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -253,7 +253,6 @@
           <option value="belum">Penerima belum diisi dulu</option>
         </select></label>
       <button class="tombol tombol-utama" id="btn-pdf-sample" type="button">📄 Buat PDF Bukti untuk Gudang</button>
-      <button class="tombol tombol-utama" id="btn-wa-gudang" type="button">Kirim Link PDF ke Mas Slamet (WhatsApp)</button>
       <button class="tombol tombol-utama" id="btn-bagikan-pdf-sample" type="button">📤 Bagikan PDF</button>
       <button class="tombol" id="btn-unduh-excel" type="button">⬇ Unduh Excel Sample</button>
     </div>
@@ -380,7 +379,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231n"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231o"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -1338,73 +1337,6 @@
     if(kini)hasil.push(kini);
     return hasil;
   }
-  function kirimPdfGudang(){
-    var bukti=htmlBuktiSample();
-    if(!bukti){
-      popupSimpan(false,"Tidak ada sample pada periode "+
-        labelPeriodeSample()+" untuk dikirim ke Mas Slamet");
-      return;
-    }
-    var btn=document.getElementById("btn-wa-gudang");
-    /* Buka tab WhatsApp SEKARANG selagi klik masih segar: browser
-       HP memblokir tab baru yang dibuka setelah proses async
-       selesai, jadi tab kosong ini diarahkan ke wa.me begitu
-       link PDF siap. */
-    var jendelaWa=window.open("","_blank");
-    if(jendelaWa){
-      try{jendelaWa.document.write(
-        "<p style='font-family:sans-serif;padding:24px'>"+
-        "Membuat link PDF untuk Mas Slamet, tunggu sebentar…</p>");
-        jendelaWa.document.close();}catch(e){}
-    }
-    btn.disabled=true;btn.textContent="Membuat link PDF…";
-    var namaFile="spr-"+(sampleTarget||bukti.namaSales.toLowerCase()
-      .replace(/[^a-z0-9]+/g,"-"))+"-"+
-      tanggalHariIniSample()+".pdf";
-    apiToko("sample_pdf_link",{token:token,nama_file:namaFile,
-      folder_sales:bukti.namaSales,
-      html:bukti.html}).then(simpanToken).then(function(d){
-        btn.disabled=false;
-        btn.textContent="Kirim Link PDF ke Mas Slamet (WhatsApp)";
-        var teks="Assalamualaikum Mas Slamet, berikut bukti "+
-          "pengambilan sample promosi.\n\nSales: "+bukti.namaSales+
-          "\nPeriode: "+labelPeriodeSample()+"\nJumlah: "+
-          bukti.list.length+" buku\nTotal nilai: "+
-          rupiah(bukti.total)+"\n\nUnduh PDF-nya di sini:\n"+
-          d.url_unduh+"\n\nTerima kasih.";
-        var alamatWa="https://wa.me/"+WA_GUDANG+"?text="+
-          encodeURIComponent(teks);
-        if(jendelaWa&&!jendelaWa.closed){
-          jendelaWa.location.href=alamatWa;
-        }else{
-          var lama=document.getElementById("overlay-wa-gudang");
-          if(lama)lama.remove();
-          var ov=document.createElement("div");
-          ov.id="overlay-wa-gudang";
-          ov.innerHTML='<div class="kotak-buku-besar">'+
-            "<strong>Link PDF siap</strong>"+
-            "<span>"+aman(namaFile)+"</span>"+
-            '<a class="tombol tombol-utama tombol-besar" href="'+
-            alamatWa+'" target="_blank" rel="noopener">'+
-            "Buka WhatsApp Mas Slamet</a>"+
-            '<button class="tombol tombol-besar" id="btn-tutup-wa-gudang" type="button">✕ Tutup</button></div>';
-          ov.style.cssText="position:fixed;inset:0;z-index:1000;"+
-            "background:rgba(20,16,4,.72);display:flex;"+
-            "align-items:center;justify-content:center;padding:16px";
-          document.body.appendChild(ov);
-          document.getElementById("btn-tutup-wa-gudang").onclick=
-            function(){ov.remove();};
-        }
-        popupSimpan(true,"Link PDF siap, chat Mas Slamet dibuka");
-      }).catch(function(e){
-        if(jendelaWa&&!jendelaWa.closed)jendelaWa.close();
-        btn.disabled=false;
-        btn.textContent="Kirim Link PDF ke Mas Slamet (WhatsApp)";
-        popupSimpan(false,"Gagal membuat link PDF: "+e.message+
-          " (pertama kali mungkin perlu izin Drive di editor Apps Script)");
-      });
-  }
-  document.getElementById("btn-wa-gudang").onclick=kirimPdfGudang;
   /* Bagikan PDF seperti Bagikan Link & QR Promo: file PDF ikut
      terkirim lewat menu bagikan HP, teks + link unduh menyertai. */
   function bagikanPdfSample(){
@@ -1450,10 +1382,6 @@
           '<button class="tombol tombol-utama tombol-besar" '+
           'id="btn-bagikan-pdf-sekarang" type="button">'+
           "📤 Bagikan PDF Sekarang</button>"+
-          '<a class="tombol tombol-besar" href="https://wa.me/'+
-          WA_GUDANG+"?text="+encodeURIComponent(teks)+
-          '" target="_blank" rel="noopener">'+
-          "Kirim Link ke Mas Slamet</a>"+
           '<button class="tombol tombol-besar" '+
           'id="btn-tutup-bagikan-pdf" type="button">✕ Tutup</button></div>';
         ov.style.cssText="position:fixed;inset:0;z-index:1000;"+
