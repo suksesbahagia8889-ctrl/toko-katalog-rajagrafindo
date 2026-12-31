@@ -1113,6 +1113,7 @@
       .replace(/[^a-z0-9]+/g,"-"))+"-"+
       tanggalHariIniSample()+".pdf";
     apiToko("sample_pdf_link",{token:token,nama_file:namaFile,
+      folder_sales:sampleTarget||bukti.namaSales,
       html:bukti.html}).then(simpanToken).then(function(d){
         btn.disabled=false;
         btn.textContent="Kirim Link PDF ke Mas Slamet (WhatsApp)";
