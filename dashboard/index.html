@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20261231q"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20261231r"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -379,7 +379,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231q"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20261231r"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -1078,8 +1078,11 @@
       (lengkapFilter?"<span>"+lengkapFilter+
         " sudah lengkap, tidak ditampilkan</span>":"");
     var lengkapFilter=tersaring.length-belumFilter;
-    var tampil=urutkanSample(tersaring.filter(function(b){
-      return b.status_penerima!=="Lengkap";}));
+    /* Yang sudah lengkap hilang dari daftar, kecuali Admin Gudang
+       yang tetap melihat semua untuk keperluan hapus data. */
+    var tampil=urutkanSample(bisaHapusSample()?tersaring:
+      tersaring.filter(function(b){
+        return b.status_penerima!=="Lengkap";}));
     sampleTampil=tampil;
     var el=document.getElementById("daftar-sample");
     document.getElementById("bilah-sample").hidden=
@@ -1093,7 +1096,8 @@
           : "<em>Belum diisi</em>";
         var tindakan='<div class="aksi-ringkas">'+
           '<button class="tombol" data-isi-penerima data-idx="'+i+'">'+
-          "Isi Penerima</button>"+
+          (b.status_penerima==="Lengkap"?"Lihat Penerima":"Isi Penerima")+
+          "</button>"+
           (bisaHapusSample()
             ?'<button class="tombol" data-sample-hapus data-idx="'+i+
              '">Hapus</button>'
