@@ -927,3 +927,10 @@ body.sedang-scan{overflow:hidden}
 .petunjuk-lipat{display:block;color:#8a6d1d;font-size:13px;font-weight:700;
   margin-top:5px}
 .transaksi-pos-lipat[open] .petunjuk-lipat{display:none}
+.qty-scan-pos,.qty-cari-pos{flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center;font-size:14px;gap:7px}
+.qty-scan-pos .tombol,.qty-cari-pos .tombol{width:42px!important;
+  flex:0 0 42px!important;min-width:42px;min-height:42px;font-size:18px;
+  padding:4px 0!important}
+.qty-scan-pos strong,.qty-cari-pos strong{min-width:26px;font-size:17px}
+.qty-scan-pos span:last-child{font-size:14px;font-weight:700;white-space:nowrap}
