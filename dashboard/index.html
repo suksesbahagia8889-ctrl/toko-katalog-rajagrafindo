@@ -24,6 +24,14 @@
     </div>
     <p><small>Hapus dari website hanya menyembunyikan tampilan supaya ringan.
     Data di spreadsheet <strong>tidak dihapus</strong> dan tetap aman.</small></p>
+    <div class="filter-periode" id="filter-pesanan" role="group" aria-label="Filter status pesanan"></div>
+    <div class="baris" style="flex-wrap:wrap">
+      <label style="margin:0">Sales
+        <select id="filter-sales-pesanan">
+          <option value="">Semua Sales</option>
+        </select></label>
+      <span id="ringkasan-filter-pesanan"></span>
+    </div>
     <div id="daftar-pesanan">Memuat…</div>
     </div></div></div>
   </section>
@@ -284,6 +292,7 @@
     return {perbarui:perbarui,kotak:kotak,tombol:tombol};
   }
   var massalKarya=pasangMassal("karya"),massalSample=pasangMassal("sample");
+  var pesananSemua=[],filterStatusPesanan="",filterSalesPesanan="";
   function muat(){
     apiToko("admin_data",{token:token,tampil_tersembunyi:tampilTersembunyi})
     .then(simpanToken).then(function(d){
@@ -329,14 +338,56 @@
     }).catch(function(e){popupSimpan(false,e.message);
       document.getElementById("daftar-pesanan").textContent=e.message;});
   }
+  function gambarFilterPesanan(){
+    var el=document.getElementById("filter-pesanan");
+    var pilihan=[""].concat(statusPilihan);
+    el.innerHTML=pilihan.map(function(st){
+      var jumlah=st?pesananSemua.filter(function(o){
+        return o.status===st;}).length:pesananSemua.length;
+      return '<button type="button" class="chip-periode'+
+        (filterStatusPesanan===st?" aktif":"")+
+        '" data-status-pesanan="'+aman(st)+'">'+
+        aman(st||"Semua")+" ("+jumlah+")</button>";
+    }).join("");
+    el.querySelectorAll("[data-status-pesanan]").forEach(function(btn){
+      btn.onclick=function(){
+        filterStatusPesanan=btn.dataset.statusPesanan;
+        gambarPesanan(pesananSemua);};});
+    var pilihSales=document.getElementById("filter-sales-pesanan");
+    var namaSales=[];
+    pesananSemua.forEach(function(o){
+      var n=String(o.sales_penerima||"").trim();
+      if(n&&namaSales.indexOf(n)<0)namaSales.push(n);});
+    namaSales.sort();
+    pilihSales.innerHTML='<option value="">Semua Sales</option>'+
+      namaSales.map(function(n){
+        return '<option'+(filterSalesPesanan===n?" selected":"")+
+          ' value="'+aman(n)+'">'+aman(n)+"</option>";}).join("");
+    pilihSales.onchange=function(){
+      filterSalesPesanan=pilihSales.value;
+      gambarPesanan(pesananSemua);};
+  }
   function gambarPesanan(list){
-    var belumBayar=list.filter(function(o){
+    pesananSemua=list||[];
+    var belumBayar=pesananSemua.filter(function(o){
       return String(o.status||"").toLowerCase().indexOf("belum bayar")>=0;
     }).length;
-    ringkasanBab("pesanan",belumBayar+" belum bayar · "+list.length+" total");
-    document.getElementById("daftar-pesanan").innerHTML=list.length?
+    ringkasanBab("pesanan",belumBayar+" belum bayar · "+
+      pesananSemua.length+" total");
+    gambarFilterPesanan();
+    var tampil=pesananSemua.filter(function(o){
+      if(filterStatusPesanan&&o.status!==filterStatusPesanan)return false;
+      if(filterSalesPesanan&&
+        String(o.sales_penerima||"").trim()!==filterSalesPesanan)
+        return false;
+      return true;
+    });
+    document.getElementById("ringkasan-filter-pesanan").innerHTML=
+      "Menampilkan <strong>"+tampil.length+"</strong> dari "+
+      pesananSemua.length+" pesanan";
+    document.getElementById("daftar-pesanan").innerHTML=tampil.length?
       "<table><tr><th>Pesanan</th><th>Pembeli</th><th>Total</th><th>Status</th><th>Tindakan</th></tr>"+
-      list.map(function(o){
+      tampil.map(function(o){
         return "<tr><td><strong>"+aman(o.no_order||"-")+"</strong><br>"+
           aman(o.tanggal||o.waktu||"")+"<br>"+aman(o.sales_penerima||"")+
           (o.tersembunyi_website?"<br><em>Tersembunyi dari website</em>":"")+
@@ -351,12 +402,16 @@
           (o.tersembunyi_website?"0":"1")+'">'+
           (o.tersembunyi_website?"Tampilkan Lagi":"Hapus dari Website")+
           "</button></td></tr>";}).join("")+"</table>"
-      :"<p>Belum ada pesanan yang tampil.</p>";
+      :"<p>Belum ada pesanan pada pilihan ini.</p>";
     document.querySelectorAll("[data-status]").forEach(function(sel){
       sel.onchange=function(){
         apiToko("ubah_status",{token:token,baris:Number(sel.dataset.status),
           no_order:sel.dataset.order,status:sel.value}).then(simpanToken)
-          .then(function(){popupSimpan(true,"Status pesanan berhasil disimpan");})
+          .then(function(){
+            pesananSemua.forEach(function(o){
+              if(String(o.baris)===sel.dataset.status)o.status=sel.value;});
+            popupSimpan(true,"Status pesanan berhasil disimpan");
+            gambarPesanan(pesananSemua);})
           .catch(function(e){popupSimpan(false,e.message);muat();});};});
     document.querySelectorAll("[data-sembunyi]").forEach(function(btn){
       btn.onclick=function(){
