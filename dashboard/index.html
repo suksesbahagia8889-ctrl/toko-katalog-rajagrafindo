@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101am"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101an"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -11,6 +11,15 @@
   </div><div class="garis-emas"></div>
   <div id="sambutan"></div>
   <div id="chart-dashboard"></div>
+
+  <section class="beranda-dashboard" id="beranda-dashboard">
+    <div class="flyer-home"><div class="flyer-track" id="flyer-track"></div></div>
+    <div class="flyer-dots" id="flyer-dots"></div>
+    <div class="ringkasan-home">
+      <div class="kartu"><small>Pesanan Bulan Ini</small><b id="ringkas-pesanan-home">…</b><small>pesanan masuk website</small></div>
+      <div class="kartu"><small>Omzet Bulan Ini</small><b id="ringkas-omzet-home" style="font-size:21px">…</b><small>website + POS pameran</small></div>
+    </div>
+  </section>
   <nav class="menu-ikon-dashboard" id="menu-ikon-dashboard"
     aria-label="Menu dashboard"></nav>
   <section class="kartu bab-accordion terbuka" style="margin-top:22px" id="bagian-pesanan">
@@ -535,7 +544,24 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101am"></script>
+  <div class="panel-plus-dashboard" id="panel-plus-dashboard" aria-hidden="true">
+    <div class="kepala-plus">
+      <img id="foto-plus-dashboard" alt="Foto sales">
+      <div style="flex:1"><b id="nama-plus-dashboard">Dashboard</b>
+      <div style="font-size:12px;color:#7a6a3a" id="wilayah-plus-dashboard">Rajagrafindo Persada</div></div>
+      <button type="button" id="tutup-plus-dashboard" style="border:1px solid #e6c85a;background:#fff8e2;color:#6b4e03;border-radius:50%;width:32px;height:32px;font-weight:900">✕</button>
+    </div>
+    <div class="kisi-plus" id="kisi-plus-dashboard"></div>
+  </div>
+  <nav class="menu-bawah-dashboard" id="menu-bawah-dashboard" aria-label="Menu bawah dashboard">
+    <button type="button" data-bawah="beranda" class="aktif"><span class="ikon-bawah">⌂</span><span class="label-bawah">Beranda</span></button>
+    <button type="button" data-bawah="katalog"><span class="ikon-bawah">📖</span><span class="label-bawah">Katalog</span></button>
+    <button type="button" data-bawah="plus"><span class="ikon-bawah plus-bawah" id="plus-bawah-dashboard">＋</span><span class="label-bawah">Menu</span></button>
+    <button type="button" data-bawah="foto"><span class="ikon-bawah">📷</span><span class="label-bawah">Foto</span></button>
+    <button type="button" data-bawah="profil"><img class="foto-profil-bawah" id="foto-bawah-dashboard" alt="Profil"><span class="label-bawah">Profil</span></button>
+  </nav>
+
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101an"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -567,6 +593,7 @@
 
   /* Menu ikon dashboard seperti aplikasi HP */
   var menuIkonDashboard=[
+    ["bagian-media","📣","Media Promosi","media"],
     ["bagian-pesanan","🧾","Pesanan","pesanan"],
     ["bagian-pos","🛒","POS Pameran","pos"],
     ["bagian-promo","🔗","Link & QR Promo","promo"],
@@ -604,6 +631,10 @@
   }
   function pilihBabDashboard(id,gulir){
     babAktifDashboard=id;
+    var homeEl=document.getElementById("beranda-dashboard");
+    if(homeEl)homeEl.style.display="none";
+    tandaiMenuBawah(id==="bagian-absensi"?"foto":
+      id==="bagian-profil"?"profil":"plus");
     menuIkonDashboard.forEach(function(m){
       var bab=document.getElementById(m[0]);
       if(bab&&!bab.hidden)bab.style.display=m[0]===id?"":"none";
@@ -616,7 +647,10 @@
     }
   }
   gambarMenuIkonDashboard();
-  pilihBabDashboard("bagian-pesanan",false);
+  menuIkonDashboard.forEach(function(m){
+    var bab=document.getElementById(m[0]);
+    if(bab)bab.style.display="none";
+  });
 
   function ringkasanBab(id,teks){
     var el=document.getElementById("ringkasan-bab-"+id);
@@ -712,6 +746,8 @@
       if(!gudang&&!muat.posDimuat){muat.posDimuat=true;muatPos();}
       if(!gudang&&!muat.promoDimuat){muat.promoDimuat=true;muatPromo();}
       if(!gudang&&!muat.absensiDimuat){muat.absensiDimuat=true;muatAbsensi();}
+      if(!muat.mediaDimuat){muat.mediaDimuat=true;muatMedia();}
+      aturIdentitasBawah(d,s);
       var p=d.profil||{},f=document.getElementById("form-profil");
       ["nama","wa","email","wilayah","biografi","foto_url"].forEach(function(k){
         if(f.elements[k])f.elements[k].value=p[k]||"";});
@@ -797,6 +833,11 @@
         {label:"POS pameran",nilai:omzetPos,warna:"#ef6c00"}
       ])+'<div style="font-weight:900;margin-top:6px">Total '+
       rupiah(omzetWeb+omzetPos)+"</div></div></div>";
+    var rp=document.getElementById("ringkas-pesanan-home");
+    var ro=document.getElementById("ringkas-omzet-home");
+    if(rp)rp.textContent=pesanan.filter(function(o){
+      return bulanIniDashboard(o.tanggal||o.waktu);}).length;
+    if(ro)ro.textContent=rupiah(omzetWeb+omzetPos);
   }
 
   function gambarFilterPesanan(){
@@ -4588,6 +4629,275 @@
   }
 
   muat();
+
+  /* ===== Menu bawah + panel plus + media promosi home ===== */
+  var plusTerbuka=false;
+  function tandaiMenuBawah(kunci){
+    document.querySelectorAll("#menu-bawah-dashboard [data-bawah]")
+      .forEach(function(btn){
+        btn.classList.toggle("aktif",btn.dataset.bawah===kunci);
+      });
+  }
+  function aturPanelPlus(buka){
+    plusTerbuka=!!buka;
+    var panel=document.getElementById("panel-plus-dashboard");
+    panel.classList.toggle("terbuka",plusTerbuka);
+    panel.setAttribute("aria-hidden",plusTerbuka?"false":"true");
+    document.getElementById("plus-bawah-dashboard").style.transform=
+      plusTerbuka?"rotate(45deg)":"rotate(0deg)";
+    if(plusTerbuka)gambarPanelPlus();
+  }
+  function gambarPanelPlus(){
+    var el=document.getElementById("kisi-plus-dashboard");
+    el.innerHTML=menuIkonDashboard.filter(function(m){
+      var bab=document.getElementById(m[0]);
+      return bab&&!bab.hidden;
+    }).map(function(m){
+      return '<button type="button" class="item-plus" data-plus-bab="'+m[0]+
+        '"><span style="font-size:20px">'+m[1]+'</span><b style="font-size:13px">'+
+        aman(m[2])+"</b></button>";
+    }).join("");
+    el.querySelectorAll("[data-plus-bab]").forEach(function(btn){
+      btn.onclick=function(){
+        aturPanelPlus(false);
+        pilihBabDashboard(btn.dataset.plusBab,true);
+      };});
+  }
+  function tampilBerandaDashboard(){
+    aturPanelPlus(false);
+    menuIkonDashboard.forEach(function(m){
+      var bab=document.getElementById(m[0]);
+      if(bab)bab.style.display="none";
+    });
+    var homeEl=document.getElementById("beranda-dashboard");
+    if(homeEl)homeEl.style.display="";
+    tandaiMenuBawah("beranda");
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  document.querySelectorAll("#menu-bawah-dashboard [data-bawah]")
+    .forEach(function(btn){
+      btn.onclick=function(){
+        var kunci=btn.dataset.bawah;
+        if(kunci==="beranda")tampilBerandaDashboard();
+        else if(kunci==="katalog"){
+          var slug=(window.salesAktif&&window.salesAktif())||usernameSaya||"";
+          location.href="../katalog/"+(slug?"?sales="+encodeURIComponent(slug):"");
+        }
+        else if(kunci==="plus")aturPanelPlus(!plusTerbuka);
+        else if(kunci==="foto"){aturPanelPlus(false);
+          pilihBabDashboard("bagian-absensi",true);}
+        else if(kunci==="profil"){aturPanelPlus(false);
+          pilihBabDashboard("bagian-profil",true);}
+      };});
+  document.getElementById("tutup-plus-dashboard").onclick=function(){
+    aturPanelPlus(false);};
+  var gulirTerakhirBawah=0;
+  window.addEventListener("scroll",function(){
+    var y=window.scrollY||0;
+    var nav=document.getElementById("menu-bawah-dashboard");
+    if(y>140&&y>gulirTerakhirBawah+4&&!plusTerbuka)
+      nav.classList.add("sembunyi");
+    else if(y<gulirTerakhirBawah-4||y<=140)
+      nav.classList.remove("sembunyi");
+    gulirTerakhirBawah=y;
+  },{passive:true});
+  function aturIdentitasBawah(d,s){
+    var foto=(d.profil&&d.profil.foto_url)||(s&&s.foto)||"";
+    ["foto-bawah-dashboard","foto-plus-dashboard"].forEach(function(id){
+      var img=document.getElementById(id);
+      if(img&&foto)img.src=foto;
+    });
+    document.getElementById("nama-plus-dashboard").textContent=
+      d.nama||d.username||"Dashboard";
+    document.getElementById("wilayah-plus-dashboard").textContent=
+      (d.profil&&d.profil.wilayah)||(s&&s.wilayah)||"Rajagrafindo Persada";
+  }
+
+  var mediaSemua=[],flyerIdx=0,flyerTimer=null,flyerStartX=null;
+  var flyerContoh=[
+    {judul:"Pengantar Ilmu Politik",teks:"Diskon 20% · Rp102.000",
+     bg:"linear-gradient(120deg,#d81b8c,#7b1fa2 65%,#311b92)",icon:"📘"},
+    {judul:"Buku Kuliah Lengkap",teks:"Hukum · Pendidikan · Ekonomi",
+     bg:"linear-gradient(120deg,#0f766e,#115e59 60%,#042f2e)",icon:"🎓"},
+    {judul:"Khadijahnomic",teks:"Best seller bulan ini",
+     bg:"linear-gradient(120deg,#b45309,#92400e 60%,#451a03)",icon:"🏆"}
+  ];
+  function gambarFlyerHome(){
+    var aktif=mediaSemua.filter(function(m){return m.status!=="Nonaktif";});
+    var track=document.getElementById("flyer-track");
+    var dots=document.getElementById("flyer-dots");
+    if(aktif.length){
+      track.innerHTML=aktif.map(function(m){
+        var posisi=m.fokus==="atas"?"center top":
+          m.fokus==="bawah"?"center bottom":"center";
+        return '<article class="flyer-kartu" data-flyer-tautan="'+
+          aman(m.tautan||"")+'"><img src="'+aman(m.url)+
+          '" alt="'+aman(m.judul||"Media promosi")+
+          '" style="object-position:'+posisi+'" loading="lazy">'+
+          '<div class="flyer-isi"><span class="flyer-label">MEDIA PROMOSI</span>'+
+          (m.judul?"<h3>"+aman(m.judul)+"</h3>":"")+
+          (m.teks?"<p>"+aman(m.teks)+"</p>":"")+"</div></article>";
+      }).join("");
+    }else{
+      track.innerHTML=flyerContoh.map(function(f){
+        return '<article class="flyer-kartu" style="background:'+f.bg+'">'+
+          '<div style="position:absolute;right:16px;bottom:4px;font-size:72px">'+
+          f.icon+'</div><div class="flyer-isi">'+
+          '<span class="flyer-label">MEDIA PROMOSI</span><h3>'+
+          aman(f.judul)+"</h3><p>"+aman(f.teks)+"</p></div></article>";
+      }).join("");
+    }
+    var jumlah=track.children.length;
+    dots.innerHTML=Array.prototype.map.call(track.children,function(_,i){
+      return '<button type="button" data-flyer-dot="'+i+
+        '" aria-label="Flyer '+(i+1)+'" style="width:7px"></button>';
+    }).join("");
+    dots.querySelectorAll("[data-flyer-dot]").forEach(function(dot){
+      dot.onclick=function(){tampilFlyer(Number(dot.dataset.flyerDot));
+        mulaiFlyer();};});
+    track.querySelectorAll("[data-flyer-tautan]").forEach(function(kartu){
+      kartu.onclick=function(){
+        if(kartu.dataset.flyerTautan)
+          window.open(kartu.dataset.flyerTautan,"_blank","noopener");
+      };});
+    tampilFlyer(0);mulaiFlyer();
+  }
+  function tampilFlyer(n){
+    var track=document.getElementById("flyer-track");
+    if(!track.children.length)return;
+    flyerIdx=((n%track.children.length)+track.children.length)%
+      track.children.length;
+    var w=track.children[0].offsetWidth+12;
+    track.style.transform="translateX("+(-flyerIdx*w)+"px)";
+    document.querySelectorAll("#flyer-dots button").forEach(function(dot,i){
+      dot.classList.toggle("aktif",i===flyerIdx);
+      dot.style.width=i===flyerIdx?"22px":"7px";
+    });
+  }
+  function mulaiFlyer(){
+    clearInterval(flyerTimer);
+    flyerTimer=setInterval(function(){tampilFlyer(flyerIdx+1);},3400);
+  }
+  (function(){
+    var track=document.getElementById("flyer-track");
+    track.addEventListener("pointerdown",function(e){
+      flyerStartX=e.clientX;clearInterval(flyerTimer);});
+    track.addEventListener("pointerup",function(e){
+      if(flyerStartX===null)return;
+      var dx=e.clientX-flyerStartX;
+      if(dx<-36)tampilFlyer(flyerIdx+1);
+      else if(dx>36)tampilFlyer(flyerIdx-1);
+      flyerStartX=null;mulaiFlyer();
+    });
+  })();
+  function gambarDaftarMedia(){
+    var el=document.getElementById("daftar-media");
+    var bolehKelola=peranSaya!=="admin_gudang";
+    document.getElementById("alat-media").hidden=!bolehKelola;
+    ringkasanBab("media",mediaSemua.filter(function(m){
+      return m.status!=="Nonaktif";}).length+" flyer aktif");
+    if(!mediaSemua.length){
+      el.innerHTML="<p><small>Belum ada media promosi. Upload foto pertama "+
+        "di atas, flyer contoh tampil sementara di home.</small></p>";
+      return;
+    }
+    el.innerHTML=mediaSemua.map(function(m){
+      var milikSaya=peranSaya==="admin"||m.username===usernameSaya;
+      return '<div class="media-baris"><img src="'+aman(m.url)+'" alt="">'+
+        '<div class="media-info"><b>'+aman(m.judul||"Media promosi")+"</b>"+
+        '<div style="font-size:12px;color:#7a6a3a">'+aman(m.sales_nama||"")+
+        " · "+aman(m.waktu||"")+" · "+aman(m.status)+"</div>"+
+        (m.teks?'<div style="font-size:12.5px">'+aman(m.teks)+"</div>":"")+
+        "</div>"+
+        (bolehKelola&&milikSaya?
+          '<div style="display:grid;gap:6px">'+
+          '<button type="button" class="tombol" data-media-status="'+aman(m.id)+
+          '" data-status-baru="'+(m.status==="Nonaktif"?"Aktif":"Nonaktif")+'">'+
+          (m.status==="Nonaktif"?"Aktifkan":"Nonaktifkan")+"</button>"+
+          '<button type="button" class="tombol" data-media-hapus="'+aman(m.id)+
+          '">🗑 Hapus</button></div>':"")+
+        "</div>";
+    }).join("");
+    el.querySelectorAll("[data-media-status]").forEach(function(btn){
+      btn.onclick=function(){
+        apiToko("media_ubah",{token:token,id:btn.dataset.mediaStatus,
+          status:btn.dataset.statusBaru}).then(simpanToken)
+          .then(function(){muatMedia();})
+          .catch(function(e){popupSimpan(false,e.message);});
+      };});
+    el.querySelectorAll("[data-media-hapus]").forEach(function(btn){
+      btn.onclick=function(){
+        if(!confirm("Hapus media promosi ini?"))return;
+        apiToko("media_ubah",{token:token,id:btn.dataset.mediaHapus,
+          hapus:true}).then(simpanToken)
+          .then(function(){muatMedia();})
+          .catch(function(e){popupSimpan(false,e.message);});
+      };});
+  }
+  function muatMedia(){
+    apiToko("media_daftar",{token:token}).then(simpanToken)
+      .then(function(d){
+        mediaSemua=d.media||[];
+        gambarFlyerHome();gambarDaftarMedia();
+      }).catch(function(e){
+        document.getElementById("daftar-media").textContent=e.message;
+        gambarFlyerHome();
+      });
+  }
+  function kecilkanFotoMedia(file){
+    return new Promise(function(resolve,reject){
+      var img=new Image();
+      var url=URL.createObjectURL(file);
+      img.onload=function(){
+        URL.revokeObjectURL(url);
+        var maks=1600;
+        var skala=Math.min(1,maks/Math.max(img.width,img.height));
+        var kanvas=document.createElement("canvas");
+        kanvas.width=Math.round(img.width*skala);
+        kanvas.height=Math.round(img.height*skala);
+        kanvas.getContext("2d").drawImage(img,0,0,kanvas.width,kanvas.height);
+        resolve(kanvas.toDataURL("image/jpeg",0.85));
+      };
+      img.onerror=function(){URL.revokeObjectURL(url);
+        reject(new Error("Foto tidak bisa dibaca: "+file.name));};
+      img.src=url;
+    });
+  }
+  document.getElementById("media-file").addEventListener("change",function(){
+    var files=[].slice.call(this.files||[]);
+    document.getElementById("media-pratinjau").innerHTML=files.map(function(f){
+      return '<img src="'+URL.createObjectURL(f)+
+        '" style="width:96px;height:60px;object-fit:cover;border-radius:10px;margin-right:6px" alt="">';
+    }).join("");
+  });
+  document.getElementById("btn-unggah-media").onclick=function(){
+    var input=document.getElementById("media-file");
+    var files=[].slice.call(input.files||[]);
+    if(!files.length){popupSimpan(false,"Pilih foto promosi dulu.");return;}
+    var tombol=this;tombol.disabled=true;
+    var judul=document.getElementById("media-judul").value;
+    var teks=document.getElementById("media-teks").value;
+    var tautan=document.getElementById("media-tautan").value;
+    var fokus=document.getElementById("media-fokus").value;
+    var rantai=Promise.resolve();
+    files.forEach(function(file){
+      rantai=rantai.then(function(){return kecilkanFotoMedia(file);})
+        .then(function(dataUrl){
+          return apiToko("media_simpan",{token:token,judul:judul,teks:teks,
+            tautan:tautan,fokus:fokus,nama_file:file.name,
+            gambar_base64:dataUrl}).then(simpanToken);
+        });
+    });
+    rantai.then(function(){
+      tombol.disabled=false;input.value="";
+      document.getElementById("media-pratinjau").innerHTML="";
+      popupSimpan(true,files.length+" media promosi tersimpan.");
+      muatMedia();
+    }).catch(function(e){
+      tombol.disabled=false;popupSimpan(false,e.message);
+    });
+  };
+  gambarFlyerHome();
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
