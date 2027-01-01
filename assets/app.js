@@ -460,6 +460,22 @@
       e.preventDefault();
       var dd = tombol.parentElement.querySelector(".dropdown-kategori");
       dd.hidden = !dd.hidden;
+      if (!dd.hidden && !dd.dataset.semua && window.apiToko) {
+        dd.dataset.semua = "memuat";
+        var dasar = tombol.getAttribute("href");
+        apiToko("kategori", {}).then(function (d) {
+          var daftar = (d && d.kategori) || [];
+          if (!daftar.length) return;
+          dd.innerHTML = '<a href="' + dasar + '">Semua Kategori</a>' +
+            daftar.map(function (k) {
+              return '<a href="' + dasar + "&kategori=" +
+                encodeURIComponent(k.nama) + '">' +
+                k.nama.replace(/&/g, "&amp;").replace(/</g, "&lt;") +
+                ' <small>(' + k.jumlah + ")</small></a>";
+            }).join("");
+          dd.dataset.semua = "selesai";
+        }).catch(function () { delete dd.dataset.semua; });
+      }
     }
   });
   if (window.matchMedia("(pointer:fine)").matches &&
