@@ -678,60 +678,6 @@
             batasAtas = null;
           }
           perbaruiBilah();
-        /* Klon menempel langsung di body: pasti terlihat saat
-           gulir jauh, pencarian dan status tersinkron dua arah. */
-        var klon = bilah.cloneNode(true);
-        klon.classList.add("bilah-lengket-klon", "kecil");
-        klon.removeAttribute("id");
-        klon.querySelectorAll("[id]").forEach(function (el) {
-          el.removeAttribute("id");
-        });
-        document.body.appendChild(klon);
-        var cariAsli = bilah.querySelector("input");
-        var statusAsli = bilah.querySelector("select");
-        var cariKlon = klon.querySelector("input");
-        var statusKlon = klon.querySelector("select");
-        if (cariKlon && cariAsli) {
-          cariKlon.addEventListener("input", function () {
-            cariAsli.value = cariKlon.value;
-            cariAsli.dispatchEvent(new Event("input",
-              { bubbles: true }));
-          });
-          cariAsli.addEventListener("input", function () {
-            if (cariKlon.value !== cariAsli.value) {
-              cariKlon.value = cariAsli.value;
-            }
-          });
-        }
-        if (statusKlon && statusAsli) {
-          statusKlon.value = statusAsli.value;
-          statusKlon.addEventListener("change", function () {
-            statusAsli.value = statusKlon.value;
-            statusAsli.dispatchEvent(new Event("change",
-              { bubbles: true }));
-          });
-          statusAsli.addEventListener("change", function () {
-            statusKlon.value = statusAsli.value;
-          });
-        }
-        window.addEventListener("scroll", function () {
-          klon.classList.toggle("tampil",
-            (window.scrollY || 0) > 700);
-        }, { passive: true });
-        /* Pengamat posisi bilah asli: klon tampil begitu bilah
-           asli lewat ke atas layar, apa pun wadah gulirnya. */
-        setInterval(function () {
-          var r = bilah.getBoundingClientRect();
-          klon.classList.toggle("tampil", r.bottom < 0);
-        }, 400);
-        if ("IntersectionObserver" in window) {
-          new IntersectionObserver(function (entri) {
-            var e = entri[0];
-            klon.classList.toggle("tampil",
-              !e.isIntersecting &&
-              e.boundingClientRect.top < 0);
-          }, { threshold: 0 }).observe(bilah);
-        }
         });
         perbaruiBilah();
       } else if (coba > 16) clearInterval(timer);
