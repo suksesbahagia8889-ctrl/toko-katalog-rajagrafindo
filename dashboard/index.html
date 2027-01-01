@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101y"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101z"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -489,7 +489,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101y"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101z"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -2349,7 +2349,6 @@
             '<div class="scan-aksi">'+
             '<button class="tombol tombol-utama tombol-besar" id="btn-simpan-opname-scan" type="button">Simpan Qty Fisik</button>'+
             tombolBatalScan()+
-            '<button class="tombol tombol-besar" id="btn-scan-lagi" type="button">📷 Scan Berikutnya</button>'+
             '<button class="tombol tombol-besar" id="btn-scan-tutup" type="button">✓ Selesai</button></div>');
           pasangTombolPanelScan();
           document.getElementById("btn-simpan-opname-scan").onclick=function(){
@@ -2360,10 +2359,9 @@
               penulis:bukuScan.penulis||"",qty_fisik:Number(qty)})
             .then(function(r){
               popupSimpan(true,r.pesan||"Qty fisik tersimpan");
-              panelScan('<p class="scan-sukses">✓ '+
-                aman(r.pesan||"Qty fisik tersimpan")+"</p>"+
-                tombolScanBerikutnya(true));
-              pasangTombolPanelScan();muatOpname();})
+              muatOpname();
+              /* morphing selesai lalu langsung scan berikutnya */
+              setTimeout(function(){panelScan("");mulaiScan("opname");},2350);})
             .catch(function(e){popupSimpan(false,e.message);});};
           return;
         }
