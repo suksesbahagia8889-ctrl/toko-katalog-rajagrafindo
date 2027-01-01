@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101al"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101am"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -332,15 +332,23 @@
       <span class="panah-bab" aria-hidden="true"></span></button></h2>
     <div class="panel-bab" id="panel-pinjaman" role="region" aria-labelledby="kepala-pinjaman" aria-hidden="true" inert>
     <div class="panel-bab-dalam"><div class="panel-bab-isi">
-    <p><small>Buku yang <strong>dipinjam Admin untuk penjualan Shopee</strong>.
-    Yang scan dan mengubah status hanya <strong>Admin Gudang</strong>;
-    Admin hanya melihat dan mengunduh data, sales hanya melihat.
-    Buku yang sama tetap satu baris, tiap pinjaman berikutnya masuk
-    kolom berbeda berisi qty dan tanggal penambahannya.</small></p>
+    <p><small>Buku yang <strong>dipinjam Admin Shopee dan semua sales</strong>.
+    Yang scan dan mengubah status hanya <strong>Admin Gudang</strong>
+    setelah memilih dan mengunci nama peminjam; Admin hanya melihat
+    dan mengunduh data, sales melihat semua peminjam.
+    Buku yang sama per peminjam tetap satu baris, tiap pinjaman
+    berikutnya masuk kolom berbeda berisi qty dan tanggal
+    penambahannya.</small></p>
+    <h3 style="margin-top:18px">Peminjam Buku</h3>
+    <div id="tombol-peminjam" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"></div>
     <div id="alat-pinjaman-gudang" hidden>
-      <p class="baris" style="flex-wrap:wrap;margin-top:14px">
-        <button class="tombol tombol-utama tombol-besar" id="btn-scan-pinjaman" type="button">📷 Scan ISBN Buku</button>
-        <button class="tombol" id="btn-manual-pinjaman" type="button">✍️ Input Manual</button>
+      <p class="baris" style="flex-wrap:wrap;margin-top:6px">
+        <button class="tombol tombol-utama tombol-besar" id="btn-kunci-peminjam" type="button" style="flex:1">🔒 Kunci Peminjam</button>
+      </p>
+      <p id="status-kunci-peminjam" style="text-align:center"><small>Pilih nama peminjam dulu, lalu kunci untuk scan.</small></p>
+      <p class="baris" style="flex-wrap:wrap;margin-top:10px">
+        <button class="tombol tombol-utama tombol-besar" id="btn-scan-pinjaman" type="button" disabled>📷 Scan ISBN Buku</button>
+        <button class="tombol" id="btn-manual-pinjaman" type="button" disabled>✍️ Input Manual</button>
       </p>
       <form id="form-manual-pinjaman" hidden>
         <div class="kisi-form">
@@ -527,7 +535,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101al"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101am"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -3093,7 +3101,21 @@
      lihat + unduh data; sales hanya lihat. Buku sama satu baris,
      qty dijumlah, tiap pinjaman berikutnya kolom berbeda berisi
      qty di atas dan tanggal penambahan di bawahnya. */
-  var pinjamanSemua=[];
+  var pinjamanSemua=[],pinjamanPilih="semua",pinjamanTerkunci=false;
+  var PEMINJAM_PINJAMAN=[
+    {slug:"admin-shopee",nama:"Admin Shopee"},
+    {slug:"ahmad-fauzi",nama:"Ahmad Fauzi"},
+    {slug:"abdul-kohar",nama:"Abdul Kohar"},
+    {slug:"candra",nama:"Candra"}];
+  function namaPeminjamPinjaman(slug){
+    var p=PEMINJAM_PINJAMAN.filter(function(x){
+      return x.slug===slug;})[0];
+    return p?p.nama:"Admin Shopee";
+  }
+  function peminjamBarisPinjaman(b){
+    return PEMINJAM_PINJAMAN.some(function(x){
+      return x.slug===b.peminjam;})?b.peminjam:"admin-shopee";
+  }
   function tanggalSingkatPinjaman(t){
     var b=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep",
       "Okt","Nov","Des"];
@@ -3136,10 +3158,68 @@
       return b.status==="Dipinjam";}).length;
     ringkasanBab("pinjaman",aktif+" dipinjam · "+
       pinjamanSemua.length+" data");
+    var btnWrap=document.getElementById("tombol-peminjam");
+    btnWrap.innerHTML=[{slug:"semua",nama:"Semua"}]
+      .concat(PEMINJAM_PINJAMAN).map(function(x){
+      var on=x.slug===pinjamanPilih;
+      var nonaktif=gudang&&pinjamanTerkunci&&!on;
+      return '<button type="button" class="tombol'+
+        (on?" tombol-utama":"")+'" data-peminjam="'+x.slug+'"'+
+        (nonaktif?" disabled":"")+' style="padding:10px 16px'+
+        (nonaktif?";opacity:.45":"")+'">'+
+        (x.slug==="semua"?"Semua":"👤 "+aman(x.nama))+"</button>";
+    }).join("");
+    btnWrap.querySelectorAll("[data-peminjam]").forEach(function(btn){
+      btn.onclick=function(){
+        if(gudang&&pinjamanTerkunci)return;
+        pinjamanPilih=btn.dataset.peminjam;gambarPinjaman();};
+    });
+    if(gudang){
+      var siap=pinjamanTerkunci&&pinjamanPilih!=="semua";
+      var btnKunci=document.getElementById("btn-kunci-peminjam");
+      btnKunci.textContent=pinjamanTerkunci
+        ?"🔓 Buka Kunci Peminjam ("+
+          namaPeminjamPinjaman(pinjamanPilih)+")"
+        :"🔒 Kunci Peminjam";
+      document.getElementById("status-kunci-peminjam").innerHTML=
+        pinjamanTerkunci
+        ?"<small><strong>🔒 Terkunci atas nama "+
+          aman(namaPeminjamPinjaman(pinjamanPilih))+
+          ".</strong> Scan masuk ke peminjam ini.</small>"
+        :(pinjamanPilih==="semua"
+          ?"<small>Pilih nama peminjam dulu, lalu kunci untuk scan.</small>"
+          :"<small>Tekan Kunci Peminjam untuk mulai scan atas nama "+
+            aman(namaPeminjamPinjaman(pinjamanPilih))+".</small>");
+      document.getElementById("btn-scan-pinjaman").disabled=!siap;
+      document.getElementById("btn-manual-pinjaman").disabled=!siap;
+    }
     var el=document.getElementById("daftar-pinjaman");
-    if(!pinjamanSemua.length){
-      el.innerHTML="<p>Belum ada data pinjaman buku.</p>";return;}
-    el.innerHTML=pinjamanSemua.map(function(b){
+    var tampil=pinjamanPilih==="semua"?pinjamanSemua
+      :pinjamanSemua.filter(function(b){
+        return peminjamBarisPinjaman(b)===pinjamanPilih;});
+    if(!tampil.length){
+      el.innerHTML="<p>Belum ada data pinjaman"+
+        (pinjamanPilih==="semua"?" buku."
+          :" untuk "+aman(namaPeminjamPinjaman(pinjamanPilih))+".")+
+        "</p>";return;}
+    var urutan=pinjamanPilih==="semua"
+      ?PEMINJAM_PINJAMAN.map(function(x){return x.slug;})
+      :[pinjamanPilih];
+    el.innerHTML=urutan.map(function(slug){
+      var grup=tampil.filter(function(b){
+        return peminjamBarisPinjaman(b)===slug;});
+      if(!grup.length)return "";
+      var totGrup=grup.reduce(function(j,b){
+        return j+(Number(b.qty_total)||0);},0);
+      var kepala='<div style="display:flex;justify-content:space-between;'+
+        'align-items:center;gap:10px;background:linear-gradient('+
+        '135deg,#f3e2a7,#e6c85a);border-radius:12px;padding:9px 13px;'+
+        'color:#4a3503;margin:14px 0 9px"><strong>👤 '+
+        aman(namaPeminjamPinjaman(slug))+'</strong>'+
+        '<span style="font-size:12.5px;font-weight:800">'+
+        grup.length+" judul · "+totGrup+" qty</span></div>";
+      return kepala+grup.map(function(b){
+
       var kolom=rincianPinjaman(b).map(function(x,i){
         return '<div style="flex:1;min-width:86px;text-align:center;'+
           'border:1px solid #e8d9a8;border-radius:11px;padding:8px 4px">'+
@@ -3165,7 +3245,7 @@
         '<div style="display:flex;justify-content:space-between;gap:10px">'+
         '<div class="info-sheet"><strong>'+aman(b.judul||"-")+"</strong>"+
         "<span>"+aman(b.isbn||"-")+" · "+aman(b.penulis||"")+
-        "<br>Dipinjam Admin · untuk Shopee</span></div>"+
+        "<br>Peminjam: "+aman(namaPeminjamPinjaman(peminjamBarisPinjaman(b)))+"</span></div>"+
         '<div style="text-align:right;flex:none"><b style="font-size:19px">'+
         b.qty_total+'</b><div style="font-size:12.5px">total qty</div>'+
         '<span style="display:inline-block;margin-top:4px;padding:2px 10px;'+
@@ -3174,6 +3254,7 @@
         aman(b.status||"Dipinjam")+"</span></div></div>"+
         '<div style="display:flex;gap:8px;margin-top:10px;overflow-x:auto">'+
         kolom+"</div>"+tombol+"</div>";
+      }).join("");
     }).join("");
     el.querySelectorAll("[data-status-pinjaman]").forEach(function(btn){
       btn.onclick=function(){
@@ -3201,7 +3282,11 @@
       document.getElementById("daftar-pinjaman").textContent=e.message;});
   }
   function simpanPinjaman(data){
+    if(!pinjamanTerkunci||pinjamanPilih==="semua")
+      return Promise.reject(new Error(
+        "Pilih nama peminjam dulu, lalu kunci untuk scan."));
     return apiToko("pinjaman_simpan",{token:token,
+      peminjam:pinjamanPilih,
       isbn:data.isbn||"",judul:data.judul||"",
       penulis:data.penulis||"",qty_pinjam:data.qty_pinjam})
       .then(simpanToken);
@@ -3213,9 +3298,20 @@
     pilihBabDashboard("bagian-pinjaman",true);
     f.elements.judul.focus();
   }
+  document.getElementById("btn-kunci-peminjam").onclick=function(){
+    if(!pinjamanTerkunci&&pinjamanPilih==="semua"){
+      popupSimpan(false,"Pilih nama peminjam dulu.");return;}
+    pinjamanTerkunci=!pinjamanTerkunci;gambarPinjaman();
+  };
   document.getElementById("btn-scan-pinjaman").onclick=function(){
+    if(!pinjamanTerkunci||pinjamanPilih==="semua"){
+      popupSimpan(false,"Pilih nama peminjam dulu, lalu kunci untuk scan.");
+      return;}
     mulaiScan("pinjaman");};
   document.getElementById("btn-manual-pinjaman").onclick=function(){
+    if(!pinjamanTerkunci||pinjamanPilih==="semua"){
+      popupSimpan(false,"Pilih nama peminjam dulu, lalu kunci untuk scan.");
+      return;}
     bukaFormManualPinjaman("");};
   document.getElementById("form-manual-pinjaman").onsubmit=function(e){
     e.preventDefault();
@@ -3236,7 +3332,7 @@
       .replace(/\(/g,"\\(").replace(/\)/g,"\\)")
       .replace(/[^\x20-\x7E]/g,"-");}
     function bungkusSel(teks,lebarPt,ukuran,maks){
-      var maksKarakter=Math.max(5,Math.floor(lebarPt/(ukuran*0.56)));
+      var maksKarakter=Math.max(5,Math.floor(lebarPt/(ukuran*0.62)));
       var kata=[];
       String(teks||"-").split(" ").forEach(function(k){
         while(k.length>maksKarakter){
@@ -3251,30 +3347,33 @@
       return baris.length?baris:["-"];
     }
     var nPinjam=jumlahPinjamTerbanyak(list);
-    var lebarPinjam=52;
-    var tetap=24+82+42+46; /* No ISBN Total Status */
+    var lebarPinjam=48;
+    var tetap=24+78+56+40+44; /* No ISBN Peminjam Total Status */
     var sisaJP=523-tetap-lebarPinjam*nPinjam;
     if(sisaJP<120){
       lebarPinjam=Math.max(40,Math.floor((523-tetap-120)/nPinjam));
       sisaJP=523-tetap-lebarPinjam*nPinjam;
     }
-    var lebarJudul=Math.round(sisaJP*0.62);
+    var lebarJudul=Math.round(sisaJP*0.58);
     var lebarPengarang=sisaJP-lebarJudul;
     var kolom=[{judul:"No",lebar:24,tengah:true,huruf:8.5},
-      {judul:"ISBN",lebar:82,huruf:7},
+      {judul:"ISBN",lebar:78,huruf:6.1},
+      {judul:"Peminjam",lebar:56,huruf:7.4},
       {judul:"Judul",lebar:lebarJudul,huruf:8.2},
       {judul:"Pengarang",lebar:lebarPengarang,huruf:8.2}];
     for(var si=0;si<nPinjam;si++)
       kolom.push({judul:"Pinjam\n"+(si+1),lebar:lebarPinjam,
         tengah:true,huruf:9,pinjam:true});
-    kolom.push({judul:"Total\nQty",lebar:42,tengah:true,huruf:9},
-      {judul:"Status",lebar:46,tengah:true,huruf:8});
+    kolom.push({judul:"Total\nQty",lebar:40,tengah:true,huruf:9},
+      {judul:"Status",lebar:44,tengah:true,huruf:7.1});
     var totalQty=list.reduce(function(j,b){
       return j+(Number(b.qty_total)||0);},0);
     var tanggal=tanggalIndoSample(tanggalHariIniSample());
     var barisData=list.map(function(b,i){
       var rincian=rincianPinjaman(b);
-      var nilai=[String(i+1),b.isbn||"-",b.judul||"-",b.penulis||"-"];
+      var nilai=[String(i+1),b.isbn||"-",
+        b.peminjam_nama||namaPeminjamPinjaman(peminjamBarisPinjaman(b)),
+        b.judul||"-",b.penulis||"-"];
       for(var sj=0;sj<nPinjam;sj++)
         nilai.push(rincian[sj]
           ?rincian[sj].qty+"\n"+(rincian[sj].tanggal
@@ -3313,11 +3412,11 @@
     var aliranHalaman=halaman.map(function(isi,hi){
       var a="";
       if(hi===0){
-        a+=teks(X,792,16,true,"BUKTI PINJAMAN BUKU ADMIN SHOPEE",
+        a+=teks(X,792,16,true,"BUKTI PINJAMAN BUKU",
           "0.45 0.32 0.05");
         a+=teks(X,774,11,true,"PT RajaGrafindo Persada","0.25 0.2 0.1");
         a+=kotak(X,762,LEBAR,2.5,"0.79 0.64 0.15",null);
-        var info=[["Dipinjam oleh","Admin (penjualan Shopee)"],
+        var info=[["Peminjam","Admin Shopee, Ahmad Fauzi, Abdul Kohar, Candra"],
           ["Dicatat oleh","Admin Gudang"],["Tanggal",tanggal],
           ["Jumlah judul",String(list.length)],
           ["Total qty pinjam",String(totalQty)]];
@@ -3372,11 +3471,11 @@
           labelTotal,"0.35 0.28 0.12");
         var yTtd=yAkhir-58;
         a+=teks(X+30,yTtd,10,false,"Admin Gudang,","0.12 0.1 0.08");
-        a+=teks(X+LEBAR-190,yTtd,10,false,"Admin,","0.12 0.1 0.08");
+        a+=teks(X+LEBAR-190,yTtd,10,false,"Peminjam,","0.12 0.1 0.08");
         a+=kotak(X+30,yTtd-62,170,0.8,"0.4 0.35 0.25",null);
         a+=kotak(X+LEBAR-190,yTtd-62,170,0.8,"0.4 0.35 0.25",null);
         a+=teks(X+30,yTtd-76,10,true,"Slamet Radian","0.12 0.1 0.08");
-        a+=teks(X+LEBAR-190,yTtd-76,10,true,"Admin Shopee","0.12 0.1 0.08");
+        a+=teks(X+LEBAR-190,yTtd-76,10,true,"(nama peminjam)","0.12 0.1 0.08");
       }
       a+=teks(X+LEBAR/2-28,32,9,false,
         "Halaman "+(hi+1)+" dari "+totalHalaman,"0.45 0.4 0.3");
@@ -3415,11 +3514,15 @@
   function unduhPinjaman(jenis){
     apiToko("pinjaman_unduh",{token:token}).then(simpanToken)
     .then(function(d){
-      var list=d.pinjaman||[];
+      var list=(d.pinjaman||[]).slice().sort(function(a,b){
+        return PEMINJAM_PINJAMAN.findIndex(function(x){
+            return x.slug===peminjamBarisPinjaman(a);})-
+          PEMINJAM_PINJAMAN.findIndex(function(x){
+            return x.slug===peminjamBarisPinjaman(b);});});
       if(!list.length){popupSimpan(false,"Belum ada data pinjaman.");return;}
       if(jenis==="excel"){
         var nP=jumlahPinjamTerbanyak(list);
-        var kepala=["No","ISBN","Judul","Pengarang"];
+        var kepala=["No","Peminjam","ISBN","Judul","Pengarang"];
         for(var px=0;px<nP;px++)kepala.push("Pinjam "+(px+1));
         kepala.push("Total Qty","Status");
         var isi='<html xmlns:x="urn:schemas-microsoft-com:office:excel">'+
@@ -3427,7 +3530,7 @@
           kepala.map(function(k){return "<th>"+aman(k)+"</th>";}).join("")+
           "</tr>"+list.map(function(b,i){
             var rincian=rincianPinjaman(b);
-            var selX=[i+1,b.isbn,b.judul,b.penulis];
+            var selX=[i+1,b.peminjam_nama||namaPeminjamPinjaman(peminjamBarisPinjaman(b)),b.isbn,b.judul,b.penulis];
             for(var py=0;py<nP;py++)
               selX.push(rincian[py]
                 ?rincian[py].qty+" ("+(rincian[py].tanggal
