@@ -596,16 +596,3 @@
     });
   }).observe(document.body, { childList: true, subtree: true });
 
-  /* Perpindahan halaman lembut: halaman memudar keluar sebelum
-     pindah, halaman tujuan memudar masuk. */
-  document.addEventListener("click", function (e) {
-    var a = e.target.closest("a[href]");
-    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.target === "_blank") return;
-    var url;
-    try { url = new URL(a.href, location.href); } catch (err) { return; }
-    if (url.origin !== location.origin || url.pathname === location.pathname) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    e.preventDefault();
-    document.body.classList.add("halaman-pergi");
-    setTimeout(function () { location.href = a.href; }, 220);
-  });
