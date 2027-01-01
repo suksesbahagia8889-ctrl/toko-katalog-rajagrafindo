@@ -1101,3 +1101,8 @@ body.sedang-scan{overflow:hidden}
 
 .buku .penulis-buku{display:-webkit-box;-webkit-line-clamp:3;
   -webkit-box-orient:vertical;overflow:hidden}
+
+.label-po{position:absolute;left:8px;bottom:8px;z-index:2;
+  background:linear-gradient(135deg,#e6c85a,#b98a16);color:#fff;
+  font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;
+  box-shadow:0 3px 8px rgba(0,0,0,.25)}

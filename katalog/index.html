@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101n">
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101o">
 <style>
 /* Katalog: stagger kartu 40ms (cap di JS), morph tombol keranjang,
    bottom sheet keranjang naik pegas. Inline khusus halaman ini. */
@@ -115,7 +115,7 @@
   <a class="tombol tombol-utama tombol-besar" id="btn-checkout-sheet"
     href="../checkout/">Checkout → Pilih Pengiriman</a>
 </section>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101n"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101o"></script>
 <script>
 (function(){
   var halaman=1,totalHalaman=1,sales=salesAktif();
@@ -274,10 +274,11 @@
       return '<article class="buku naik" style="animation-delay:'+
       (Math.min(i,12)*40)+'ms">'+
       '<div class="sampul sampul-klik" data-lihat="'+i+'" role="button" aria-label="Lihat besar '+aman(b.judul)+'">'+(b.foto?'<img src="'+aman(b.foto)+'" alt="Sampul '+aman(b.judul)+'" loading="lazy" referrerpolicy="no-referrer">':"")+
-      (b.tahun?'<span class="label-tahun">'+aman(b.tahun)+"</span>":"")+"</div>"+
+      (b.tahun?'<span class="label-tahun">'+aman(b.tahun)+"</span>":"")+
+      (b.label==="Pre-Order"?'<span class="label-po">PO</span>':"")+"</div>"+
       '<div class="isi"><strong>'+aman(b.judul)+"</strong>"+
       (b.penulis?"<span class=\"penulis-buku\">"+aman(penulisRingkas(b.penulis))+"</span>":"")+
-      (b.label==="Pre-Order"?"<span>Pre-Order</span>":"")+
+      
       '<div class="baris-harga-ikon"><span class="harga">'+rupiah(b.harga)+"</span>"+
       '<button class="ikon-tambah-keranjang" data-tambah="'+i+'" aria-label="Tambah ke keranjang">🛒<span class="plus-kecil">+</span></button></div></div></article>';
     }).join("");
