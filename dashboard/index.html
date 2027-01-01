@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101ar"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101as"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -501,6 +501,22 @@
     </form>
     </div></div></div>
   </section>
+  <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-menu-utama">
+    <button type="button" class="tombol-kepala-bab" aria-expanded="false">
+      <span>🧭 Menu Utama Bawah</span>
+      <span class="ringkas-bab" id="ringkasan-bab-menu-utama">Atur 5 menu bawah</span>
+      <span class="panah-bab">▾</span>
+    </button>
+    <div class="panel-bab" aria-hidden="true">
+      <p>Atur 5 menu di bar bawah sesuai kebutuhanmu. Tersimpan untuk akunmu di HP ini. Bawaan sudah login: Beranda (katalog salesmu), POS, Menu, Foto, Profil.</p>
+      <div id="form-menu-utama"></div>
+      <p style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="tombol-utama" id="btn-simpan-menu-utama">💾 Simpan Menu Utama</button>
+        <button type="button" id="btn-reset-menu-utama">Kembalikan Bawaan</button>
+      </p>
+      <p id="pesan-menu-utama" role="status"></p>
+    </div>
+  </section>
   <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-profil">
     <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-profil" aria-expanded="false" aria-controls="panel-profil">
       <span class="judul-bab">Profil Saya</span>
@@ -535,7 +551,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101ar"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101as"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -578,6 +594,7 @@
     ["bagian-label","🏷️","Label Pengiriman","label"],
     ["bagian-haki","⚖️","HAKI","haki"],
     ["bagian-akun-gudang","🏬","Admin Gudang","akun-gudang"],
+    ["bagian-menu-utama","🧭","Menu Utama","menu-utama"],
     ["bagian-profil","👤","Profil Sales","profil"],
     ["bagian-password","🔐","Kata Sandi","password"]
   ];
@@ -615,6 +632,44 @@
       if(bab)bab.scrollIntoView({behavior:"smooth",block:"start"});
     }
   }
+
+  /* Custom menu utama bawah per akun */
+  (function aturMenuUtama(){
+    var wadah=document.getElementById("form-menu-utama");
+    if(!wadah||!window.MENU_UTAMA_PILIHAN)return;
+    var pilihan=Object.keys(window.MENU_UTAMA_PILIHAN);
+    function gambar(){
+      var sekarang=window.menuUtamaSaya();
+      wadah.innerHTML=sekarang.map(function(kunci,i){
+        return '<label style="display:block;margin:8px 0">Menu '+(i+1)+
+          ' <select data-slot-menu="'+i+'" style="width:100%;padding:10px;border-radius:10px">'+
+          pilihan.map(function(k){
+            return '<option value="'+k+'"'+(k===kunci?" selected":"")+'>'+
+              window.MENU_UTAMA_PILIHAN[k][0]+" "+
+              window.MENU_UTAMA_PILIHAN[k][1]+"</option>";
+          }).join("")+"</select></label>";
+      }).join("");
+    }
+    gambar();
+    document.getElementById("btn-simpan-menu-utama").onclick=function(){
+      var username=sessionStorage.getItem("pengguna_rgp")||"";
+      var nilai=[].map.call(
+        wadah.querySelectorAll("[data-slot-menu]"),
+        function(s){return s.value;});
+      try{localStorage.setItem("menu_utama_"+username,
+        JSON.stringify(nilai));}catch(e){}
+      document.getElementById("pesan-menu-utama").textContent=
+        "Menu utama tersimpan. Memuat ulang…";
+      setTimeout(function(){location.reload();},600);
+    };
+    document.getElementById("btn-reset-menu-utama").onclick=function(){
+      var username=sessionStorage.getItem("pengguna_rgp")||"";
+      try{localStorage.removeItem("menu_utama_"+username);}catch(e){}
+      document.getElementById("pesan-menu-utama").textContent=
+        "Menu utama kembali bawaan. Memuat ulang…";
+      setTimeout(function(){location.reload();},600);
+    };
+  })();
   gambarMenuIkonDashboard();
   pilihBabDashboard("bagian-pesanan",false);
   (function babDariHash6(){

@@ -104,6 +104,42 @@
     location.href = akar;
   };
 
+  /* Menu utama bawah bisa di-custom per akun dari dashboard.
+     Belum login: Beranda = 3 sales, Katalog, Menu, Foto, Profil.
+     Sudah login: Beranda = katalog sales sendiri, POS, Menu,
+     Foto, Profil. Pilihan custom tersimpan per username. */
+  window.MENU_UTAMA_PILIHAN = {
+    beranda: ["⌂", "Beranda"], katalog: ["📖", "Katalog"],
+    pos: ["🛒", "POS"], pesanan: ["🧾", "Pesanan"],
+    sample: ["🎁", "Sample"], opname: ["📦", "Opname"],
+    pinjaman: ["📕", "Pinjaman"], promo: ["🔗", "Promo"],
+    karya: ["📚", "Karya"], label: ["🏷️", "Label"],
+    haki: ["⚖️", "HAKI"], cetak: ["🖨️", "Cetak"],
+    marketplace: ["🛍️", "Marketplace"], plus: ["＋", "Menu"],
+    foto: ["📷", "Foto"], profil: ["👤", "Profil"]
+  };
+  window.menuUtamaSaya = function () {
+    var login = false, username = "";
+    try {
+      login = !!sessionStorage.getItem("token_rgp");
+      username = sessionStorage.getItem("pengguna_rgp") || "";
+    } catch (e) { }
+    var bawaan = login
+      ? ["beranda", "pos", "plus", "foto", "profil"]
+      : ["beranda", "katalog", "plus", "foto", "profil"];
+    if (login && username) {
+      try {
+        var simpan = JSON.parse(localStorage.getItem(
+          "menu_utama_" + username) || "null");
+        if (Array.isArray(simpan) && simpan.length === 5 &&
+            simpan.every(function (k) {
+              return window.MENU_UTAMA_PILIHAN[k]; }))
+          return simpan;
+      } catch (e) { }
+    }
+    return bawaan;
+  };
+
   /* Menu navigasi sama di semua halaman, ?sales= selalu terbawa */
   var menu = document.getElementById("menu");
   if (menu) {
@@ -314,27 +350,24 @@
     nav.className = "menu-bawah-dashboard";
     nav.id = "menu-bawah-global";
     nav.setAttribute("aria-label", "Menu bawah");
-    nav.innerHTML =
-      '<button type="button" data-bawah-global="beranda"' +
-      (aktifBawah("beranda") ? ' class="aktif"' : "") +
-      '><span class="ikon-bawah">⌂</span><span class="label-bawah">Beranda</span></button>' +
-      '<button type="button" data-bawah-global="katalog"' +
-      (aktifBawah("katalog") ? ' class="aktif"' : "") +
-      '><span class="ikon-bawah">📖</span><span class="label-bawah">Katalog</span></button>' +
-      '<button type="button" data-bawah-global="plus">' +
-      '<span class="ikon-bawah plus-bawah" id="plus-bawah-global">＋</span>' +
-      '<span class="label-bawah">Menu</span></button>' +
-      '<button type="button" data-bawah-global="foto">' +
-      '<span class="ikon-bawah">📷</span><span class="label-bawah">Foto</span></button>' +
-      '<button type="button" data-bawah-global="profil">' + fotoBawah +
-      '<span class="label-bawah">Profil</span></button>';
+    nav.innerHTML = window.menuUtamaSaya().map(function (kunci) {
+      var m = window.MENU_UTAMA_PILIHAN[kunci];
+      var ikon = kunci === "profil" ? fotoBawah
+        : kunci === "plus"
+          ? '<span class="ikon-bawah plus-bawah" id="plus-bawah-global">＋</span>'
+          : '<span class="ikon-bawah">' + m[0] + "</span>";
+      return '<button type="button" data-bawah-global="' + kunci + '"' +
+        (aktifBawah(kunci) ? ' class="aktif"' : "") + ">" + ikon +
+        '<span class="label-bawah">' + m[1] + "</span></button>";
+    }).join("");
     document.body.appendChild(nav);
     var plusBuka = false;
     function aturPlusGlobal(buka) {
       plusBuka = !!buka;
       panel.classList.toggle("terbuka", plusBuka);
       panel.setAttribute("aria-hidden", plusBuka ? "false" : "true");
-      document.getElementById("plus-bawah-global").style.transform =
+      var ikonPlus = document.getElementById("plus-bawah-global");
+      if (ikonPlus) ikonPlus.style.transform =
         plusBuka ? "rotate(45deg)" : "rotate(0deg)";
     }
     document.getElementById("tutup-plus-global").onclick = function () {
@@ -345,18 +378,45 @@
     nav.querySelectorAll("[data-bawah-global]").forEach(function (btn) {
       btn.onclick = function () {
         var kunci = btn.dataset.bawahGlobal;
-        if (kunci === "beranda")
-          location.href = sudahLoginBawah
-            ? window.tautanSales(akar + "dashboard/") : akar;
-        else if (kunci === "katalog")
+        var babDashboard = {
+          pos: "bagian-pos", pesanan: "bagian-pesanan",
+          sample: "bagian-sample", opname: "bagian-opname",
+          pinjaman: "bagian-pinjaman", promo: "bagian-promo",
+          karya: "bagian-karya", label: "bagian-label",
+          foto: "bagian-absensi", profil: "bagian-profil"
+        };
+        if (kunci === "plus") { aturPlusGlobal(!plusBuka); return; }
+        if (kunci === "beranda") {
+          if (!sudahLoginBawah) { location.href = akar; return; }
+          var id = window.identitasLogin();
+          var slugSendiri = id && salesDariSlug(id.username)
+            ? id.username : window.slugSalesAktif();
+          location.href = akar + "katalog/" +
+            (slugSendiri ? "?sales=" + encodeURIComponent(slugSendiri)
+              : "");
+          return;
+        }
+        if (kunci === "katalog") {
           location.href = window.tautanSales(akar + "katalog/");
-        else if (kunci === "plus") aturPlusGlobal(!plusBuka);
-        else if (kunci === "foto")
+          return;
+        }
+        if (kunci === "haki") {
+          location.href = window.tautanSales(akar + "haki/");
+          return;
+        }
+        if (kunci === "cetak") {
+          location.href = window.tautanSales(akar + "cetak-buku/");
+          return;
+        }
+        if (kunci === "marketplace") {
+          location.href = window.tautanSales(akar + "info-marketplace/");
+          return;
+        }
+        if (babDashboard[kunci]) {
           location.href = window.tautanSales(akar +
-            (sudahLoginBawah ? "dashboard/#bagian-absensi" : "login/"));
-        else if (kunci === "profil")
-          location.href = window.tautanSales(akar +
-            (sudahLoginBawah ? "dashboard/#bagian-profil" : "login/"));
+            (sudahLoginBawah
+              ? "dashboard/#" + babDashboard[kunci] : "login/"));
+        }
       };
     });
     var gulirTerakhirGlobal = 0;
