@@ -759,7 +759,11 @@
     var tag = opsi.judul === "h2" ? "h2" : "h1";
     var wa = opsi.tautanWa || ("https://wa.me/" + s.whatsapp);
     var teksWa = opsi.teksWa || "Hubungi";
-    return '<section class="profil-sales" aria-label="Profil ' + aman(s.nama) + '">' +
+    return '<section class="profil-sales" role="link" tabindex="0" ' +
+      'style="cursor:pointer" title="Lihat profil ' + aman(s.nama) + '" ' +
+      'onclick="location.href=\'' + akar + 'profil/?sales=' +
+      encodeURIComponent(s.slug) + '\'" ' +
+      'aria-label="Profil ' + aman(s.nama) + '">' +
       window.fotoCincin(s) +
       '<div class="isi-profil">' +
       "<" + tag + ">" + aman(s.nama) + "</" + tag + ">" +

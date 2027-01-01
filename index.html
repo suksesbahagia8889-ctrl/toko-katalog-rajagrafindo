@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/gaya.css?v=20270102g">
+<link rel="stylesheet" href="assets/gaya.css?v=20270102h">
 <script>
 /* Link sales lama: /?sales=<slug> langsung masuk katalog sales itu.
    Beranda polos menampilkan Pilih Sales untuk konsumen. */
@@ -14,6 +14,19 @@
 if(q.get("sales")||location.hash==="#checkout"){
 location.replace("katalog/"+location.search+location.hash);}})();
 </script>
+<style>
+/* pilih-sales-kecil: 3 kotak kecil satu baris */
+.kisi-admin{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;max-width:760px}
+.kartu-admin{padding:14px 8px!important;border-radius:18px}
+.kartu-admin::after{inset:5px}
+.kartu-admin .foto-cincin{width:min(92px,24vw)!important;height:min(92px,24vw)!important;margin:0 auto 8px!important}
+.kartu-admin .peran{display:none}
+.kartu-admin h2{font-size:clamp(15px,4.4vw,22px)!important;margin:2px 0!important;line-height:1.15}
+.kartu-admin .wilayah{display:none}
+.kartu-admin .alamat{display:none}
+.tombol-admin{display:grid!important;gap:6px;margin-top:10px}
+.tombol-admin .tombol{padding:9px 2px!important;font-size:14px;white-space:nowrap}
+</style>
 </head>
 <body data-akar="./"><div id="menu"></div>
 <main class="bungkus bungkus-lebar">
@@ -34,7 +47,7 @@ location.replace("katalog/"+location.search+location.hash);}})();
 
   <footer><b>PT RajaGrafindo Persada</b> · Penerbit &amp; Percetakan Buku sejak 1980</footer>
 </main>
-<script src="assets/konfigurasi.js"></script><script src="assets/app.js?v=20270102g"></script>
+<script src="assets/konfigurasi.js"></script><script src="assets/app.js?v=20270102h"></script>
 <script>
 if(window.salesAktif()){
   document.querySelector(".admin-kepala h1").textContent="Sales Anda";
@@ -54,9 +67,9 @@ document.getElementById("daftar-sales").innerHTML=
       '<h2><a href="'+tautan+'">'+aman(s.nama)+'</a></h2>'+
       '<p class="wilayah">'+aman(s.wilayah)+'</p>'+
       '<div class="tombol-admin">'+
-      '<a class="tombol tombol-utama" href="'+tautan+'">Masuk ke Katalog</a>'+
+      '<a class="tombol tombol-utama" href="'+tautan+'">Katalog</a>'+
       '<a class="tombol" target="_blank" rel="noopener" href="https://wa.me/'+
-      s.whatsapp+'">WhatsApp</a></div>'+
+      s.whatsapp+'">Hubungi</a></div>'+
       '<p class="alamat">katalog/?sales='+aman(s.slug)+'</p></article>';
   }).join("");
 </script></body></html>
