@@ -312,6 +312,7 @@
       ["📕", "Pinjaman Buku", "dashboard/#bagian-pinjaman"],
       ["🤳", "Foto Absensi", "dashboard/#bagian-absensi"],
       ["🏷️", "Label Pengiriman", "dashboard/#bagian-label"],
+      ["🧭", "Menu Utama", "dashboard/#bagian-menu-utama"],
       ["⚖️", "HAKI", "haki/"],
       ["🖨️", "Cetak Buku", "cetak-buku/"],
       ["🛍️", "Info Marketplace", "info-marketplace/"]
