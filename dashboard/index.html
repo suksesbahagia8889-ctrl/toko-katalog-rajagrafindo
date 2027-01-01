@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101x"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101y"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -292,13 +292,7 @@
       </p>
       <p><small id="info-stok-awal-opname"></small></p>
     </div>
-    <div id="pilih-sales-opname"><div class="kisi-form">
-      <label>Sales Penanggung Jawab (untuk scan/simpan)
-        <select id="sales-opname">
-          <option value="ahmad-fauzi" selected>Ahmad Fauzi</option>
-          <option value="abdul-kohar">Abdul Kohar</option>
-          <option value="candra">Candra</option>
-        </select></label></div></div>
+    <div id="pilih-sales-opname"><p><small>Sales penanggung jawab: <strong id="nama-sales-opname">Ahmad Fauzi</strong> (otomatis dari login)</small></p></div>
     <div class="kisi-form">
       <label>Lokasi / Gudang <input id="gudang-opname" value="Gudang Bandung"></label>
       <label>Tanggal Opname <input type="date" id="tanggal-opname"></label>
@@ -495,7 +489,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101x"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101y"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -2584,29 +2578,9 @@
         opnameTarget=(opnameSales.filter(function(x){
           return x.slug==="ahmad-fauzi";})[0]||opnameSales[0]||{}).slug
           ||"ahmad-fauzi";
-      var pilih=document.getElementById("pilih-sales-opname");
-      if(!opnameSales.length)opnameSales=[
-        {slug:"ahmad-fauzi",nama:"Ahmad Fauzi"},
-        {slug:"abdul-kohar",nama:"Abdul Kohar"},
-        {slug:"candra",nama:"Candra"}];
-      if(opnameSales.length){
-        pilih.innerHTML='<div class="kisi-form">'+
-          '<label>Sales Penanggung Jawab (untuk scan/simpan) '+
-          '<select id="sales-opname">'+opnameSales.map(function(x){
-            return '<option value="'+aman(x.slug)+'"'+
-              (x.slug===opnameTarget?" selected":"")+">"+aman(x.nama)+
-              "</option>";}).join("")+"</select></label>"+
-          (adminOpname()?'<label>Filter Daftar Sales <select id="filter-opname">'+
-          '<option value="">Semua Sales</option>'+opnameSales.map(function(x){
-            return '<option value="'+aman(x.slug)+'"'+
-              (x.slug===opnameFilter?" selected":"")+">"+aman(x.nama)+
-              "</option>";}).join("")+"</select></label>":"")+"</div>";
-        document.getElementById("sales-opname").onchange=function(){
-          opnameTarget=this.value;};
-        var filterEl=document.getElementById("filter-opname");
-        if(filterEl)filterEl.onchange=function(){
-          opnameFilter=this.value;muatOpname();};
-      }else pilih.innerHTML="";
+      if(peranSaya==="sales")opnameTarget=usernameSaya;
+      var namaEl=document.getElementById("nama-sales-opname");
+      if(namaEl)namaEl.textContent=namaSalesOpname(opnameTarget)||opnameTarget;
       document.getElementById("info-stok-awal-opname").textContent=
         adminOpname()?"Stok awal tersimpan: "+(d.jumlah_stok_awal||0)+" baris.":"";
       gambarOpname();
