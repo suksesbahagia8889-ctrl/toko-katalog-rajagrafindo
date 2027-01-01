@@ -849,6 +849,38 @@
     if (tombol) {
       e.preventDefault();
       var dd = tombol.parentElement.querySelector(".dropdown-kategori");
+      /* Klik pertama: pilih semua menu/kategori, dropdown belum
+         keluar. Klik lagi saat sudah semua: pilihan kategori keluar. */
+      var diKatalog = /\/katalog\/?$/.test(location.pathname);
+      var adaKategori = new URLSearchParams(location.search)
+        .get("kategori");
+      var kolomCari = document.getElementById("cari");
+      var statusBuku = document.getElementById("status");
+      var adaSaringan = adaKategori ||
+        (kolomCari && kolomCari.value.trim()) ||
+        (statusBuku && statusBuku.value !== "Semua");
+      if (!diKatalog) {
+        location.href = tombol.getAttribute("href");
+        return;
+      }
+      if (adaSaringan && dd.hidden) {
+        if (adaKategori) {
+          location.href = tombol.getAttribute("href");
+          return;
+        }
+        if (kolomCari) {
+          kolomCari.value = "";
+          kolomCari.dispatchEvent(new Event("input",
+            { bubbles: true }));
+        }
+        if (statusBuku && statusBuku.value !== "Semua") {
+          statusBuku.value = "Semua";
+          statusBuku.dispatchEvent(new Event("change",
+            { bubbles: true }));
+        }
+        dd.hidden = true;
+        return;
+      }
       dd.hidden = !dd.hidden;
       if (!dd.hidden && !dd.dataset.semua && window.apiToko) {
         dd.dataset.semua = "memuat";
