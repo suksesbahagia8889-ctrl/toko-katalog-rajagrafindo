@@ -1140,3 +1140,7 @@ body.halaman-pergi main{opacity:0;transform:translateY(-8px);
   main{animation:none}
   body.halaman-pergi main{transition:none;opacity:1;transform:none}
 }
+
+/* Batal scan: ikon X pojok kanan atas panel */
+.scan-aksi{position:relative}
+#btn-batal-scan{position:absolute;top:-58px;right:2px;width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;font-weight:900;line-height:1;background:#fff;color:#c0392b;border:2px solid #e5b4ae;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:5}
