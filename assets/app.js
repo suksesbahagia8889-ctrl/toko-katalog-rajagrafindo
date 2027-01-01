@@ -525,7 +525,8 @@
     var ids = ["btn-pesan", "btn-kirim-haki", "btn-simpan-pos",
       "btn-buat-promo", "btn-simpan-absensi", "btn-wa-absensi",
       "btn-simpan-scan", "btn-scan-manual", "btn-bagikan-pdf-sample",
-      "btn-login", "btn-otp", "btn-simpan-opname","btn-simpan-opname-scan"];
+      "btn-login", "btn-otp", "btn-simpan-opname","btn-simpan-opname-scan",
+      "btn-simpan-pinjaman","btn-simpan-pinjaman-scan"];
     var b = e.target.closest("button");
     if (!b || ids.indexOf(b.id) === -1 || b.dataset.morphing) return;
     b.dataset.morphing = "1";
