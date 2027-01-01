@@ -126,7 +126,7 @@
     } catch (e) { }
     var bawaan = login
       ? ["beranda", "pos", "plus", "foto", "profil"]
-      : ["beranda", "katalog", "plus", "foto", "profil"];
+      : ["beranda", "katalog", "plus", "marketplace", "profil"];
     if (login && username) {
       try {
         var simpan = JSON.parse(localStorage.getItem(
@@ -332,15 +332,18 @@
       '</div></div>' +
       '<button type="button" id="tutup-plus-global" style="border:1px solid #e6c85a;background:#fff8e2;color:#6b4e03;border-radius:50%;width:32px;height:32px;font-weight:900">✕</button></div>' +
       '<div class="kisi-plus">' +
-      babPlus.map(function (m) {
+      (!sudahLoginBawah
+        ? '<button type="button" class="item-plus" id="keluar-plus-global">' +
+          '<span style="font-size:20px">🚪</span><b style="font-size:13px">Keluar</b></button>'
+        : babPlus.map(function (m) {
         var tujuan = (!sudahLoginBawah && m[2].indexOf("dashboard/") === 0)
           ? "login/" : m[2];
         return '<a class="item-plus" href="' +
           window.tautanSales(akar + tujuan) +
           '" style="text-decoration:none"><span style="font-size:20px">' +
           m[0] + '</span><b style="font-size:13px">' + m[1] + "</b></a>";
-      }).join("") +
-      (sudahLoginBawah
+      }).join("")) +
+      (!sudahLoginBawah ? "" : sudahLoginBawah
         ? '<button type="button" class="item-plus" id="keluar-plus-global">' +
           '<span style="font-size:20px">🚪</span><b style="font-size:13px">Keluar</b></button>'
         : '<a class="item-plus" href="' + window.tautanSales(akar + "login/") +
