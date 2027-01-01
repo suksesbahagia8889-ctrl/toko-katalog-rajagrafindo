@@ -1126,3 +1126,17 @@ label.floating-label:focus-within input,
 label.floating-label:focus-within textarea,
 label.floating-label:focus-within select{border-color:#b98a16!important;
   box-shadow:0 0 0 2px rgba(185,138,22,.25)}
+
+/* Transisi antar halaman lembut (permintaan Aji) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:halaman-keluar .28s ease both}
+::view-transition-new(root){animation:halaman-masuk .38s ease both}
+@keyframes halaman-keluar{to{opacity:0;transform:translateY(-8px)}}
+@keyframes halaman-masuk{from{opacity:0;transform:translateY(12px)}}
+main{animation:halaman-masuk .38s ease both}
+body.halaman-pergi main{opacity:0;transform:translateY(-8px);
+  transition:opacity .22s ease,transform .22s ease}
+@media (prefers-reduced-motion:reduce){
+  main{animation:none}
+  body.halaman-pergi main{transition:none;opacity:1;transform:none}
+}
