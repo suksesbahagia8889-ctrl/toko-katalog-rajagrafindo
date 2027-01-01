@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/gaya.css?v=20270102h">
+<link rel="stylesheet" href="assets/gaya.css?v=20270102i">
 <script>
 /* Link sales lama: /?sales=<slug> langsung masuk katalog sales itu.
    Beranda polos menampilkan Pilih Sales untuk konsumen. */
@@ -45,11 +45,19 @@ location.replace("katalog/"+location.search+location.hash);}})();
   <section class="kisi-admin" id="daftar-sales"
     aria-label="Daftar sales Perwakilan Jawa Barat"></section>
 
+  <p id="ganti-sales" hidden style="text-align:center;margin:18px 0">
+    <button type="button" class="tombol" id="btn-ganti-sales">🔄 Ganti Sales</button></p>
   <footer><b>PT RajaGrafindo Persada</b> · Penerbit &amp; Percetakan Buku sejak 1980</footer>
 </main>
-<script src="assets/konfigurasi.js"></script><script src="assets/app.js?v=20270102h"></script>
+<script src="assets/konfigurasi.js"></script><script src="assets/app.js?v=20270102i"></script>
 <script>
 if(window.salesAktif()){
+  document.getElementById("ganti-sales").hidden=false;
+  document.getElementById("btn-ganti-sales").onclick=function(){
+    try{sessionStorage.removeItem("sales_rgp");
+    localStorage.removeItem("sales_rgp");}catch(e){}
+    location.href="./";
+  };
   document.querySelector(".admin-kepala h1").textContent="Sales Anda";
   document.querySelector(".admin-kepala .sub").textContent=
     "Anda dilayani oleh sales di bawah ini. Klik foto atau namanya "+
