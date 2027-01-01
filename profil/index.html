@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270102b">
+<link rel="stylesheet" href="../assets/gaya.css?v=20270102c">
 <style>
 .aksi-profil{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 .aksi-profil button{border:1.5px solid #b98a16;background:#fff;color:#8a6508;border-radius:999px;padding:12px 4px;font-weight:800;font-family:inherit;cursor:pointer}
@@ -33,11 +33,11 @@
   </section>
   <section class="seksi-profil"><h2>Lokasi Kantor</h2>
     <iframe class="peta-kantor" title="Peta lokasi kantor Rajagrafindo Persada Bandung" loading="lazy"
-      src="https://www.google.com/maps?q=PT+RajaGrafindo+Persada+Jl.+Kurdi+Timur+No.+6+Astanaanyar+Bandung&output=embed"></iframe>
+      src="https://www.google.com/maps?q=PT+RajaGrafindo+Persada+Jl.+H.+Kurdi+Timur+No.+8+Komplek+Kurdi+Bandung&output=embed"></iframe>
     <p style="margin-top:12px"><strong>PT RajaGrafindo Persada</strong><br>
-    Jl. Kurdi Timur No. 6, Astanaanyar, Kota Bandung 40243</p>
+    Jl. H. Kurdi Timur No. 8, Komplek Kurdi, Kota Bandung 40243</p>
     <p style="margin-top:10px"><a class="tombol" target="_blank" rel="noopener"
-      href="https://www.google.com/maps/search/?api=1&query=PT+RajaGrafindo+Persada+Jl.+Kurdi+Timur+No.+6+Astanaanyar+Bandung">🧭 Buka di Google Maps</a></p>
+      href="https://www.google.com/maps/search/?api=1&query=PT+RajaGrafindo+Persada+Jl.+H.+Kurdi+Timur+No.+8+Komplek+Kurdi+Bandung">🧭 Buka di Google Maps</a></p>
   </section>
   <section class="seksi-profil"><h2>Hubungi Sales</h2>
     <p id="teks-hubungi"></p>
@@ -45,7 +45,7 @@
   </section>
 </main>
 <footer class="kaki">PT RajaGrafindo Persada — penerbit &amp; percetakan buku sejak 1980.</footer>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270102b"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270102c"></script>
 <script>
 (function(){
   var sales=salesAktif();
@@ -71,7 +71,7 @@
       "ORG:PT RajaGrafindo Persada",
       "TITLE:"+(sales.jabatan||"Marketing"),
       "TEL;TYPE=CELL:+"+sales.whatsapp,
-      "ADR;TYPE=WORK:;;Jl. Kurdi Timur No. 6\, Astanaanyar;Kota Bandung;;40243;Indonesia",
+      "ADR;TYPE=WORK:;;Jl. H. Kurdi Timur No. 8\, Komplek Kurdi;Kota Bandung;;40243;Indonesia",
       "URL:"+location.origin+location.pathname+"?sales="+sales.slug,
       "END:VCARD"].join("\r\n");
     var a=document.createElement("a");
