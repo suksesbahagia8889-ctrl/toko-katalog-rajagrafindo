@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101m">
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101n">
 <style>
 /* Katalog: stagger kartu 40ms (cap di JS), morph tombol keranjang,
    bottom sheet keranjang naik pegas. Inline khusus halaman ini. */
@@ -115,7 +115,7 @@
   <a class="tombol tombol-utama tombol-besar" id="btn-checkout-sheet"
     href="../checkout/">Checkout → Pilih Pengiriman</a>
 </section>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101m"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101n"></script>
 <script>
 (function(){
   var halaman=1,totalHalaman=1,sales=salesAktif();
@@ -258,6 +258,12 @@
     {id:"contoh-2",judul:"Akuntansi Manajemen",penulis:"",isbn:"",tahun:"2023",harga:95000,berat:500,foto:"",label:""},
     {id:"contoh-3",judul:"Administrasi Publik",penulis:"",isbn:"",tahun:"2022",harga:88000,berat:500,foto:"",label:""}
   ];
+  function penulisRingkas(nama){
+    var bagian=String(nama).split(",").map(function(x){return x.trim();})
+      .filter(Boolean);
+    if(bagian.length>2)return bagian[0]+", dkk";
+    return nama;
+  }
   var semuaBuku=[];
   function tampilBuku(list,sambung){
     var awal=sambung?semuaBuku.length:0;
@@ -270,7 +276,7 @@
       '<div class="sampul sampul-klik" data-lihat="'+i+'" role="button" aria-label="Lihat besar '+aman(b.judul)+'">'+(b.foto?'<img src="'+aman(b.foto)+'" alt="Sampul '+aman(b.judul)+'" loading="lazy" referrerpolicy="no-referrer">':"")+
       (b.tahun?'<span class="label-tahun">'+aman(b.tahun)+"</span>":"")+"</div>"+
       '<div class="isi"><strong>'+aman(b.judul)+"</strong>"+
-      (b.penulis?"<span>"+aman(b.penulis)+"</span>":"")+
+      (b.penulis?"<span class=\"penulis-buku\">"+aman(penulisRingkas(b.penulis))+"</span>":"")+
       (b.label==="Pre-Order"?"<span>Pre-Order</span>":"")+
       '<div class="baris-harga-ikon"><span class="harga">'+rupiah(b.harga)+"</span>"+
       '<button class="ikon-tambah-keranjang" data-tambah="'+i+'" aria-label="Tambah ke keranjang">🛒<span class="plus-kecil">+</span></button></div></div></article>';
