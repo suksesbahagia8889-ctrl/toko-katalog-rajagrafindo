@@ -1242,3 +1242,10 @@ body{padding-bottom:104px}
 
 /* Tombol Hubungi ringkas */
 .profil-sales .tombol-wa{padding:8px 22px;font-size:13.5px;align-self:flex-start}
+
+/* Kartu sambutan dashboard ringkas seperti kartu nama beranda */
+#sambutan .profil{display:flex;flex-wrap:nowrap;gap:14px;align-items:center;margin:16px 0;padding:16px;border-radius:22px;text-align:left}
+#sambutan .profil .foto-bulat{width:clamp(84px,25vw,112px)!important;height:auto!important;aspect-ratio:1/1;flex:none}
+#sambutan .profil .foto-bulat img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#sambutan .profil h2{font-size:clamp(20px,6vw,28px);margin:0 0 4px}
+#sambutan .profil p{font-size:clamp(12.5px,3.6vw,14px);line-height:1.5;margin:0}
