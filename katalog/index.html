@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101bn">
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101bo">
 <style>
 /* Katalog: stagger kartu 40ms (cap di JS), morph tombol keranjang,
    bottom sheet keranjang naik pegas. Inline khusus halaman ini. */
@@ -114,7 +114,7 @@
   <a class="tombol tombol-utama tombol-besar" id="btn-checkout-sheet"
     href="../checkout/">Checkout → Pilih Pengiriman</a>
 </section>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101bn"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101bo"></script>
 <script>
 (function(){
   var halaman=1,totalHalaman=1,sales=salesAktif();
@@ -123,6 +123,50 @@
      Pilih Sales dulu. */
   if(!sales){location.replace("../");return;}
   document.getElementById("profil").innerHTML=kartuProfilSales(sales);
+  /* Bilah menempel: klon menu+pencarian tampil di atas layar
+     begitu bilah asli lewat saat gulir. */
+  (function bilahKlonKatalog(){
+    var coba=0;
+    var timer=setInterval(function(){
+      coba++;
+      var bilah=document.querySelector(".bilah-lengket-katalog");
+      if(bilah&&!document.querySelector(".bilah-lengket-klon")){
+        clearInterval(timer);
+        var klon=bilah.cloneNode(true);
+        klon.classList.add("bilah-lengket-klon","kecil");
+        klon.querySelectorAll("[id]").forEach(function(el){
+          el.removeAttribute("id");});
+        document.body.appendChild(klon);
+        var cariAsli=bilah.querySelector("input");
+        var statusAsli=bilah.querySelector("select");
+        var cariKlon=klon.querySelector("input");
+        var statusKlon=klon.querySelector("select");
+        if(cariKlon&&cariAsli){
+          cariKlon.addEventListener("input",function(){
+            cariAsli.value=cariKlon.value;
+            cariAsli.dispatchEvent(new Event("input",
+              {bubbles:true}));});
+          cariAsli.addEventListener("input",function(){
+            if(cariKlon.value!==cariAsli.value)
+              cariKlon.value=cariAsli.value;});
+        }
+        if(statusKlon&&statusAsli){
+          statusKlon.value=statusAsli.value;
+          statusKlon.addEventListener("change",function(){
+            statusAsli.value=statusKlon.value;
+            statusAsli.dispatchEvent(new Event("change",
+              {bubbles:true}));});
+          statusAsli.addEventListener("change",function(){
+            statusKlon.value=statusAsli.value;});
+        }
+        setInterval(function(){
+          klon.classList.toggle("tampil",
+            bilah.getBoundingClientRect().bottom<0);
+        },300);
+      }else if(coba>40)clearInterval(timer);
+    },250);
+  })();
+
   if(!backendSiap){
     document.getElementById("peringatan").innerHTML=
       '<div class="catatan"><strong>Backend belum terhubung.</strong> '+
