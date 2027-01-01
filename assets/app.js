@@ -645,8 +645,11 @@
         var utama = document.querySelector("main.bungkus") ||
           menuSales.parentNode;
         var judulHalaman = utama.querySelector("h1.naik");
+        var kotakProfil = document.getElementById("profil");
         if (judulHalaman) utama.insertBefore(bilah, judulHalaman);
-        else utama.appendChild(bilah);
+        else if (kotakProfil && kotakProfil.parentNode === utama) {
+          utama.insertBefore(bilah, kotakProfil.nextSibling);
+        } else utama.appendChild(bilah);
         bilah.appendChild(menuSales);
         if (alatCari) bilah.appendChild(alatCari);
         var penahan = document.createElement("div");
