@@ -690,15 +690,16 @@
     var wa = opsi.tautanWa || ("https://wa.me/" + s.whatsapp);
     var teksWa = opsi.teksWa || "Hubungi";
     return '<section class="profil-sales" aria-label="Profil ' + aman(s.nama) + '">' +
-      window.fotoCincin(s) +
+      '<div class="kolom-foto-profil">' + window.fotoCincin(s) +
+      '<a class="tombol-wa" target="_blank" rel="noopener" href="' + aman(wa) + '">' +
+      aman(teksWa) + "</a></div>" +
       '<div class="isi-profil"><div class="dilayani">Dilayani oleh</div>' +
       "<" + tag + ">" + aman(s.nama) + "</" + tag + ">" +
       '<div class="jabatan">' + aman(s.jabatan) +
       " &bull; " + aman(s.wilayah) +
       " &bull; PT RajaGrafindo Persada</div>" +
       (s.bio ? '<p class="bio">' + aman(s.bio) + "</p>" : "") +
-      '<a class="tombol-wa" target="_blank" rel="noopener" href="' + aman(wa) + '">' +
-      aman(teksWa) + "</a></div></section>" +
+      "</div></section>" +
       window.menuPerSales(s);
   };
 

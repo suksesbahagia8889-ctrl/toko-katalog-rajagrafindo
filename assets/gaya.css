@@ -1252,3 +1252,7 @@ body{padding-bottom:104px}
 
 /* Tombol ke atas kiri bawah, tidak menumpuk kontak WA kanan */
 .tombol-ke-atas{left:14px;right:auto!important;bottom:86px!important}
+
+/* Tombol Hubungi di bawah foto kartu nama */
+.kolom-foto-profil{display:flex;flex-direction:column;align-items:center;gap:10px;flex:none}
+.profil-sales .kolom-foto-profil .tombol-wa{align-self:center}
