@@ -717,6 +717,10 @@
         }, { passive: true });
         /* Pengamat posisi bilah asli: klon tampil begitu bilah
            asli lewat ke atas layar, apa pun wadah gulirnya. */
+        setInterval(function () {
+          var r = bilah.getBoundingClientRect();
+          klon.classList.toggle("tampil", r.bottom < 0);
+        }, 400);
         if ("IntersectionObserver" in window) {
           new IntersectionObserver(function (entri) {
             var e = entri[0];
