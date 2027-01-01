@@ -1062,3 +1062,11 @@ body.sedang-scan{overflow:hidden}
 }
 
 .menu.sembunyi-scroll{transform:translateY(-110%);opacity:0;pointer-events:none}
+
+/* Morphing loading button bulat (dummy disetujui Aji) */
+.putar-bulat{width:28px;height:28px;border-radius:50%;
+  border:4px solid rgba(255,255,255,.35);border-top-color:#fff;
+  animation:putar-bulat .7s linear infinite;display:inline-block}
+@keyframes putar-bulat{to{transform:rotate(360deg)}}
+.tombol-morphing{transition:width .45s ease,background .3s!important;
+  overflow:hidden;white-space:nowrap}

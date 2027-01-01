@@ -518,3 +518,36 @@
       terakhir = y;
     }, { passive: true });
   })();
+
+  /* Morphing loading bulat untuk tombol simpan/kirim utama:
+     menyempit jadi spinner bulat, lalu melebar hijau berhasil. */
+  document.addEventListener("click", function (e) {
+    var ids = ["btn-pesan", "btn-kirim-haki", "btn-simpan-pos",
+      "btn-buat-promo", "btn-simpan-absensi", "btn-wa-absensi",
+      "btn-simpan-scan", "btn-scan-manual", "btn-bagikan-pdf-sample"];
+    var b = e.target.closest("button");
+    if (!b || ids.indexOf(b.id) === -1 || b.dataset.morphing) return;
+    b.dataset.morphing = "1";
+    var asli = b.innerHTML, lebar = b.offsetWidth;
+    b.classList.add("tombol-morphing");
+    b.style.width = lebar + "px";
+    b.style.marginInline = "auto";
+    b.style.display = "grid";
+    b.style.placeItems = "center";
+    requestAnimationFrame(function () {
+      b.style.width = "58px";
+      b.innerHTML = '<span class="putar-bulat"></span>';
+    });
+    setTimeout(function () {
+      b.style.width = lebar + "px";
+      b.style.background = "linear-gradient(135deg,#2fa84f,#1e7a34)";
+      b.textContent = "✓ Berhasil";
+      setTimeout(function () {
+        b.innerHTML = asli;
+        b.style.width = ""; b.style.background = "";
+        b.style.marginInline = ""; b.style.display = "";
+        b.style.placeItems = "";
+        delete b.dataset.morphing;
+      }, 1500);
+    }, 2200);
+  }, true);
