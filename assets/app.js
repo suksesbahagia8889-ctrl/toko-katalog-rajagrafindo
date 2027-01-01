@@ -540,6 +540,22 @@
     var utama = document.querySelector("main");
     if (!utama) return;
     utama.insertBefore(wadah, utama.firstChild);
+    /* Kartu nama sales dulu di atas, baru banner media promosi. */
+    (function pindahBannerSetelahKartu() {
+      var coba = 0;
+      var timerPindah = setInterval(function () {
+        coba++;
+        var kartu = document.querySelector(".profil-sales");
+        if (kartu) {
+          var menuSales = kartu.nextElementSibling;
+          var acuan = menuSales &&
+            menuSales.classList.contains("menu-per-sales")
+            ? menuSales : kartu;
+          acuan.parentNode.insertBefore(wadah, acuan.nextSibling);
+          clearInterval(timerPindah);
+        } else if (coba > 12) clearInterval(timerPindah);
+      }, 250);
+    })();
     var contoh = [
       { judul: "Pengantar Ilmu Politik", teks: "Diskon 20% · Rp102.000",
         bg: "linear-gradient(120deg,#d81b8c,#7b1fa2 65%,#311b92)", icon: "📘" },

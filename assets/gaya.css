@@ -1207,3 +1207,21 @@ body{padding-bottom:104px}
 .media-baris img{width:74px;height:48px;object-fit:cover;border-radius:10px;flex:none}
 .media-baris .media-info{flex:1;min-width:0}
 #bagian-media .panel-bab{padding:16px 18px 20px}
+
+/* Banner ukuran feed Instagram 4:5 + kartu nama ringkas */
+.flyer-home{max-width:520px;margin:14px auto 0}
+.flyer-kartu{aspect-ratio:4/5}
+.profil-sales{gap:16px;align-items:stretch;padding:16px;margin:18px 0;border-radius:22px}
+.profil-sales .foto-cincin{width:124px;height:auto;min-height:124px;align-self:stretch}
+.profil-sales .foto-cincin img{width:100%;height:100%;object-fit:cover}
+.profil-sales .isi-profil{display:flex;flex-direction:column;justify-content:center}
+.profil-sales h1,.profil-sales h2{font-size:27px;margin:4px 0}
+.profil-sales .jabatan{font-size:13.5px}
+.profil-sales .bio{font-size:13.5px;line-height:1.5;margin:8px 0 12px}
+.profil-sales .tombol-wa{padding:10px 18px;font-size:14px;align-self:flex-start}
+@media(max-width:760px){
+  .profil-sales{flex-direction:row;text-align:left;padding:14px;gap:13px}
+  .profil-sales .foto-cincin{width:96px;height:auto;min-height:96px}
+  .profil-sales h1,.profil-sales h2{font-size:22px}
+  .profil-sales .bio{margin-inline:0}
+}
