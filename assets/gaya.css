@@ -26,6 +26,7 @@ a{color:var(--emas-gelap)}
 .bungkus-lebar{max-width:1180px}
 
 /* ---------- Menu navigasi (sama di semua halaman) ---------- */
+#menu{display:contents}
 .menu{position:sticky;top:0;z-index:50;background:rgba(255,253,248,.94);
   backdrop-filter:blur(8px);border-bottom:1px solid var(--garis)}
 .menu-dalam{max-width:1180px;margin:auto;display:flex;align-items:center;gap:14px;
