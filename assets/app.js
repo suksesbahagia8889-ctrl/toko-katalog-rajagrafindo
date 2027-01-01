@@ -313,6 +313,7 @@
       ["🤳", "Foto Absensi", "dashboard/#bagian-absensi"],
       ["🏷️", "Label Pengiriman", "dashboard/#bagian-label"],
       ["🧭", "Menu Utama", "dashboard/#bagian-menu-utama"],
+      ["📣", "Media Promosi", "dashboard/#bagian-media"],
       ["⚖️", "HAKI", "haki/"],
       ["🖨️", "Cetak Buku", "cetak-buku/"],
       ["🛍️", "Info Marketplace", "info-marketplace/"]
@@ -518,6 +519,93 @@
         menarik = false;
       }, { passive: true });
     }
+  })();
+
+
+  /* Banner Media Promosi publik di Beranda dan Katalog */
+  (function bannerMediaPublik() {
+    if (!/^(\/|\/katalog\/?)$/.test(
+        location.pathname.replace(/^.*toko-katalog-rajagrafindo/, "") ||
+        "/")) {
+      var seg = location.pathname.split("/").filter(Boolean).pop() || "";
+      if (seg && seg !== "katalog" &&
+          seg !== "toko-katalog-rajagrafindo") return;
+    }
+    if (/\/(dashboard|login|checkout|haki|cetak-buku|info-marketplace|invoice)\/?$/
+        .test(location.pathname)) return;
+    var wadah = document.createElement("section");
+    wadah.innerHTML = '<div class="flyer-home"><div class="flyer-track" ' +
+      'id="flyer-track-publik"></div></div>' +
+      '<div class="flyer-dots" id="flyer-dots-publik"></div>';
+    var utama = document.querySelector("main");
+    if (!utama) return;
+    utama.insertBefore(wadah, utama.firstChild);
+    var contoh = [
+      { judul: "Pengantar Ilmu Politik", teks: "Diskon 20% · Rp102.000",
+        bg: "linear-gradient(120deg,#d81b8c,#7b1fa2 65%,#311b92)", icon: "📘" },
+      { judul: "Buku Kuliah Lengkap", teks: "Hukum · Pendidikan · Ekonomi",
+        bg: "linear-gradient(120deg,#0f766e,#115e59 60%,#042f2e)", icon: "🎓" },
+      { judul: "Khadijahnomic", teks: "Best seller bulan ini",
+        bg: "linear-gradient(120deg,#b45309,#92400e 60%,#451a03)", icon: "🏆" }
+    ];
+    var idx = 0, timer = null;
+    function gambar(media) {
+      var track = document.getElementById("flyer-track-publik");
+      var dots = document.getElementById("flyer-dots-publik");
+      if (media && media.length) {
+        track.innerHTML = media.map(function (m) {
+          var posisi = m.fokus === "atas" ? "center top"
+            : m.fokus === "bawah" ? "center bottom" : "center";
+          return '<article class="flyer-kartu" data-tautan="' +
+            aman(m.tautan || "") + '"><img src="' + aman(m.url) +
+            '" alt="' + aman(m.judul || "Media promosi") +
+            '" style="object-position:' + posisi + '" loading="lazy">' +
+            '<div class="flyer-isi"><span class="flyer-label">MEDIA PROMOSI</span>' +
+            (m.judul ? "<h3>" + aman(m.judul) + "</h3>" : "") +
+            (m.teks ? "<p>" + aman(m.teks) + "</p>" : "") +
+            "</div></article>";
+        }).join("");
+      } else {
+        track.innerHTML = contoh.map(function (f) {
+          return '<article class="flyer-kartu" style="background:' + f.bg +
+            '"><div style="position:absolute;right:16px;bottom:4px;' +
+            'font-size:72px">' + f.icon + '</div><div class="flyer-isi">' +
+            '<span class="flyer-label">MEDIA PROMOSI</span><h3>' +
+            aman(f.judul) + "</h3><p>" + aman(f.teks) + "</p></div></article>";
+        }).join("");
+      }
+      dots.innerHTML = Array.prototype.map.call(track.children,
+        function (_, i) {
+          return '<button type="button" data-dot="' + i +
+            '" aria-label="Banner ' + (i + 1) + '" style="width:7px"></button>';
+        }).join("");
+      track.querySelectorAll("[data-tautan]").forEach(function (k) {
+        k.onclick = function () {
+          if (k.dataset.tautan)
+            window.open(k.dataset.tautan, "_blank", "noopener");
+        };
+      });
+      tampil(0);
+      clearInterval(timer);
+      timer = setInterval(function () { tampil(idx + 1); }, 3400);
+    }
+    function tampil(n) {
+      var track = document.getElementById("flyer-track-publik");
+      if (!track.children.length) return;
+      idx = ((n % track.children.length) + track.children.length) %
+        track.children.length;
+      var w = track.children[0].offsetWidth + 12;
+      track.style.transform = "translateX(" + (-idx * w) + "px)";
+      document.querySelectorAll("#flyer-dots-publik button")
+        .forEach(function (dot, i) {
+          dot.classList.toggle("aktif", i === idx);
+          dot.style.width = i === idx ? "22px" : "7px";
+        });
+    }
+    gambar([]);
+    if (window.apiToko) window.apiToko("media_publik", {})
+      .then(function (d) { if (d.media && d.media.length) gambar(d.media); })
+      .catch(function () { });
   })();
 
   /* Semua tautan antarhalaman mempertahankan ?sales= aktif:

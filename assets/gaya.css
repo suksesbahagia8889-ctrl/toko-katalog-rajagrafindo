@@ -1190,3 +1190,20 @@ body{padding-bottom:104px}
 #bagian-menu-utama .baris-tombol-menu button{width:100%;padding:14px;border-radius:999px;font-size:15px;font-weight:800;cursor:pointer}
 #bagian-menu-utama #btn-reset-menu-utama{background:#fff;border:1.5px solid #d9c27a;color:#6b4e03}
 .tombol-ke-atas{bottom:86px!important;right:14px;z-index:118}
+
+/* Media Promosi / banner flyer */
+.flyer-home{overflow:hidden;margin-top:14px}
+.flyer-track{display:flex;gap:12px;padding:2px 26px;transition:transform .65s cubic-bezier(.25,.9,.3,1);touch-action:pan-y;scroll-snap-type:x mandatory}
+.flyer-kartu{flex:0 0 calc(100% - 6px);aspect-ratio:2.15/1;border-radius:18px;position:relative;overflow:hidden;color:#fff;box-shadow:0 10px 22px rgba(120,90,0,.2);background:#6b4e03;scroll-snap-align:start}
+.flyer-kartu img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.flyer-kartu .flyer-isi{position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(transparent 45%,rgba(0,0,0,.55))}
+.flyer-kartu .flyer-label{align-self:flex-start;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#6b4e03;font-size:10.5px;font-weight:900}
+.flyer-kartu h3{margin:8px 0 2px;font-size:22px;line-height:1.12;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+.flyer-kartu p{margin:0;font-size:13px;color:#ffeec2}
+.flyer-dots{display:flex;justify-content:center;gap:6px;margin:10px 0 14px}
+.flyer-dots button{height:7px;border:0;border-radius:99px;padding:0;background:#e3d3a2;transition:all .35s}
+.flyer-dots button.aktif{width:22px;background:#b98a16}
+.media-baris{display:flex;gap:11px;align-items:center;border:1px solid #e3d3a2;border-radius:15px;padding:9px;background:#fff;margin-top:8px}
+.media-baris img{width:74px;height:48px;object-fit:cover;border-radius:10px;flex:none}
+.media-baris .media-info{flex:1;min-width:0}
+#bagian-media .panel-bab{padding:16px 18px 20px}
