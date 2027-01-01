@@ -688,7 +688,7 @@
     opsi = opsi || {};
     var tag = opsi.judul === "h2" ? "h2" : "h1";
     var wa = opsi.tautanWa || ("https://wa.me/" + s.whatsapp);
-    var teksWa = opsi.teksWa || ("Chat WhatsApp " + s.nama);
+    var teksWa = opsi.teksWa || "Hubungi";
     return '<section class="profil-sales" aria-label="Profil ' + aman(s.nama) + '">' +
       window.fotoCincin(s) +
       '<div class="isi-profil"><div class="dilayani">Dilayani oleh</div>' +

@@ -1239,3 +1239,6 @@ body{padding-bottom:104px}
 @media(max-width:760px){
   .profil-sales .foto-cincin{width:clamp(84px,25vw,110px);height:auto}
 }
+
+/* Tombol Hubungi ringkas */
+.profil-sales .tombol-wa{padding:8px 22px;font-size:13.5px;align-self:flex-start}
