@@ -1173,3 +1173,7 @@ body{padding-bottom:104px}
 .indikator-ptr.tampil{transform:translate(-50%,0)}
 .spinner-ptr{width:16px;height:16px;border:2.5px solid #e6c85a;border-top-color:#8a6508;border-radius:50%;animation:sk-kilau 0s,putar-ptr .7s linear infinite}
 @keyframes putar-ptr{to{transform:rotate(360deg)}}
+
+/* Keranjang melayang pojok kanan atas, sejajar header */
+#ikon-keranjang-menu{position:fixed!important;top:10px;right:12px;z-index:130;width:46px;height:46px;display:grid;place-items:center;background:rgba(255,253,246,.97)!important;border:1px solid #e6c85a!important;border-radius:50%!important;box-shadow:0 6px 18px rgba(138,101,8,.25);color:#6b4e03!important}
+.menu-dalam{padding-right:64px}
