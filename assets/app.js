@@ -504,3 +504,17 @@
       }
     });
   }
+
+  /* Hide-on-scroll header: gulir ke bawah menu sembunyi,
+     gulir ke atas menu muncul lagi (dummy disetujui Aji). */
+  (function () {
+    var terakhir = window.scrollY;
+    window.addEventListener("scroll", function () {
+      var menu = document.querySelector(".menu");
+      if (!menu) return;
+      var y = window.scrollY;
+      if (y > 120 && y > terakhir + 4) menu.classList.add("sembunyi-scroll");
+      else if (y < terakhir - 4 || y <= 120) menu.classList.remove("sembunyi-scroll");
+      terakhir = y;
+    }, { passive: true });
+  })();
