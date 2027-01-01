@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101ai"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101aj"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -489,7 +489,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101ai"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101aj"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -2541,12 +2541,20 @@
       .nama||slug;
   }
   function rincianScanOpname(b){
-    var riwayat=String(b.riwayat_scan||"").split(",")
-      .map(function(x){return x.trim();})
-      .filter(function(x){return x!=="";});
-    if(!riwayat.length)riwayat=[String(
-      b.qty_scan_pertama!=null?b.qty_scan_pertama:(b.qty_fisik||0))];
-    var pertama=riwayat[0];
+    var qty=Math.max(0,Math.floor(Number(b.qty_fisik)||0));
+    var mentah=String(b.riwayat_scan||"").replace(/\s+/g,"");
+    var riwayat=[];
+    var desimal=mentah.match(/^(\d+)[.,](\d+)$/);
+    if(desimal&&Number(desimal[1])+Number(desimal[2])===qty&&
+       qty!==Math.floor(Number(mentah.replace(",","."))))
+      riwayat=[Number(desimal[1]),Number(desimal[2])];
+    else riwayat=mentah.split(/[+,;]/)
+      .map(function(x){return Math.max(0,Math.floor(Number(x)||0));})
+      .filter(function(x){return x>0;});
+    var jumlah=riwayat.reduce(function(j,x){return j+x;},0);
+    if(!riwayat.length||jumlah>qty)riwayat=[qty];
+    else if(jumlah<qty)riwayat.push(qty-jumlah);
+    var pertama=String(riwayat[0]);
     var kedua=riwayat.length>1?riwayat.slice(1).join("+"):"";
     return {pertama:pertama,kedua:kedua,
       teks:"Scan pertama: "+pertama+
