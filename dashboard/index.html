@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101az"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101ba"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -18,6 +18,37 @@
   </section>
   <nav class="menu-ikon-dashboard" id="menu-ikon-dashboard"
     aria-label="Menu dashboard"></nav>
+
+  <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-media">
+    <button type="button" class="tombol-kepala-bab" aria-expanded="false">
+      <span>📣 Media Promosi</span>
+      <span class="ringkas-bab" id="ringkasan-bab-media">…</span>
+      <span class="panah-bab">▾</span>
+    </button>
+    <div class="panel-bab" aria-hidden="true">
+    <p><small>Upload foto promosi untuk banner flyer geser di Beranda, katalog, dan atas dashboard.
+    Ukuran foto apa saja otomatis menyesuaikan flyer, tidak gepeng.
+    Bisa pilih beberapa foto sekaligus.</small></p>
+    <div id="alat-media">
+      <div class="kisi-form">
+        <label>Judul flyer (boleh kosong)<input id="media-judul" maxlength="120"></label>
+        <label>Teks flyer (boleh kosong)<input id="media-teks" maxlength="300"></label>
+        <label>Tautan tujuan bila flyer diklik (boleh kosong)<input id="media-tautan" inputmode="url" placeholder="https://…"></label>
+        <label>Fokus foto
+          <select id="media-fokus">
+            <option value="tengah">Tengah</option>
+            <option value="atas">Atas</option>
+            <option value="bawah">Bawah</option>
+          </select></label>
+      </div>
+      <label>Foto promosi
+        <input type="file" id="media-file" accept="image/*" multiple></label>
+      <div id="media-pratinjau" style="margin:8px 0"></div>
+      <button class="tombol-utama" id="btn-unggah-media" type="button">⬆ Upload Foto Promosi</button>
+    </div>
+    <div class="media-daftar" id="daftar-media">Memuat…</div>
+    </div>
+  </section>
   <section class="kartu bab-accordion terbuka" style="margin-top:22px" id="bagian-pesanan">
     <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-pesanan" aria-expanded="true" aria-controls="panel-pesanan">
       <span class="judul-bab">Pesanan</span>
@@ -556,7 +587,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101az"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101ba"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
