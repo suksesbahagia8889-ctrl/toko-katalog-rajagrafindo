@@ -1288,3 +1288,11 @@ body{padding-bottom:104px}
 
 /* Sheet keranjang di atas semua, menu bawah sembunyi */
 body.sheet-terbuka .menu-bawah-dashboard,body.sheet-terbuka .fab-wa,body.sheet-terbuka .tombol-ke-atas,body.sheet-terbuka .bilah-lengket-klon{opacity:0;pointer-events:none}
+
+/* Baris total checkout rapi tidak tumpang tindih */
+.baris-total{gap:12px}
+.baris-total .label-total{flex:0 1 auto}
+.baris-total .angka-total{flex:1 1 auto;min-width:0;white-space:normal;text-align:right;overflow-wrap:anywhere}
+.total-pita-checkout{gap:12px}
+.total-pita-checkout .angka-total{white-space:nowrap}
+@media(max-width:620px){.baris-total{font-size:16px}.total-pita-checkout{font-size:19px;padding:14px 16px}}
