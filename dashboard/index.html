@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101v"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101w"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -489,7 +489,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101v"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101w"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -2579,21 +2579,26 @@
           return x.slug==="ahmad-fauzi";})[0]||opnameSales[0]||{}).slug
           ||"ahmad-fauzi";
       var pilih=document.getElementById("pilih-sales-opname");
-      if(adminOpname()&&opnameSales.length){
+      if(!opnameSales.length)opnameSales=[
+        {slug:"ahmad-fauzi",nama:"Ahmad Fauzi"},
+        {slug:"abdul-kohar",nama:"Abdul Kohar"},
+        {slug:"candra",nama:"Candra"}];
+      if(opnameSales.length){
         pilih.innerHTML='<div class="kisi-form">'+
           '<label>Sales Penanggung Jawab (untuk scan/simpan) '+
           '<select id="sales-opname">'+opnameSales.map(function(x){
             return '<option value="'+aman(x.slug)+'"'+
               (x.slug===opnameTarget?" selected":"")+">"+aman(x.nama)+
               "</option>";}).join("")+"</select></label>"+
-          '<label>Filter Daftar Sales <select id="filter-opname">'+
+          (adminOpname()?'<label>Filter Daftar Sales <select id="filter-opname">'+
           '<option value="">Semua Sales</option>'+opnameSales.map(function(x){
             return '<option value="'+aman(x.slug)+'"'+
               (x.slug===opnameFilter?" selected":"")+">"+aman(x.nama)+
-              "</option>";}).join("")+"</select></label></div>";
+              "</option>";}).join("")+"</select></label>":"")+"</div>";
         document.getElementById("sales-opname").onchange=function(){
           opnameTarget=this.value;};
-        document.getElementById("filter-opname").onchange=function(){
+        var filterEl=document.getElementById("filter-opname");
+        if(filterEl)filterEl.onchange=function(){
           opnameFilter=this.value;muatOpname();};
       }else pilih.innerHTML="";
       document.getElementById("info-stok-awal-opname").textContent=
