@@ -411,7 +411,9 @@
           return;
         }
         if (kunci === "profil") {
-          location.href = window.tautanSales(akar + "profil/");
+          location.href = sudahLoginBawah
+            ? window.tautanSales(akar + "profil/")
+            : akar + "login/";
           return;
         }
         if (kunci === "marketplace") {
