@@ -715,6 +715,16 @@
           klon.classList.toggle("tampil",
             (window.scrollY || 0) > 700);
         }, { passive: true });
+        /* Pengamat posisi bilah asli: klon tampil begitu bilah
+           asli lewat ke atas layar, apa pun wadah gulirnya. */
+        if ("IntersectionObserver" in window) {
+          new IntersectionObserver(function (entri) {
+            var e = entri[0];
+            klon.classList.toggle("tampil",
+              !e.isIntersecting &&
+              e.boundingClientRect.top < 0);
+          }, { threshold: 0 }).observe(bilah);
+        }
         });
         perbaruiBilah();
       } else if (coba > 16) clearInterval(timer);
