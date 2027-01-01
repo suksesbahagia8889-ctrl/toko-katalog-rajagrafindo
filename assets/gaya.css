@@ -1256,3 +1256,13 @@ body{padding-bottom:104px}
 /* Tombol Hubungi di bawah foto kartu nama */
 .kolom-foto-profil{display:flex;flex-direction:column;align-items:center;gap:10px;flex:none}
 .profil-sales .kolom-foto-profil .tombol-wa{align-self:center}
+
+/* Bilah lengket katalog: menu + pencarian menempel saat gulir */
+.bilah-lengket-katalog{position:sticky;top:0;z-index:90;background:rgba(255,253,246,.97);border:1px solid #e6c85a;border-radius:18px;padding:10px;margin:0 0 16px;transition:padding .3s,box-shadow .3s}
+.bilah-lengket-katalog .menu-per-sales{margin:0 0 8px}
+.bilah-lengket-katalog .alat-cari{margin:0}
+.bilah-lengket-katalog.kecil{padding:6px 10px;box-shadow:0 10px 22px rgba(138,101,8,.2)}
+.bilah-lengket-katalog.kecil .menu-per-sales{margin-bottom:6px;gap:6px}
+.bilah-lengket-katalog.kecil .menu-sales-tombol{padding:6px 2px;font-size:12.5px;border-radius:999px}
+.bilah-lengket-katalog.kecil .alat-cari input{padding:8px 14px;font-size:13.5px}
+.bilah-lengket-katalog.kecil .alat-cari select{padding:8px 10px;font-size:13.5px}

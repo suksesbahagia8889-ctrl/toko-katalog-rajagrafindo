@@ -624,6 +624,32 @@
       .catch(function () { });
   })();
 
+
+  /* Bilah lengket katalog: menu Katalog/Cetak/HAKI + pencarian
+     menyusut dan menempel di atas saat halaman digulir. */
+  (function bilahLengketKatalog() {
+    if (!/\/katalog\/?$/.test(location.pathname)) return;
+    var coba = 0;
+    var timer = setInterval(function () {
+      coba++;
+      var menuSales = document.querySelector(".menu-per-sales");
+      var alatCari = document.querySelector(".alat-cari");
+      if (menuSales && alatCari) {
+        clearInterval(timer);
+        var bilah = document.createElement("div");
+        bilah.className = "bilah-lengket-katalog";
+        menuSales.parentNode.insertBefore(bilah, menuSales);
+        bilah.appendChild(menuSales);
+        bilah.appendChild(alatCari);
+        window.addEventListener("scroll", function () {
+          bilah.classList.toggle("kecil",
+            bilah.getBoundingClientRect().top <= 1 &&
+            (window.scrollY || 0) > 240);
+        }, { passive: true });
+      } else if (coba > 16) clearInterval(timer);
+    }, 250);
+  })();
+
   /* Semua tautan antarhalaman mempertahankan ?sales= aktif:
      yang sudah ada di halaman ditulis ulang sekarang, yang dibuat
      belakangan (mis. tautan invoice) diperbaiki saat diklik. */
