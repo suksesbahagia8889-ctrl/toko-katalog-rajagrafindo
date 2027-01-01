@@ -1285,3 +1285,6 @@ body{padding-bottom:104px}
 
 /* Bilah asli tidak fixed, klon saja yang menempel */
 .bilah-lengket-katalog.menempel{position:sticky;top:0;left:auto;right:auto}
+
+/* Sheet keranjang di atas semua, menu bawah sembunyi */
+body.sheet-terbuka .nav-bawah,body.sheet-terbuka .fab-wa,body.sheet-terbuka .tombol-ke-atas,body.sheet-terbuka .bilah-lengket-klon{opacity:0;pointer-events:none}
