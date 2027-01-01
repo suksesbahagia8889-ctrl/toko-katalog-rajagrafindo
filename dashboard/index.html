@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101u"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101v"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -489,7 +489,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101u"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101v"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -2524,6 +2524,12 @@
     return peranSaya==="admin"||peranSaya==="admin_gudang";}
   function wajibSalesOpname(){
     if(!opnameTarget){
+      /* Sudah login dashboard: otomatis sales penanggung jawab
+         adalah akun sendiri bila sales, atau Ahmad Fauzi untuk
+         Admin, tanpa perlu memilih dulu. */
+      opnameTarget=peranSaya==="sales"?usernameSaya:"ahmad-fauzi";
+    }
+    if(!opnameTarget){
       popupSimpan(false,"Pilih sales penanggung jawab dulu.");return false;}
     return true;
   }
@@ -2568,8 +2574,10 @@
     .then(simpanToken).then(function(d){
       opnameSemua=d.opname||[];opnameSales=d.sales||opnameSales;
       if(peranSaya==="sales")opnameTarget=usernameSaya;
-      else if(!opnameTarget&&opnameSales.length)
-        opnameTarget=opnameSales[0].slug;
+      else if(!opnameTarget)
+        opnameTarget=(opnameSales.filter(function(x){
+          return x.slug==="ahmad-fauzi";})[0]||opnameSales[0]||{}).slug
+          ||"ahmad-fauzi";
       var pilih=document.getElementById("pilih-sales-opname");
       if(adminOpname()&&opnameSales.length){
         pilih.innerHTML='<div class="kisi-form">'+
