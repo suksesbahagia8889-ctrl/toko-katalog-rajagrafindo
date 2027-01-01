@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101aq"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101ar"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -535,7 +535,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101aq"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101ar"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -722,6 +722,18 @@
       ["nama","wa","email","wilayah","biografi","foto_url"].forEach(function(k){
         if(f.elements[k])f.elements[k].value=p[k]||"";});
       ringkasanBab("profil",p.nama||d.nama||d.username||"…");
+      try{
+        var sId=(window.KONFIG_TOKO.sales||[]).filter(function(x){
+          return x.slug===d.username;})[0];
+        localStorage.setItem("identitas_rgp",JSON.stringify({
+          username:d.username||"",
+          nama:p.nama||d.nama||(sId?sId.nama:d.username)||"",
+          foto:p.foto_url||(sId?sId.foto:"")||"",
+          jabatan:sId?sId.jabatan:(d.peran==="admin"?"Admin":
+            gudang?"Admin Gudang":"Sales"),
+          wilayah:p.wilayah||(sId?sId.wilayah:"")||""}));
+        sessionStorage.setItem("pengguna_rgp",d.username||"");
+      }catch(e){}
       ringkasanBab("password",d.username?"Akun "+d.username:"Kata sandi login");
       gambarPesanan(d.pesanan||[]);
     }).catch(function(e){popupSimpan(false,e.message);

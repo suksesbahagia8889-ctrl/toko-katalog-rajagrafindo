@@ -43,9 +43,9 @@
     if (slugUrl) return slugUrl;
     try {
       var simpan = sessionStorage.getItem("sales_rgp") ||
-        localStorage.getItem("sales_rgp") ||
-        sessionStorage.getItem("pengguna_rgp") ||
-        localStorage.getItem("pengguna_rgp") || "";
+        localStorage.getItem("sales_rgp") || "";
+      if (!simpan && sessionStorage.getItem("token_rgp"))
+        simpan = sessionStorage.getItem("pengguna_rgp") || "";
       return salesDariSlug(simpan) ? simpan : "";
     } catch (e) { return ""; }
   };
@@ -60,6 +60,48 @@
       if (!u.searchParams.get("sales")) u.searchParams.set("sales", slug);
       return u.pathname + u.search + u.hash;
     } catch (e) { return href; }
+  };
+
+  /* Dashboard wajib login: tanpa token langsung ke halaman login,
+     termasuk saat halaman kembali dari cache tombol Back. */
+  (function jagaDashboard() {
+    if (!/\/dashboard\/?$/.test(location.pathname)) return;
+    function cek() {
+      var ada = false;
+      try { ada = !!sessionStorage.getItem("token_rgp"); } catch (e) { }
+      if (!ada) location.replace(akar + "login/");
+    }
+    cek();
+    window.addEventListener("pageshow", cek);
+  })();
+
+  /* Identitas akun login untuk menu Profil: nama + foto akun itu
+     sendiri, bukan sales yang sedang dibuka pembeli. */
+  window.identitasLogin = function () {
+    try {
+      if (!sessionStorage.getItem("token_rgp")) return null;
+      var username = sessionStorage.getItem("pengguna_rgp") || "";
+      var simpan = JSON.parse(
+        localStorage.getItem("identitas_rgp") || "null");
+      if (simpan && simpan.username === username) return simpan;
+      var s = salesDariSlug(username);
+      if (s) return { username: username, nama: s.nama, foto: s.foto,
+        jabatan: s.jabatan, wilayah: s.wilayah };
+      var namaAkun = username === "admin" ? "Admin"
+        : username === "admin-gudang" ? "Admin Gudang" : username;
+      return { username: username, nama: namaAkun, foto: "",
+        jabatan: namaAkun, wilayah: "" };
+    } catch (e) { return null; }
+  };
+  window.keluarAkun = function () {
+    try {
+      sessionStorage.removeItem("token_rgp");
+      sessionStorage.removeItem("pengguna_rgp");
+      sessionStorage.removeItem("sales_rgp");
+      localStorage.removeItem("sales_rgp");
+      localStorage.removeItem("identitas_rgp");
+    } catch (e) { }
+    location.href = akar;
   };
 
   /* Menu navigasi sama di semua halaman, ?sales= selalu terbawa */
@@ -207,7 +249,7 @@
     var sudahLoginBawah = false;
     try { sudahLoginBawah = !!sessionStorage.getItem("token_rgp"); }
     catch (e) { }
-    var salesBawah = window.salesAktif();
+    var salesBawah = window.identitasLogin() || window.salesAktif();
     var fotoBawah = salesBawah && salesBawah.foto
       ? '<img class="foto-profil-bawah" src="' + aman(salesBawah.foto) +
         '" alt="Profil" referrerpolicy="no-referrer">'
@@ -253,8 +295,10 @@
       '<button type="button" id="tutup-plus-global" style="border:1px solid #e6c85a;background:#fff8e2;color:#6b4e03;border-radius:50%;width:32px;height:32px;font-weight:900">✕</button></div>' +
       '<div class="kisi-plus">' +
       babPlus.map(function (m) {
+        var tujuan = (!sudahLoginBawah && m[2].indexOf("dashboard/") === 0)
+          ? "login/" : m[2];
         return '<a class="item-plus" href="' +
-          window.tautanSales(akar + m[2]) +
+          window.tautanSales(akar + tujuan) +
           '" style="text-decoration:none"><span style="font-size:20px">' +
           m[0] + '</span><b style="font-size:13px">' + m[1] + "</b></a>";
       }).join("") +
@@ -297,10 +341,7 @@
       aturPlusGlobal(false);
     };
     var keluar = document.getElementById("keluar-plus-global");
-    if (keluar) keluar.onclick = function () {
-      try { sessionStorage.removeItem("token_rgp"); } catch (e) { }
-      location.href = window.tautanSales(akar + "login/");
-    };
+    if (keluar) keluar.onclick = function () { window.keluarAkun(); };
     nav.querySelectorAll("[data-bawah-global]").forEach(function (btn) {
       btn.onclick = function () {
         var kunci = btn.dataset.bawahGlobal;
@@ -311,9 +352,11 @@
           location.href = window.tautanSales(akar + "katalog/");
         else if (kunci === "plus") aturPlusGlobal(!plusBuka);
         else if (kunci === "foto")
-          location.href = window.tautanSales(akar + "dashboard/#bagian-absensi");
+          location.href = window.tautanSales(akar +
+            (sudahLoginBawah ? "dashboard/#bagian-absensi" : "login/"));
         else if (kunci === "profil")
-          location.href = window.tautanSales(akar + "dashboard/#bagian-profil");
+          location.href = window.tautanSales(akar +
+            (sudahLoginBawah ? "dashboard/#bagian-profil" : "login/"));
       };
     });
     var gulirTerakhirGlobal = 0;
