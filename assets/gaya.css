@@ -1149,6 +1149,7 @@ body.halaman-pergi main{opacity:0;transform:translateY(-8px);
 /* Dashboard aplikasi: menu bawah kecil + media promosi home (1 Jan 2027) */
 .halaman-dashboard #sambutan,.halaman-dashboard #chart-dashboard,
 .halaman-dashboard #menu-ikon-dashboard,.halaman-dashboard .garis-emas{display:none!important}
+body{padding-bottom:104px}
 .halaman-dashboard main.bungkus{padding-bottom:104px}
 .beranda-dashboard{margin-top:14px}
 .flyer-home{overflow:hidden}

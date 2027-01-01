@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101an"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101ao"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -561,7 +561,7 @@
     <button type="button" data-bawah="profil"><img class="foto-profil-bawah" id="foto-bawah-dashboard" alt="Profil"><span class="label-bawah">Profil</span></button>
   </nav>
 
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101an"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101ao"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -4898,6 +4898,12 @@
     });
   };
   gambarFlyerHome();
+  (function babDariHash(){
+    var id=(location.hash||"").replace("#","");
+    if(id&&document.getElementById(id)&&
+       menuIkonDashboard.some(function(m){return m[0]===id;}))
+      pilihBabDashboard(id,false);
+  })();
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
