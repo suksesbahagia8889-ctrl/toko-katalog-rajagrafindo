@@ -644,7 +644,7 @@
            terkurung kotak profil yang pendek. */
         var utama = document.querySelector("main.bungkus") ||
           menuSales.parentNode;
-        var judulHalaman = utama.querySelector("h1");
+        var judulHalaman = utama.querySelector("h1.naik");
         if (judulHalaman) utama.insertBefore(bilah, judulHalaman);
         else utama.appendChild(bilah);
         bilah.appendChild(menuSales);
