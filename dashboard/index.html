@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101aj"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101ak"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -489,7 +489,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101aj"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101ak"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -2554,11 +2554,21 @@
     var jumlah=riwayat.reduce(function(j,x){return j+x;},0);
     if(!riwayat.length||jumlah>qty)riwayat=[qty];
     else if(jumlah<qty)riwayat.push(qty-jumlah);
-    var pertama=String(riwayat[0]);
-    var kedua=riwayat.length>1?riwayat.slice(1).join("+"):"";
-    return {pertama:pertama,kedua:kedua,
-      teks:"Scan pertama: "+pertama+
-        (kedua!==""?" \u00b7 Scan kedua: "+kedua:"")};
+    var namaUrut=["pertama","kedua","ketiga","keempat","kelima",
+      "keenam","ketujuh","kedelapan","kesembilan","kesepuluh"];
+    return {riwayat:riwayat,
+      teks:riwayat.map(function(v,i){
+        return "Scan "+(namaUrut[i]||("ke-"+(i+1)))+": "+v;
+      }).join(" \u00b7 ")};
+  }
+  function namaKolomScanOpname(i){
+    var nama=["Pertama","Kedua","Ketiga","Keempat","Kelima","Keenam",
+      "Ketujuh","Kedelapan","Kesembilan","Kesepuluh"];
+    return "Scan "+(nama[i]||("Ke-"+(i+1)));
+  }
+  function jumlahScanTerbanyakOpname(list){
+    return Math.max.apply(null,[1].concat(list.map(function(b){
+      return rincianScanOpname(b).riwayat.length;})));
   }
   function gambarOpname(){
     var admin=adminOpname();
@@ -2704,32 +2714,42 @@
       .replace(/\(/g,"\\(").replace(/\)/g,"\\)")
       .replace(/[^\x20-\x7E]/g,"-");}
     function bungkusSel(teks,lebarPt,ukuran,maks){
-      var maksKarakter=Math.max(6,Math.floor(lebarPt/(ukuran*0.52)));
-      var baris=bungkusBaris(String(teks||"-"),maksKarakter);
+      var maksKarakter=Math.max(5,Math.floor(lebarPt/(ukuran*0.56)));
+      var kata=[];
+      String(teks||"-").split(" ").forEach(function(k){
+        while(k.length>maksKarakter){
+          kata.push(k.slice(0,maksKarakter));k=k.slice(maksKarakter);}
+        if(k)kata.push(k);
+      });
+      var baris=bungkusBaris(kata.join(" "),maksKarakter);
       if(baris.length>maks){
         baris=baris.slice(0,maks);
         baris[maks-1]=baris[maks-1].slice(0,maksKarakter-3)+"...";
       }
       return baris.length?baris:["-"];
     }
-    var kolom=admin?[
-      {judul:"No",lebar:24,tengah:true},
-      {judul:"ISBN",lebar:70},
-      {judul:"Judul",lebar:98},
-      {judul:"Pengarang",lebar:62},
-      {judul:"Scan\nPertama",lebar:48,tengah:true},
-      {judul:"Scan\nKedua",lebar:48,tengah:true},
-      {judul:"Total\nQty",lebar:44,tengah:true},
-      {judul:"Stok\nAwal",lebar:42,tengah:true},
-      {judul:"Selisih",lebar:39,tengah:true},
-      {judul:"Status",lebar:48,tengah:true}]:[
-      {judul:"No",lebar:28,tengah:true},
-      {judul:"ISBN",lebar:92},
-      {judul:"Judul",lebar:150},
-      {judul:"Pengarang",lebar:85},
-      {judul:"Scan\nPertama",lebar:56,tengah:true},
-      {judul:"Scan\nKedua",lebar:56,tengah:true},
-      {judul:"Total\nQty",lebar:56,tengah:true}];
+    var nScan=jumlahScanTerbanyakOpname(list);
+    var lebarScan=admin?36:44;
+    var tetap=admin?(20+72+38+36+34+42):(24+88+46);
+    var sisaJP=523-tetap-lebarScan*nScan;
+    if(sisaJP<120){ /* scan sangat banyak: kolom scan menyempit */
+      lebarScan=Math.max(30,Math.floor((523-tetap-120)/nScan));
+      sisaJP=523-tetap-lebarScan*nScan;
+    }
+    var lebarJudul=Math.round(sisaJP*0.59);
+    var lebarPengarang=sisaJP-lebarJudul;
+    var kolom=[{judul:"No",lebar:admin?20:24,tengah:true,huruf:8.5},
+      {judul:"ISBN",lebar:admin?72:88,huruf:admin?6.5:7},
+      {judul:"Judul",lebar:lebarJudul,huruf:8.2},
+      {judul:"Pengarang",lebar:lebarPengarang,huruf:8.2}];
+    for(var si=0;si<nScan;si++)
+      kolom.push({judul:namaKolomScanOpname(si).replace(" ","\n"),
+        lebar:lebarScan,tengah:true,huruf:9});
+    kolom.push({judul:"Total\nQty",lebar:admin?38:46,tengah:true,huruf:9});
+    if(admin)kolom.push(
+      {judul:"Stok\nAwal",lebar:36,tengah:true,huruf:8.5},
+      {judul:"Selisih",lebar:34,tengah:true,huruf:8.5},
+      {judul:"Status",lebar:42,tengah:true,huruf:7.8});
     var totalQty=list.reduce(function(j,b){
       return j+(Number(b.qty_fisik)||0);},0);
     var namaSales=admin?(opnameFilter?
@@ -2744,19 +2764,20 @@
     /* Siapkan sel terbungkus + tinggi tiap baris */
     var barisData=list.map(function(b,i){
       var rincian=rincianScanOpname(b);
-      var nilai=admin?[String(i+1),b.isbn||"-",b.judul||"-",
-        b.penulis||"-",rincian.pertama,rincian.kedua||"-",
-        String(b.qty_fisik),
+      var nilai=[String(i+1),b.isbn||"-",b.judul||"-",b.penulis||"-"];
+      for(var sj=0;sj<nScan;sj++)
+        nilai.push(rincian.riwayat[sj]==null?"-":
+          String(rincian.riwayat[sj]));
+      nilai.push(String(b.qty_fisik));
+      if(admin)nilai.push(
         b.stok_awal===null?"-":String(b.stok_awal),
         b.selisih===null?"-":String(b.selisih),
-        b.status_selisih||"-"]:
-        [String(i+1),b.isbn||"-",b.judul||"-",b.penulis||"-",
-        rincian.pertama,rincian.kedua||"-",String(b.qty_fisik)];
+        b.status_selisih||"-");
       var sel=nilai.map(function(v,ci){
-        return bungkusSel(v,kolom[ci].lebar-8,8.5,3);});
+        return bungkusSel(v,kolom[ci].lebar-9,kolom[ci].huruf||8.5,6);});
       var maksBaris=Math.max.apply(null,sel.map(function(x){
         return x.length;}));
-      return {sel:sel,tinggi:Math.max(24,maksBaris*11+9)};
+      return {sel:sel,tinggi:Math.max(26,maksBaris*11+10)};
     });
     var X=36,LEBAR=523,halaman=[],kini=[],y=0;
     function mulaiHalaman(pertama){
@@ -2808,9 +2829,9 @@
         var barisJudul=k.judul.split("\n");
         barisJudul.forEach(function(judulBaris,bi){
           var tx=k.tengah?cx+Math.max(1,
-            (k.lebar-judulBaris.length*4.1)/2):cx+4;
+            (k.lebar-judulBaris.length*(k.lebar<40?3.7:4.1))/2):cx+4;
           a+=teks(tx,yHeader-(barisJudul.length>1?9+bi*9:15),
-            7.8,true,judulBaris,"1 1 1");
+            k.lebar<40?7:7.8,true,judulBaris,"1 1 1");
         });
         cx+=k.lebar;
       });
@@ -2823,9 +2844,10 @@
         kolom.forEach(function(k,ci){
           a+=kotak(bx,bawah,k.lebar,r.tinggi,null,"0.82 0.74 0.55");
           r.sel[ci].forEach(function(t,li){
+            var ukuran=k.huruf||8.5;
             var tx=k.tengah?
-              bx+Math.max(2,(k.lebar-t.length*4.4)/2):bx+4;
-            a+=teks(tx,atas-14-li*11,8.5,false,t,"0.12 0.1 0.08");
+              bx+Math.max(2,(k.lebar-t.length*ukuran*0.52)/2):bx+4.5;
+            a+=teks(tx,atas-15-li*11,ukuran,false,t,"0.12 0.1 0.08");
           });
           bx+=k.lebar;
         });
@@ -2893,19 +2915,23 @@
       var list=d.opname||[];
       if(!list.length){popupSimpan(false,"Belum ada hasil opname.");return;}
       if(jenis==="excel"){
+        var nScanX=jumlahScanTerbanyakOpname(list);
         var kepala=["No","Tanggal","Gudang","Sales","ISBN","Judul",
-          "Pengarang","Scan Pertama","Scan Kedua","Total Qty",
-          "Stok Awal","Selisih","Status"];
+          "Pengarang"];
+        for(var sx=0;sx<nScanX;sx++)kepala.push(namaKolomScanOpname(sx));
+        kepala.push("Total Qty","Stok Awal","Selisih","Status");
         var isi='<html xmlns:x="urn:schemas-microsoft-com:office:excel">'+
           '<head><meta charset="utf-8"></head><body><table border="1"><tr>'+
           kepala.map(function(k){return "<th>"+aman(k)+"</th>";}).join("")+
           "</tr>"+list.map(function(b,i){
             var rincian=rincianScanOpname(b);
-            return "<tr>"+[i+1,b.tanggal,b.gudang,b.sales_nama,b.isbn,
-              b.judul,b.penulis,rincian.pertama,rincian.kedua,
-              b.qty_fisik,b.stok_awal===null?"":b.stok_awal,
-              b.selisih===null?"":b.selisih,b.status_selisih]
-              .map(selExcel).join("")+"</tr>";}).join("")+
+            var selX=[i+1,b.tanggal,b.gudang,b.sales_nama,b.isbn,
+              b.judul,b.penulis];
+            for(var sy=0;sy<nScanX;sy++)
+              selX.push(rincian.riwayat[sy]==null?"":rincian.riwayat[sy]);
+            selX.push(b.qty_fisik,b.stok_awal===null?"":b.stok_awal,
+              b.selisih===null?"":b.selisih,b.status_selisih);
+            return "<tr>"+selX.map(selExcel).join("")+"</tr>";}).join("")+
           "</table></body></html>";
         var a=document.createElement("a");
         a.href=URL.createObjectURL(new Blob(["\ufeff"+isi],
