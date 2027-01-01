@@ -74,44 +74,8 @@
        membawa sales aktif. */
     /* Katalog Buku & Cetak Buku bukan menu atas: keduanya menu
        per sales di bawah biodata sales (lihat kartuProfilSales). */
-    var tautan = [
-      ["Beranda", akar, true],
-      ["Info Marketplace", akar + "info-marketplace/"],
-      ["Login / Dashboard", akar + (sudahLogin ? "dashboard/" : "login/")]
-    ].map(function (t) {
-      return [t[0], t[2] ? t[1] : window.tautanSales(t[1]), t[2]];
-    });
-    var sini = location.pathname;
     menu.innerHTML = '<div class="menu"><div class="menu-dalam">' +
       '<a class="merek" data-tanpa-sales href="' + akar + '">Rajagrafindo <span>Persada</span></a><nav>' +
-      tautan.map(function (t) {
-        var jalurSini = sini.replace(/\/$/, "");
-        var aktif = jalurSini ===
-          new URL(t[1], location.href).pathname.replace(/\/$/, "") ||
-          (t[0] === "Login / Dashboard" &&
-            /\/(login|dashboard)$/.test(jalurSini));
-        var label = t[0] === "Login / Dashboard"
-          ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" ' +
-            'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" ' +
-            'stroke-linejoin="round" aria-hidden="true">' +
-            '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>' +
-            '<path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>'
-          : t[0];
-        return '<a href="' + t[1] + '"' + (t[2] ? " data-tanpa-sales" : "") +
-          (t[0] === "Login / Dashboard"
-            ? ' title="Login / Dashboard" aria-label="Login / Dashboard"' : "") +
-          (aktif ? ' class="aktif"' : "") + ">" + label + "</a>";
-      }).join("") +
-      (sudahLogin
-        ? '<button type="button" id="ikon-keluar-menu" title="Keluar" ' +
-          'aria-label="Keluar" style="border:0;background:none;cursor:pointer;' +
-          'color:inherit;padding:9px 10px;border-radius:999px">' +
-          '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" ' +
-          'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" ' +
-          'stroke-linejoin="round" aria-hidden="true">' +
-          '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>' +
-          '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>'
-        : "") +
       '<button type="button" id="ikon-keranjang-menu" title="Keranjang" ' +
       'aria-label="Keranjang" style="position:relative;border:0;background:none;' +
       'cursor:pointer;color:inherit;padding:9px 10px;border-radius:999px">' +
@@ -130,11 +94,6 @@
       var tombol = document.getElementById("tombol-keranjang");
       if (tombol) tombol.click();
       else location.href = window.tautanSales(akar + "katalog/") + "#keranjang";
-    };
-    var ikonKeluar = document.getElementById("ikon-keluar-menu");
-    if (ikonKeluar) ikonKeluar.onclick = function () {
-      try { sessionStorage.removeItem("token_rgp"); } catch (e) { }
-      location.href = window.tautanSales(akar + "login/");
     };
   }
 
@@ -239,26 +198,222 @@
     var aktif = window.salesAktif();
     return aktif ? [aktif] : (K.sales || []);
   };
-  /* Tanda sales aktif di semua halaman pembeli: pembeli selalu
-     tahu web ini sedang dibuka atas nama sales siapa, walau
-     pindah halaman. Klik tanda -> katalog sales itu. */
-  (function tandaSalesAktif() {
-    if (/\/(dashboard|login)\/?$/.test(location.pathname)) return;
-    var sales = window.salesAktif();
-    if (!sales) return;
-    var a = document.createElement("a");
-    a.className = "tanda-sales-aktif";
-    a.href = window.tautanSales(akar + "katalog/");
-    a.setAttribute("aria-label",
-      "Web dibuka atas nama " + sales.nama + ", buka katalognya");
-    a.innerHTML = (sales.foto
-      ? '<img src="' + aman(sales.foto) + '" alt="" ' +
-        'referrerpolicy="no-referrer">'
-      : "") +
-      '<span><span class="kecil">Dibuka atas nama</span>' +
-      '<span class="nama">' + aman(sales.nama) + "</span></span>" +
-      '<span class="titik" aria-hidden="true"></span>';
-    document.body.appendChild(a);
+
+  /* Menu bawah aplikasi di semua halaman: Beranda, Katalog, Plus,
+     Foto, Profil (foto sales masing-masing). Dashboard punya menu
+     bawahnya sendiri dengan id yang sama, jadi tidak digandakan. */
+  (function menuBawahGlobal() {
+    if (document.getElementById("menu-bawah-dashboard")) return;
+    var sudahLoginBawah = false;
+    try { sudahLoginBawah = !!sessionStorage.getItem("token_rgp"); }
+    catch (e) { }
+    var salesBawah = window.salesAktif();
+    var fotoBawah = salesBawah && salesBawah.foto
+      ? '<img class="foto-profil-bawah" src="' + aman(salesBawah.foto) +
+        '" alt="Profil" referrerpolicy="no-referrer">'
+      : '<span class="ikon-bawah">👤</span>';
+    var jalur = location.pathname;
+    function aktifBawah(kunci) {
+      if (kunci === "katalog") return /\/katalog(\/|$)/.test(jalur);
+      if (kunci === "beranda")
+        return !/\/(katalog|cetak-buku|haki|info-marketplace|checkout|login|dashboard|invoice|admin)(\/|$)/.test(jalur);
+      return false;
+    }
+    var panel = document.createElement("div");
+    panel.className = "panel-plus-dashboard";
+    panel.id = "panel-plus-global";
+    panel.setAttribute("aria-hidden", "true");
+    var babPlus = [
+      ["📣", "Media Promosi", "dashboard/#bagian-media"],
+      ["🧾", "Pesanan", "dashboard/#bagian-pesanan"],
+      ["🛒", "POS Pameran", "dashboard/#bagian-pos"],
+      ["🔗", "Link & QR Promo", "dashboard/#bagian-promo"],
+      ["📚", "Hasil Karya", "dashboard/#bagian-karya"],
+      ["🎁", "Sample Promosi", "dashboard/#bagian-sample"],
+      ["📦", "Stok Opname", "dashboard/#bagian-opname"],
+      ["📕", "Pinjaman Buku", "dashboard/#bagian-pinjaman"],
+      ["🤳", "Foto Absensi", "dashboard/#bagian-absensi"],
+      ["🏷️", "Label Pengiriman", "dashboard/#bagian-label"],
+      ["⚖️", "HAKI", "haki/"],
+      ["🖨️", "Cetak Buku", "cetak-buku/"],
+      ["🛍️", "Info Marketplace", "info-marketplace/"]
+    ];
+    panel.innerHTML =
+      '<div class="kepala-plus">' +
+      (salesBawah && salesBawah.foto
+        ? '<img src="' + aman(salesBawah.foto) + '" alt="" referrerpolicy="no-referrer">'
+        : "") +
+      '<div style="flex:1"><b>' +
+      aman(salesBawah ? salesBawah.nama : "Rajagrafindo Persada") +
+      '</b><div style="font-size:12px;color:#7a6a3a">' +
+      aman(salesBawah ? (salesBawah.jabatan || "") +
+        (salesBawah.wilayah ? " · " + salesBawah.wilayah : "")
+        : "Pilih sales di Beranda") +
+      '</div></div>' +
+      '<button type="button" id="tutup-plus-global" style="border:1px solid #e6c85a;background:#fff8e2;color:#6b4e03;border-radius:50%;width:32px;height:32px;font-weight:900">✕</button></div>' +
+      '<div class="kisi-plus">' +
+      babPlus.map(function (m) {
+        return '<a class="item-plus" href="' +
+          window.tautanSales(akar + m[2]) +
+          '" style="text-decoration:none"><span style="font-size:20px">' +
+          m[0] + '</span><b style="font-size:13px">' + m[1] + "</b></a>";
+      }).join("") +
+      (sudahLoginBawah
+        ? '<button type="button" class="item-plus" id="keluar-plus-global">' +
+          '<span style="font-size:20px">🚪</span><b style="font-size:13px">Keluar</b></button>'
+        : '<a class="item-plus" href="' + window.tautanSales(akar + "login/") +
+          '" style="text-decoration:none"><span style="font-size:20px">🔐</span>' +
+          '<b style="font-size:13px">Login</b></a>') +
+      "</div>";
+    document.body.appendChild(panel);
+    var nav = document.createElement("nav");
+    nav.className = "menu-bawah-dashboard";
+    nav.id = "menu-bawah-global";
+    nav.setAttribute("aria-label", "Menu bawah");
+    nav.innerHTML =
+      '<button type="button" data-bawah-global="beranda"' +
+      (aktifBawah("beranda") ? ' class="aktif"' : "") +
+      '><span class="ikon-bawah">⌂</span><span class="label-bawah">Beranda</span></button>' +
+      '<button type="button" data-bawah-global="katalog"' +
+      (aktifBawah("katalog") ? ' class="aktif"' : "") +
+      '><span class="ikon-bawah">📖</span><span class="label-bawah">Katalog</span></button>' +
+      '<button type="button" data-bawah-global="plus">' +
+      '<span class="ikon-bawah plus-bawah" id="plus-bawah-global">＋</span>' +
+      '<span class="label-bawah">Menu</span></button>' +
+      '<button type="button" data-bawah-global="foto">' +
+      '<span class="ikon-bawah">📷</span><span class="label-bawah">Foto</span></button>' +
+      '<button type="button" data-bawah-global="profil">' + fotoBawah +
+      '<span class="label-bawah">Profil</span></button>';
+    document.body.appendChild(nav);
+    var plusBuka = false;
+    function aturPlusGlobal(buka) {
+      plusBuka = !!buka;
+      panel.classList.toggle("terbuka", plusBuka);
+      panel.setAttribute("aria-hidden", plusBuka ? "false" : "true");
+      document.getElementById("plus-bawah-global").style.transform =
+        plusBuka ? "rotate(45deg)" : "rotate(0deg)";
+    }
+    document.getElementById("tutup-plus-global").onclick = function () {
+      aturPlusGlobal(false);
+    };
+    var keluar = document.getElementById("keluar-plus-global");
+    if (keluar) keluar.onclick = function () {
+      try { sessionStorage.removeItem("token_rgp"); } catch (e) { }
+      location.href = window.tautanSales(akar + "login/");
+    };
+    nav.querySelectorAll("[data-bawah-global]").forEach(function (btn) {
+      btn.onclick = function () {
+        var kunci = btn.dataset.bawahGlobal;
+        if (kunci === "beranda")
+          location.href = sudahLoginBawah
+            ? window.tautanSales(akar + "dashboard/") : akar;
+        else if (kunci === "katalog")
+          location.href = window.tautanSales(akar + "katalog/");
+        else if (kunci === "plus") aturPlusGlobal(!plusBuka);
+        else if (kunci === "foto")
+          location.href = window.tautanSales(akar + "dashboard/#bagian-absensi");
+        else if (kunci === "profil")
+          location.href = window.tautanSales(akar + "dashboard/#bagian-profil");
+      };
+    });
+    var gulirTerakhirGlobal = 0;
+    window.addEventListener("scroll", function () {
+      var y = window.scrollY || 0;
+      if (y > 140 && y > gulirTerakhirGlobal + 4 && !plusBuka)
+        nav.classList.add("sembunyi");
+      else if (y < gulirTerakhirGlobal - 4 || y <= 140)
+        nav.classList.remove("sembunyi");
+      gulirTerakhirGlobal = y;
+    }, { passive: true });
+  })();
+
+
+  /* 6 efek seperti aplikasi: FAB WhatsApp, swipe hapus keranjang,
+     pull to refresh, scroll snap (dummy disetujui Aji). */
+  (function efekAplikasi() {
+    var diDashboardLogin = /\/(dashboard|login)\/?$/.test(location.pathname);
+    var salesFab = window.salesAktif();
+    if (!diDashboardLogin && salesFab && salesFab.whatsapp) {
+      var fab = document.createElement("a");
+      fab.className = "fab-wa";
+      fab.href = "https://wa.me/" + salesFab.whatsapp +
+        "?text=" + encodeURIComponent("Halo " + salesFab.nama +
+          ", saya mau bertanya tentang buku Rajagrafindo Persada.");
+      fab.target = "_blank"; fab.rel = "noopener";
+      fab.setAttribute("aria-label", "Chat WhatsApp " + salesFab.nama);
+      fab.textContent = "✆";
+      document.body.appendChild(fab);
+    }
+    /* Scroll snap: baris geser mendatar berhenti pas di item. */
+    document.querySelectorAll(".menu-per-sales,.baris-chip,.chip-baris")
+      .forEach(function (el) { el.classList.add("snap-geser"); });
+    /* Swipe to dismiss: geser baris keranjang ke kiri = hapus. */
+    document.addEventListener("pointerdown", function (e) {
+      var baris = e.target.closest ? e.target.closest(".baris-sheet") : null;
+      if (!baris || e.target.closest("button")) return;
+      var mulaiX = e.clientX;
+      function gerak(ev) {
+        var dx = Math.min(0, ev.clientX - mulaiX);
+        baris.style.transform = "translateX(" + dx + "px)";
+        baris.style.opacity = dx < -40 ? ".55" : "1";
+      }
+      function lepas(ev) {
+        document.removeEventListener("pointermove", gerak);
+        document.removeEventListener("pointerup", lepas);
+        var dx = ev.clientX - mulaiX;
+        if (dx < -90) {
+          var tombol = baris.querySelector(
+            "[data-hapus],[data-sheet-hapus]");
+          baris.style.transition = "all .22s";
+          baris.style.transform = "translateX(-110%)";
+          baris.style.opacity = "0";
+          setTimeout(function () { if (tombol) tombol.click(); }, 230);
+        } else {
+          baris.style.transition = "transform .2s";
+          baris.style.transform = "";
+          baris.style.opacity = "1";
+          setTimeout(function () { baris.style.transition = ""; }, 220);
+        }
+      }
+      document.addEventListener("pointermove", gerak);
+      document.addEventListener("pointerup", lepas);
+    });
+    /* Pull to refresh: tarik dari atas, lepas = muat ulang data.
+       Halaman form panjang (checkout/HAKI) dikecualikan. */
+    if (!/\/(checkout|haki)\/?$/.test(location.pathname)) {
+      var ind = document.createElement("div");
+      ind.className = "indikator-ptr";
+      ind.innerHTML = "<span>↓ Tarik untuk muat ulang</span>";
+      document.body.appendChild(ind);
+      var awalY = null, menarik = false;
+      document.addEventListener("touchstart", function (e) {
+        if ((window.scrollY || 0) <= 0) {
+          awalY = e.touches[0].clientY; menarik = false;
+        } else awalY = null;
+      }, { passive: true });
+      document.addEventListener("touchmove", function (e) {
+        if (awalY === null) return;
+        var dy = e.touches[0].clientY - awalY;
+        if (dy > 24) {
+          menarik = true;
+          ind.classList.add("tampil");
+          ind.innerHTML = "<span>" + (dy > 90
+            ? "Lepas buat muat ulang" : "↓ Tarik untuk muat ulang") +
+            "</span>";
+        }
+      }, { passive: true });
+      document.addEventListener("touchend", function (e) {
+        if (awalY === null) return;
+        var dy = e.changedTouches[0].clientY - awalY;
+        awalY = null;
+        if (menarik && dy > 90) {
+          ind.innerHTML = '<span class="spinner-ptr"></span>' +
+            "<span>Memuat data baru…</span>";
+          setTimeout(function () { location.reload(); }, 450);
+        } else ind.classList.remove("tampil");
+        menarik = false;
+      }, { passive: true });
+    }
   })();
 
   /* Semua tautan antarhalaman mempertahankan ?sales= aktif:
