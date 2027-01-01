@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101af"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101ag"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -489,7 +489,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101af"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101ag"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -2673,23 +2673,183 @@
       popupSimpan(true,d.pesan||"Stok awal tersimpan");muatOpname();})
     .catch(function(e){popupSimpan(false,e.message);});
   };
-  function barisPdfOpname(list,admin){
-    var baris=[{teks:"Sales: "+(admin?"Semua Sales":
-      namaSalesOpname(opnameTarget)||usernameSaya),besar:true},
-      {teks:"Tanggal: "+tanggalIndoSample(tanggalHariIniSample())},
-      {teks:"Jumlah judul: "+list.length+" · Total qty fisik: "+
-        list.reduce(function(j,b){return j+(Number(b.qty_fisik)||0);},0)},
-      {teks:""}];
-    list.forEach(function(b,i){
-      bungkusBaris((i+1)+". "+(b.judul||"-"),88).forEach(function(t){
-        baris.push({teks:t});});
-      baris.push({teks:"   ISBN "+(b.isbn||"-")+" · "+(b.penulis||"")+
-        " · Qty fisik "+b.qty_fisik+
-        (admin?" · Sales "+(b.sales_nama||b.username)+
-          " · Stok awal "+(b.stok_awal===null?"-":b.stok_awal)+
-          " · "+(b.status_selisih||""):"")});
+  /* PDF Bukti Stok Opname: tabel berbingkai A4, kop emas,
+     header emas gelap, baris selang-seling krem, multi-halaman. */
+  function pdfTabelOpname(list,admin){
+    function esc(t){return String(t==null?"":t).replace(/\\/g,"\\\\")
+      .replace(/\(/g,"\\(").replace(/\)/g,"\\)")
+      .replace(/[^\x20-\x7E]/g,"-");}
+    function bungkusSel(teks,lebarPt,ukuran,maks){
+      var maksKarakter=Math.max(6,Math.floor(lebarPt/(ukuran*0.52)));
+      var baris=bungkusBaris(String(teks||"-"),maksKarakter);
+      if(baris.length>maks){
+        baris=baris.slice(0,maks);
+        baris[maks-1]=baris[maks-1].slice(0,maksKarakter-3)+"...";
+      }
+      return baris.length?baris:["-"];
+    }
+    var kolom=admin?[
+      {judul:"No",lebar:24,tengah:true},
+      {judul:"ISBN",lebar:92},
+      {judul:"Judul",lebar:150},
+      {judul:"Pengarang",lebar:95},
+      {judul:"Stok Awal",lebar:42,tengah:true},
+      {judul:"Qty Fisik",lebar:42,tengah:true},
+      {judul:"Selisih",lebar:42,tengah:true},
+      {judul:"Status",lebar:36,tengah:true}]:[
+      {judul:"No",lebar:28,tengah:true},
+      {judul:"ISBN",lebar:110},
+      {judul:"Judul",lebar:190},
+      {judul:"Pengarang",lebar:125},
+      {judul:"Qty Fisik",lebar:70,tengah:true}];
+    var totalQty=list.reduce(function(j,b){
+      return j+(Number(b.qty_fisik)||0);},0);
+    var namaSales=admin?(opnameFilter?
+      (namaSalesOpname(opnameFilter)||opnameFilter):"Semua Sales"):
+      ((list[0]&&list[0].sales_nama)||namaSalesOpname(opnameTarget)||
+        usernameSaya);
+    if(namaSales==="ahmad-fauzi")namaSales="Ahmad Fauzi";
+    var gudang=(list[0]&&list[0].gudang)||
+      (document.getElementById("gudang-opname")||{}).value||
+      "Gudang Bandung";
+    var tanggal=tanggalIndoSample(tanggalHariIniSample());
+    /* Siapkan sel terbungkus + tinggi tiap baris */
+    var barisData=list.map(function(b,i){
+      var nilai=admin?[String(i+1),b.isbn||"-",b.judul||"-",
+        b.penulis||"-",b.stok_awal===null?"-":String(b.stok_awal),
+        String(b.qty_fisik),b.selisih===null?"-":String(b.selisih),
+        b.status_selisih||"-"]:
+        [String(i+1),b.isbn||"-",b.judul||"-",b.penulis||"-",
+        String(b.qty_fisik)];
+      var sel=nilai.map(function(v,ci){
+        return bungkusSel(v,kolom[ci].lebar-8,8.5,3);});
+      var maksBaris=Math.max.apply(null,sel.map(function(x){
+        return x.length;}));
+      return {sel:sel,tinggi:Math.max(24,maksBaris*11+9)};
     });
-    return baris;
+    var X=36,LEBAR=523,halaman=[],kini=[],y=0;
+    function mulaiHalaman(pertama){
+      kini=[];halaman.push(kini);y=pertama?640:742;
+    }
+    mulaiHalaman(true);
+    barisData.forEach(function(r){
+      if(y-r.tinggi<70)mulaiHalaman(false);
+      r.y=y;kini.push(r);y-=r.tinggi;
+    });
+    var perluTanda=y<170;
+    if(perluTanda)mulaiHalaman(false);
+    var totalHalaman=halaman.length;
+    function teks(x,yy,ukuran,bold,isi,warna){
+      return "BT /"+(bold?"F2":"F1")+" "+ukuran+" Tf "+warna+
+        " rg 1 0 0 1 "+x.toFixed(1)+" "+yy.toFixed(1)+
+        " Td ("+esc(isi)+") Tj ET\n";
+    }
+    function kotak(x,yy,w,h,isi,garis){
+      var out="";
+      if(isi)out+=isi+" rg "+x+" "+yy+" "+w+" "+h+" re f\n";
+      if(garis)out+=garis+" RG 0.7 w "+x+" "+yy+" "+w+" "+h+" re S\n";
+      return out;
+    }
+    var aliranHalaman=halaman.map(function(isi,hi){
+      var a="";
+      if(hi===0){
+        a+=teks(X,792,17,true,"BUKTI STOK OPNAME","0.45 0.32 0.05");
+        a+=teks(X,774,11,true,"PT RajaGrafindo Persada","0.25 0.2 0.1");
+        a+=kotak(X,762,LEBAR,2.5,"0.79 0.64 0.15",null);
+        var info=[["Sales",namaSales],["Tanggal",tanggal],
+          ["Gudang",gudang],["Jumlah judul",String(list.length)],
+          ["Total qty fisik",String(totalQty)]];
+        info.forEach(function(kv,i){
+          var yy=744-i*15;
+          a+=teks(X,yy,10,true,kv[0],"0.35 0.28 0.12");
+          a+=teks(X+105,yy,10,false,": "+kv[1],"0.12 0.1 0.08");
+        });
+      }else{
+        a+=teks(X,792,12,true,"BUKTI STOK OPNAME (lanjutan)",
+          "0.45 0.32 0.05");
+        a+=kotak(X,782,LEBAR,2,"0.79 0.64 0.15",null);
+      }
+      /* Header tabel */
+      var yHeader=(hi===0?664:766);
+      a+=kotak(X,yHeader-22,LEBAR,22,"0.45 0.32 0.05","0.45 0.32 0.05");
+      var cx=X;
+      kolom.forEach(function(k){
+        var tx=k.tengah?cx+Math.max(1,(k.lebar-k.judul.length*4.1)/2)
+          :cx+4;
+        a+=teks(tx,yHeader-15,7.8,true,k.judul,"1 1 1");
+        cx+=k.lebar;
+      });
+      /* Baris data */
+      isi.forEach(function(r,ri){
+        var atas=r.y,bawah=atas-r.tinggi;
+        if(ri%2===1)a+=kotak(X,bawah,LEBAR,r.tinggi,
+          "0.98 0.95 0.87",null);
+        var bx=X;
+        kolom.forEach(function(k,ci){
+          a+=kotak(bx,bawah,k.lebar,r.tinggi,null,"0.82 0.74 0.55");
+          r.sel[ci].forEach(function(t,li){
+            var tx=k.tengah?
+              bx+Math.max(2,(k.lebar-t.length*4.4)/2):bx+4;
+            a+=teks(tx,atas-14-li*11,8.5,false,t,"0.12 0.1 0.08");
+          });
+          bx+=k.lebar;
+        });
+      });
+      var yAkhir=isi.length?isi[isi.length-1].y-
+        isi[isi.length-1].tinggi:(hi===0?640:742);
+      if(hi===totalHalaman-1){
+        /* Baris total */
+        a+=kotak(X,yAkhir-24,LEBAR,24,"0.94 0.89 0.72","0.79 0.64 0.15");
+        a+=teks(X+8,yAkhir-16,10,true,
+          "Total: "+list.length+" judul","0.35 0.28 0.12");
+        var labelTotal="Total qty fisik: "+totalQty;
+        a+=teks(X+LEBAR-8-labelTotal.length*5.4,yAkhir-16,10,true,
+          labelTotal,"0.35 0.28 0.12");
+        /* Tanda tangan */
+        var yTtd=yAkhir-58;
+        a+=teks(X+30,yTtd,10,false,"Sales penanggung jawab,",
+          "0.12 0.1 0.08");
+        a+=teks(X+LEBAR-190,yTtd,10,false,"Admin Gudang,",
+          "0.12 0.1 0.08");
+        a+=kotak(X+30,yTtd-62,170,0.8,"0.4 0.35 0.25",null);
+        a+=kotak(X+LEBAR-190,yTtd-62,170,0.8,"0.4 0.35 0.25",null);
+        a+=teks(X+30,yTtd-76,10,true,namaSales,"0.12 0.1 0.08");
+        a+=teks(X+LEBAR-190,yTtd-76,10,true,"Slamet Radian",
+          "0.12 0.1 0.08");
+      }
+      a+=teks(X+LEBAR/2-28,32,9,false,
+        "Halaman "+(hi+1)+" dari "+totalHalaman,"0.45 0.4 0.3");
+      return a;
+    });
+    var objek=[],nFont=3+aliranHalaman.length*2;
+    objek[1]="<< /Type /Catalog /Pages 2 0 R >>";
+    objek[2]="<< /Type /Pages /Kids ["+
+      aliranHalaman.map(function(_,i){return (3+i*2)+" 0 R";})
+        .join(" ")+"] /Count "+aliranHalaman.length+" >>";
+    aliranHalaman.forEach(function(aliran,hi){
+      objek[3+hi*2]="<< /Type /Page /Parent 2 0 R "+
+        "/MediaBox [0 0 595 842] /Contents "+(4+hi*2)+" 0 R "+
+        "/Resources << /Font << /F1 "+nFont+" 0 R /F2 "+
+        (nFont+1)+" 0 R >> >> >>";
+      objek[4+hi*2]="<< /Length "+aliran.length+" >>\nstream\n"+
+        aliran+"\nendstream";
+    });
+    objek[nFont]="<< /Type /Font /Subtype /Type1 "+
+      "/BaseFont /Helvetica >>";
+    objek[nFont+1]="<< /Type /Font /Subtype /Type1 "+
+      "/BaseFont /Helvetica-Bold >>";
+    var pdf="%PDF-1.4\n",posisi=[0],n=nFont+1;
+    for(var i=1;i<=n;i++){
+      posisi[i]=pdf.length;
+      pdf+=i+" 0 obj\n"+objek[i]+"\nendobj\n";
+    }
+    var xref=pdf.length;
+    pdf+="xref\n0 "+(n+1)+"\n0000000000 65535 f \n";
+    for(var j=1;j<=n;j++)
+      pdf+=("0000000000"+posisi[j]).slice(-10)+" 00000 n \n";
+    pdf+="trailer\n<< /Size "+(n+1)+" /Root 1 0 R >>\nstartxref\n"+
+      xref+"\n%%EOF";
+    return new Blob([pdf],{type:"application/pdf"});
   }
   function unduhHasilOpname(jenis){
     apiToko("opname_hasil_unduh",{token:token,
@@ -2717,8 +2877,7 @@
         setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
         popupSimpan(true,"Excel hasil opname diunduh ("+list.length+" data)");
       }else{
-        var blob=pdfSederhana("BUKTI STOK OPNAME RAJAGRAFINDO PERSADA",
-          barisPdfOpname(list,true));
+        var blob=pdfTabelOpname(list,true);
         var a2=document.createElement("a");
         a2.href=URL.createObjectURL(blob);
         a2.download="bukti-stok-opname-"+tanggalHariIniSample()+".pdf";
@@ -2737,13 +2896,12 @@
       popupSimpan(false,"Belum ada data opname untuk dikirim.");return;}
     var namaFile="opname-"+(opnameTarget||usernameSaya)+"-"+
       tanggalHariIniSample()+".pdf";
-    var blob=pdfSederhana("BUKTI STOK OPNAME RAJAGRAFINDO PERSADA",
-      barisPdfOpname(opnameSemua,false));
+    var blob=pdfTabelOpname(opnameSemua,false);
     var berkas=null;
     try{berkas=new File([blob],namaFile,{type:"application/pdf"});}
     catch(e){}
     var teks="Assalamualaikum Mas Slamet, berikut bukti stok opname.\n\n"+
-      "Sales: "+(namaSalesOpname(opnameTarget)||usernameSaya)+
+      "Sales: "+((opnameSemua[0]&&opnameSemua[0].sales_nama)||namaSalesOpname(opnameTarget)||usernameSaya)+
       "\nTanggal: "+tanggalIndoSample(tanggalHariIniSample())+
       "\nJumlah judul: "+opnameSemua.length+
       "\nTotal qty fisik: "+opnameSemua.reduce(function(j,b){
