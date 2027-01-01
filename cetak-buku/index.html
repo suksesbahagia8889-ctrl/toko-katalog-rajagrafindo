@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101q">
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101r">
 <style>
 /* Cetak buku: split hero + split-flap + spotlight emas.
    Inline khusus halaman ini; isi di bawah hero tidak berubah. */
@@ -253,7 +253,7 @@ document.documentElement.classList.add("anim-siap");</script></head>
   <footer><b>PT RajaGrafindo Persada</b> · Penerbit &amp; Percetakan Buku sejak 1980</footer>
 </main>
 <a class="tombol tombol-utama keranjang-melayang" id="tombol-keranjang" href="../checkout/">🛒 Keranjang (0)</a>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101q"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101r"></script>
 <script>
 (function(){
   /* Cetak buku hanya tampil dengan biodata sales penanggung
@@ -413,6 +413,12 @@ document.documentElement.classList.add("anim-siap");</script></head>
     perbaruiTombolKeranjang();
     return;
   }
+  function penulisRingkas(nama){
+    var bagian=String(nama).split(",").map(function(x){return x.trim();})
+      .filter(Boolean);
+    if(bagian.length>2)return bagian[0]+", dkk";
+    return nama;
+  }
   /* Karya sales checkoutable, langsung dari backend aksi "karya" */
   apiToko("karya",{sales:sales?sales.slug:""}).then(function(d){
     var list=d.karya||d.produk||[];
@@ -421,11 +427,11 @@ document.documentElement.classList.add("anim-siap");</script></head>
         '<div class="sampul sampul-klik" data-lihat="'+i+'" role="button" aria-label="Lihat besar '+aman(b.judul)+'">'+
         (b.foto?'<img src="'+aman(b.foto)+'" alt="Sampul '+aman(b.judul)+'" loading="lazy" referrerpolicy="no-referrer">':"")+
         (b.tahun?'<span class="label-tahun">'+aman(b.tahun)+"</span>":"")+
+        (b.label==="Pre-Order"?'<span class="label-po">PO</span>':"")+
         '</div><div class="isi"><strong>'+aman(b.judul)+"</strong>"+
-        (b.penulis?"<span>"+aman(b.penulis)+"</span>":"")+
-        (b.label==="Pre-Order"?"<span>Pre-Order</span>":"")+
-        '<span class="harga">'+rupiah(b.harga)+"</span>"+
-        '<button class="tombol" data-tambah="'+i+'">+ Keranjang</button></div></article>';
+        (b.penulis?'<span class="penulis-buku">'+aman(penulisRingkas(b.penulis))+"</span>":"")+
+        '<div class="baris-harga-ikon"><span class="harga">'+rupiah(b.harga)+"</span>"+
+        '<button class="ikon-tambah-keranjang" data-tambah="'+i+'" aria-label="Tambah ke keranjang">🛒<span class="plus-kecil">+</span></button></div></div></article>';
     }).join(""):"<p>Belum ada buku hasil karya yang ditandai.</p>";
     if(window.amatiMuncul)amatiMuncul(document.getElementById("karya"));
     document.querySelectorAll("[data-lihat]").forEach(function(el){
@@ -433,7 +439,27 @@ document.documentElement.classList.add("anim-siap");</script></head>
         bukaBukuBesar(list[Number(el.dataset.lihat)],function(buku){
           keranjang.tambah(buku);});};});
     document.querySelectorAll("[data-tambah]").forEach(function(btn){
-      btn.onclick=function(){keranjang.tambah(list[Number(btn.dataset.tambah)]);};});
+      btn.onclick=function(){
+        keranjang.tambah(list[Number(btn.dataset.tambah)]);
+        var tujuan=document.getElementById("ikon-keranjang-menu");
+        if(tujuan&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+          var r=btn.getBoundingClientRect(),c=tujuan.getBoundingClientRect();
+          var bola=document.createElement("div");
+          bola.className="bola-keranjang";
+          bola.style.left=(r.left+r.width/2-5.5)+"px";
+          bola.style.top=(r.top+r.height/2-5.5)+"px";
+          document.body.appendChild(bola);
+          requestAnimationFrame(function(){
+            bola.style.left=(c.left+c.width/2-4)+"px";
+            bola.style.top=(c.top+c.height/2-4)+"px";
+            bola.style.width="8px";bola.style.height="8px";
+            bola.style.opacity=".3";});
+          setTimeout(function(){bola.remove();
+            tujuan.animate([{transform:"scale(1)"},
+              {transform:"scale(1.15)"},{transform:"scale(1)"}],
+              {duration:300});},760);
+        }
+      };});
   }).catch(function(e){
     document.getElementById("karya").innerHTML=
       '<div class="catatan">Buku hasil karya belum bisa dimuat: '+aman(e.message)+"</div>";
