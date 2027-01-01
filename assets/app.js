@@ -547,10 +547,12 @@
         coba++;
         var kartu = document.querySelector(".profil-sales");
         if (kartu) {
+          var bilah = document.querySelector(
+            ".bilah-lengket-katalog");
           var menuSales = kartu.nextElementSibling;
-          var acuan = menuSales &&
+          var acuan = bilah || (menuSales &&
             menuSales.classList.contains("menu-per-sales")
-            ? menuSales : kartu;
+            ? menuSales : kartu);
           acuan.parentNode.insertBefore(wadah, acuan.nextSibling);
           clearInterval(timerPindah);
         } else if (coba > 12) clearInterval(timerPindah);
