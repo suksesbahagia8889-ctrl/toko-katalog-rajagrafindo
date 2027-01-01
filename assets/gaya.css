@@ -1106,3 +1106,23 @@ body.sedang-scan{overflow:hidden}
   background:linear-gradient(135deg,#e6c85a,#b98a16);color:#fff;
   font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;
   box-shadow:0 3px 8px rgba(0,0,0,.25)}
+
+/* Floating label semua kolom (dummy/reel disetujui Aji) */
+label.floating-label{position:relative;display:block;margin-top:14px}
+label.floating-label .label-ambang{position:absolute;left:12px;top:50%;
+  transform:translateY(-50%);color:#8a7a4a;font-weight:700;
+  pointer-events:none;transition:all .15s ease;background:transparent;
+  padding:0 5px;z-index:2;max-width:calc(100% - 24px);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+label.floating-label input,label.floating-label textarea,
+label.floating-label select{width:100%;box-sizing:border-box;
+  padding:18px 12px 8px!important}
+label.floating-label:focus-within .label-ambang,
+label.floating-label.selalu-ambang .label-ambang,
+label.floating-label input:not(:placeholder-shown)~.label-ambang,
+label.floating-label textarea:not(:placeholder-shown)~.label-ambang{
+  top:0;font-size:11.5px;color:#8a6d1c;background:#fff}
+label.floating-label:focus-within input,
+label.floating-label:focus-within textarea,
+label.floating-label:focus-within select{border-color:#b98a16!important;
+  box-shadow:0 0 0 2px rgba(185,138,22,.25)}

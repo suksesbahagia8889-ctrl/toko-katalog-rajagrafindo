@@ -551,3 +551,46 @@
       }, 1500);
     }, 2200);
   }, true);
+
+  /* Floating label: semua kolom berlabel di semua halaman,
+     termasuk kolom yang muncul belakangan (HAKI/dashboard). */
+  function jadikanFloatingLabel(akar) {
+    (akar || document).querySelectorAll("label").forEach(function (label) {
+      if (label.classList.contains("floating-label")) return;
+      var kolom = label.querySelector(
+        "input:not([type=radio]):not([type=checkbox]):not([type=file])" +
+        ":not([type=hidden]),textarea,select");
+      if (!kolom) return;
+      var teks = "";
+      label.childNodes.forEach(function (n) {
+        if (n.nodeType === 3) teks += n.textContent;
+      });
+      teks = teks.trim().replace(/\s+/g, " ");
+      if (!teks) return;
+      label.childNodes.forEach(function (n) {
+        if (n.nodeType === 3) n.textContent = "";
+      });
+      var span = document.createElement("span");
+      span.className = "label-ambang";
+      span.textContent = teks;
+      label.appendChild(span);
+      label.classList.add("floating-label");
+      if (kolom.tagName === "SELECT" || kolom.type === "date" ||
+          kolom.type === "month" || kolom.type === "time") {
+        label.classList.add("selalu-ambang");
+      } else if (!kolom.placeholder) {
+        kolom.placeholder = " ";
+      } else {
+        kolom.title = kolom.placeholder;
+        kolom.placeholder = " ";
+      }
+    });
+  }
+  jadikanFloatingLabel(document);
+  new MutationObserver(function (mutasi) {
+    mutasi.forEach(function (m) {
+      m.addedNodes.forEach(function (n) {
+        if (n.nodeType === 1) jadikanFloatingLabel(n);
+      });
+    });
+  }).observe(document.body, { childList: true, subtree: true });
