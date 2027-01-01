@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101ag"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101ah"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -308,6 +308,7 @@
         <label>Judul buku * <input name="judul" required></label>
         <label>Pengarang <input name="penulis"></label>
         <label>Qty Fisik Hasil Hitung * <input name="qty_fisik" type="number" min="0" required></label>
+        <label>Ambalan / Rak <input name="ambalan" placeholder="Contoh: Ambalan 1"></label>
       </div>
       <p><button class="tombol tombol-utama tombol-besar" id="btn-simpan-opname" type="submit">Simpan Qty Fisik</button></p>
     </form>
@@ -489,7 +490,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101ag"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101ah"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -2349,6 +2350,13 @@
             'inputmode="numeric" placeholder="Isi jumlah fisik" '+
             'style="width:100%;box-sizing:border-box;margin-top:6px;'+
             'padding:13px;font-size:17px;border:1.5px solid #c9a227;'+
+            'border-radius:11px"></label>'+
+            '<label style="display:block;margin-top:10px;font-weight:700">'+
+            'Ambalan / Rak'+
+            '<input id="ambalan-opname-scan" type="text" '+
+            'placeholder="Contoh: Ambalan 1 (boleh kosong)" '+
+            'style="width:100%;box-sizing:border-box;margin-top:6px;'+
+            'padding:13px;font-size:17px;border:1.5px solid #c9a227;'+
             'border-radius:11px"></label></div></div>'+
             '<div class="scan-aksi">'+
             '<button class="tombol tombol-utama tombol-besar" id="btn-simpan-opname-scan" type="button">💾 Simpan &amp; Lanjutkan Scan</button>'+
@@ -2360,7 +2368,9 @@
             if(qty===""||Number(qty)<0){
               popupSimpan(false,"Isi qty fisik hasil hitung dulu.");return;}
             simpanOpname({isbn:bukuScan.isbn||"",judul:bukuScan.judul||"",
-              penulis:bukuScan.penulis||"",qty_fisik:Number(qty)})
+              penulis:bukuScan.penulis||"",qty_fisik:Number(qty),
+              ambalan:document.getElementById("ambalan-opname-scan")
+                .value.trim()})
             .then(function(r){
               popupSimpan(true,r.pesan||"Qty fisik tersimpan");
               muatOpname();
@@ -2539,6 +2549,12 @@
     return (opnameSales.filter(function(x){return x.slug===slug;})[0]||{})
       .nama||slug;
   }
+  function badgeAmbalanOpname(b){
+    return ' <span style="display:inline-block;background:#f3e5bd;'+
+      'border:1px solid #c9a227;border-radius:999px;padding:1px 9px;'+
+      'font-size:12px;font-weight:800;color:#7a5c00">'+
+      aman(b.ambalan||"Tanpa ambalan")+"</span>";
+  }
   function gambarOpname(){
     var admin=adminOpname();
     ringkasanBab("opname",opnameSemua.length+" data opname");
@@ -2553,7 +2569,8 @@
         var warna=b.selisih===null?"#8a6d1c":
           b.selisih===0?"#1e7a34":b.selisih<0?"#c0392b":"#8a6d1c";
         return '<div class="baris-sheet"><div class="info-sheet"><strong>'+
-          aman(b.judul||"-")+"</strong><span>"+aman(b.isbn||"-")+" · "+
+          aman(b.judul||"-")+"</strong>"+badgeAmbalanOpname(b)+
+          "<span>"+aman(b.isbn||"-")+" · "+
           aman(b.penulis||"")+"<br>Sales: "+aman(b.sales_nama||b.username)+
           " · Stok awal "+(b.stok_awal===null?"-":b.stok_awal)+
           " · "+aman(b.tanggal||"")+'</span></div>'+
@@ -2562,7 +2579,8 @@
           warna+'">'+aman(b.status_selisih||"")+"</div></div></div>";
       }
       return '<div class="baris-sheet"><div class="info-sheet"><strong>'+
-        aman(b.judul||"-")+"</strong><span>"+aman(b.isbn||"-")+"<br>"+
+        aman(b.judul||"-")+"</strong>"+badgeAmbalanOpname(b)+
+        "<span>"+aman(b.isbn||"-")+"<br>"+
         aman(b.penulis||"")+'</span></div>'+
         '<div style="text-align:right;flex:none"><b style="font-size:19px">'+
         b.qty_fisik+'</b><div style="font-size:12.5px">qty</div></div></div>';
@@ -2593,7 +2611,7 @@
     if(!wajibSalesOpname())return Promise.reject(new Error("Pilih sales dulu."));
     return apiToko("opname_simpan",{token:token,username:opnameTarget,
       isbn:data.isbn||"",judul:data.judul||"",penulis:data.penulis||"",
-      qty_fisik:data.qty_fisik,
+      qty_fisik:data.qty_fisik,ambalan:data.ambalan||"",
       gudang:document.getElementById("gudang-opname").value.trim(),
       tanggal:document.getElementById("tanggal-opname").value})
       .then(simpanToken);
@@ -2613,7 +2631,8 @@
     e.preventDefault();
     var f=new FormData(this);
     simpanOpname({isbn:f.get("isbn")||"",judul:f.get("judul")||"",
-      penulis:f.get("penulis")||"",qty_fisik:Number(f.get("qty_fisik"))})
+      penulis:f.get("penulis")||"",qty_fisik:Number(f.get("qty_fisik")),
+      ambalan:f.get("ambalan")||""})
     .then(function(r){
       popupSimpan(true,r.pesan||"Qty fisik tersimpan");
       document.getElementById("form-manual-opname").reset();
@@ -2690,17 +2709,19 @@
     }
     var kolom=admin?[
       {judul:"No",lebar:24,tengah:true},
-      {judul:"ISBN",lebar:92},
-      {judul:"Judul",lebar:150},
-      {judul:"Pengarang",lebar:95},
+      {judul:"ISBN",lebar:80},
+      {judul:"Judul",lebar:126},
+      {judul:"Pengarang",lebar:78},
+      {judul:"Ambalan",lebar:56,tengah:true},
       {judul:"Stok Awal",lebar:42,tengah:true},
       {judul:"Qty Fisik",lebar:42,tengah:true},
-      {judul:"Selisih",lebar:42,tengah:true},
+      {judul:"Selisih",lebar:39,tengah:true},
       {judul:"Status",lebar:36,tengah:true}]:[
       {judul:"No",lebar:28,tengah:true},
-      {judul:"ISBN",lebar:110},
-      {judul:"Judul",lebar:190},
-      {judul:"Pengarang",lebar:125},
+      {judul:"ISBN",lebar:100},
+      {judul:"Judul",lebar:170},
+      {judul:"Pengarang",lebar:95},
+      {judul:"Ambalan",lebar:60,tengah:true},
       {judul:"Qty Fisik",lebar:70,tengah:true}];
     var totalQty=list.reduce(function(j,b){
       return j+(Number(b.qty_fisik)||0);},0);
@@ -2716,11 +2737,12 @@
     /* Siapkan sel terbungkus + tinggi tiap baris */
     var barisData=list.map(function(b,i){
       var nilai=admin?[String(i+1),b.isbn||"-",b.judul||"-",
-        b.penulis||"-",b.stok_awal===null?"-":String(b.stok_awal),
+        b.penulis||"-",b.ambalan||"-",
+        b.stok_awal===null?"-":String(b.stok_awal),
         String(b.qty_fisik),b.selisih===null?"-":String(b.selisih),
         b.status_selisih||"-"]:
         [String(i+1),b.isbn||"-",b.judul||"-",b.penulis||"-",
-        String(b.qty_fisik)];
+        b.ambalan||"-",String(b.qty_fisik)];
       var sel=nilai.map(function(v,ci){
         return bungkusSel(v,kolom[ci].lebar-8,8.5,3);});
       var maksBaris=Math.max.apply(null,sel.map(function(x){
@@ -2859,13 +2881,14 @@
       if(!list.length){popupSimpan(false,"Belum ada hasil opname.");return;}
       if(jenis==="excel"){
         var kepala=["No","Tanggal","Gudang","Sales","ISBN","Judul",
-          "Pengarang","Stok Awal","Qty Fisik","Selisih","Status"];
+          "Pengarang","Ambalan","Stok Awal","Qty Fisik","Selisih","Status"];
         var isi='<html xmlns:x="urn:schemas-microsoft-com:office:excel">'+
           '<head><meta charset="utf-8"></head><body><table border="1"><tr>'+
           kepala.map(function(k){return "<th>"+aman(k)+"</th>";}).join("")+
           "</tr>"+list.map(function(b,i){
             return "<tr>"+[i+1,b.tanggal,b.gudang,b.sales_nama,b.isbn,
-              b.judul,b.penulis,b.stok_awal===null?"":b.stok_awal,
+              b.judul,b.penulis,b.ambalan||"",
+              b.stok_awal===null?"":b.stok_awal,
               b.qty_fisik,b.selisih===null?"":b.selisih,b.status_selisih]
               .map(selExcel).join("")+"</tr>";}).join("")+
           "</table></body></html>";
