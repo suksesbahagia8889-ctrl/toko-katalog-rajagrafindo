@@ -410,6 +410,10 @@
           location.href = window.tautanSales(akar + "cetak-buku/");
           return;
         }
+        if (kunci === "profil") {
+          location.href = window.tautanSales(akar + "profil/");
+          return;
+        }
         if (kunci === "marketplace") {
           location.href = window.tautanSales(akar + "info-marketplace/");
           return;
