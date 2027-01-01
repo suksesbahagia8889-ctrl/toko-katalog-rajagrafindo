@@ -463,7 +463,7 @@
       if (!dd.hidden && !dd.dataset.semua && window.apiToko) {
         dd.dataset.semua = "memuat";
         var dasar = tombol.getAttribute("href");
-        fetch((window.KONFIGURASI_TOKO||{}).backendUrl+"?aksi=kategori")
+        fetch((window.KONFIG_TOKO||{}).backendUrl+"?aksi=kategori")
           .then(function(r){return r.json();}).then(function (d) {
           var daftar = (d && d.kategori) || [];
           if (!daftar.length) return;
