@@ -1278,3 +1278,7 @@ body{padding-bottom:104px}
 
 /* Bilah katalog menempel tetap di bawah kepala saat gulir */
 .bilah-lengket-katalog.menempel{position:fixed;top:8px;left:10px;right:10px;max-width:1064px;margin:0 auto;z-index:95}
+
+/* Klon bilah katalog menempel di body saat gulir jauh */
+.bilah-lengket-klon{position:fixed;top:8px;left:10px;right:10px;max-width:1064px;margin:0 auto;z-index:96;transform:translateY(-140%);transition:transform .35s ease}
+.bilah-lengket-klon.tampil{transform:translateY(0)}

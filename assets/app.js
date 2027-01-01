@@ -675,6 +675,46 @@
             batasAtas = null;
           }
           perbaruiBilah();
+        /* Klon menempel langsung di body: pasti terlihat saat
+           gulir jauh, pencarian dan status tersinkron dua arah. */
+        var klon = bilah.cloneNode(true);
+        klon.classList.add("bilah-lengket-klon", "kecil");
+        klon.removeAttribute("id");
+        klon.querySelectorAll("[id]").forEach(function (el) {
+          el.removeAttribute("id");
+        });
+        document.body.appendChild(klon);
+        var cariAsli = bilah.querySelector("input");
+        var statusAsli = bilah.querySelector("select");
+        var cariKlon = klon.querySelector("input");
+        var statusKlon = klon.querySelector("select");
+        if (cariKlon && cariAsli) {
+          cariKlon.addEventListener("input", function () {
+            cariAsli.value = cariKlon.value;
+            cariAsli.dispatchEvent(new Event("input",
+              { bubbles: true }));
+          });
+          cariAsli.addEventListener("input", function () {
+            if (cariKlon.value !== cariAsli.value) {
+              cariKlon.value = cariAsli.value;
+            }
+          });
+        }
+        if (statusKlon && statusAsli) {
+          statusKlon.value = statusAsli.value;
+          statusKlon.addEventListener("change", function () {
+            statusAsli.value = statusKlon.value;
+            statusAsli.dispatchEvent(new Event("change",
+              { bubbles: true }));
+          });
+          statusAsli.addEventListener("change", function () {
+            statusKlon.value = statusAsli.value;
+          });
+        }
+        window.addEventListener("scroll", function () {
+          klon.classList.toggle("tampil",
+            (window.scrollY || 0) > 700);
+        }, { passive: true });
         });
         perbaruiBilah();
       } else if (coba > 16) clearInterval(timer);
