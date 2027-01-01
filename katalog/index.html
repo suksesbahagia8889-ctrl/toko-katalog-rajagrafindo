@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101i">
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101j">
 <style>
 /* Katalog: stagger kartu 40ms (cap di JS), morph tombol keranjang,
    bottom sheet keranjang naik pegas. Inline khusus halaman ini. */
@@ -80,10 +80,10 @@
     <span class="putar" aria-hidden="true"></span><span>Mencari buku…</span>
   </div>
   <div class="kisi-buku" id="daftar"></div>
-  <div class="baris" style="margin-top:22px">
-    <button class="tombol" id="sebelumnya">← Sebelumnya</button>
-    <span id="info-halaman" style="text-align:center;font-weight:700"></span>
-    <button class="tombol" id="berikutnya">Berikutnya →</button>
+  <div id="penanda-bawah" style="text-align:center;margin-top:22px">
+    <div id="info-halaman" style="font-weight:700"></div>
+    <div id="memuat-bawah" hidden style="font-weight:800;color:#8a6d1c;
+      padding:14px">⏳ Memuat buku berikutnya…</div>
   </div>
 
   <section class="kartu" id="keranjang" style="margin-top:36px">
@@ -115,7 +115,7 @@
   <a class="tombol tombol-utama tombol-besar" id="btn-checkout-sheet"
     href="../checkout/">Checkout → Pilih Pengiriman</a>
 </section>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101i"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101j"></script>
 <script>
 (function(){
   var halaman=1,totalHalaman=1,sales=salesAktif();
@@ -258,8 +258,11 @@
     {id:"contoh-2",judul:"Akuntansi Manajemen",penulis:"",isbn:"",tahun:"2023",harga:95000,berat:500,foto:"",label:""},
     {id:"contoh-3",judul:"Administrasi Publik",penulis:"",isbn:"",tahun:"2022",harga:88000,berat:500,foto:"",label:""}
   ];
-  function tampilBuku(list){
-    document.getElementById("daftar").innerHTML=list.map(function(b,i){
+  var semuaBuku=[];
+  function tampilBuku(list,sambung){
+    var awal=sambung?semuaBuku.length:0;
+    semuaBuku=sambung?semuaBuku.concat(list):list.slice();
+    var html=list.map(function(b,j){var i=awal+j;
       /* Stagger 40ms per kartu, cap 480ms supaya halaman penuh
          tidak menunggu terlalu lama. */
       return '<article class="buku naik" style="animation-delay:'+
@@ -271,15 +274,17 @@
       (b.label==="Pre-Order"?"<span>Pre-Order</span>":"")+
       '<span class="harga">'+rupiah(b.harga)+"</span>"+
       '<button class="tombol" data-tambah="'+i+'">+ Keranjang</button></div></article>';
-    }).join("")||"<p>Tidak ada buku yang cocok.</p>";
+    }).join("");
+    if(sambung)document.getElementById("daftar").insertAdjacentHTML("beforeend",html);
+    else document.getElementById("daftar").innerHTML=html||"<p>Tidak ada buku yang cocok.</p>";
     document.querySelectorAll("[data-lihat]").forEach(function(el){
       el.onclick=function(){
-        bukaBukuBesar(list[Number(el.dataset.lihat)],function(buku){
+        bukaBukuBesar(semuaBuku[Number(el.dataset.lihat)],function(buku){
           keranjang.tambah(buku);gambarKeranjang();});};});
     document.querySelectorAll("[data-tambah]").forEach(function(btn){
       btn.onclick=function(){
         if(btn.disabled)return;
-        var buku=list[Number(btn.dataset.tambah)];
+        var buku=semuaBuku[Number(btn.dataset.tambah)];
         var kurangiGerak=matchMedia("(prefers-reduced-motion: reduce)").matches;
         /* Morph: + Keranjang -> ⏳ Memasukkan… -> ✓ Masuk
            Keranjang -> kembali. Kurangi-gerak: tanpa jeda
@@ -310,8 +315,11 @@
     document.getElementById("indikator-cari").classList.toggle("tampil",ya);
     document.getElementById("daftar").classList.toggle("daftar-memuat",ya);
   }
-  function muat(){
-    if(!backendSiap){tampilBuku(contoh);
+  var sedangMuat=false,totalBuku=0;
+  function muat(sambung){
+    if(sedangMuat)return;
+    sedangMuat=true;
+    if(!backendSiap){tampilBuku(contoh);sedangMuat=false;
       document.getElementById("info-halaman").textContent="Contoh tampilan";return;}
     var nomorSaya=++nomorRequest;
     setMemuat(true);
@@ -320,14 +328,17 @@
       kategori:new URLSearchParams(location.search).get("kategori")||"",
       status:document.getElementById("status").value}).then(function(d){
         if(nomorSaya!==nomorRequest)return; /* respons basi, abaikan */
-        totalHalaman=d.total_halaman||1;tampilBuku(d.produk||[]);
+        totalHalaman=d.total_halaman||1;totalBuku=d.total||0;
+        tampilBuku(d.produk||[],sambung);
         document.getElementById("info-halaman").textContent=
-          "Halaman "+d.halaman+" dari "+totalHalaman+" — "+d.total+" buku";
+          "Menampilkan "+semuaBuku.length+" dari "+totalBuku+" buku";
       }).catch(function(e){
         if(nomorSaya!==nomorRequest)return;
         popupSimpan(false,e.message);
       }).then(function(){
-        if(nomorSaya===nomorRequest)setMemuat(false);
+        if(nomorSaya===nomorRequest){setMemuat(false);
+          document.getElementById("memuat-bawah").hidden=true;}
+        sedangMuat=false;
       });
   }
   function cariLive(){
@@ -422,10 +433,15 @@
     clearTimeout(timerCari);halaman=1;muat();});
   document.getElementById("cari").addEventListener("keydown",function(e){
     if(e.key==="Enter"){clearTimeout(timerCari);halaman=1;muat();}});
-  document.getElementById("sebelumnya").onclick=function(){
-    if(halaman>1){halaman--;muat();}};
-  document.getElementById("berikutnya").onclick=function(){
-    if(halaman<totalHalaman){halaman++;muat();}};
+  /* Infinite scroll: penanda bawah masuk layar -> halaman
+     berikutnya menyambung otomatis. */
+  new IntersectionObserver(function(entri){
+    if(entri[0].isIntersecting&&!sedangMuat&&halaman<totalHalaman){
+      halaman++;
+      document.getElementById("memuat-bawah").hidden=false;
+      muat(true);
+    }
+  },{rootMargin:"600px"}).observe(document.getElementById("penanda-bawah"));
   muat();gambarKeranjang();
 })();
 </script></body></html>
