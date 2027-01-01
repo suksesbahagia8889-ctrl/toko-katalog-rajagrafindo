@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101k">
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101l">
 <style>
 /* Katalog: stagger kartu 40ms (cap di JS), morph tombol keranjang,
    bottom sheet keranjang naik pegas. Inline khusus halaman ini. */
@@ -115,7 +115,7 @@
   <a class="tombol tombol-utama tombol-besar" id="btn-checkout-sheet"
     href="../checkout/">Checkout → Pilih Pengiriman</a>
 </section>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101k"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101l"></script>
 <script>
 (function(){
   var halaman=1,totalHalaman=1,sales=salesAktif();
@@ -272,8 +272,8 @@
       '<div class="isi"><strong>'+aman(b.judul)+"</strong>"+
       (b.penulis?"<span>"+aman(b.penulis)+"</span>":"")+
       (b.label==="Pre-Order"?"<span>Pre-Order</span>":"")+
-      '<span class="harga">'+rupiah(b.harga)+"</span>"+
-      '<button class="tombol" data-tambah="'+i+'">+ Keranjang</button></div></article>';
+      '<div class="baris-harga-ikon"><span class="harga">'+rupiah(b.harga)+"</span>"+
+      '<button class="ikon-tambah-keranjang" data-tambah="'+i+'" aria-label="Tambah ke keranjang">🛒<span class="plus-kecil">+</span></button></div></div></article>';
     }).join("");
     if(sambung)document.getElementById("daftar").insertAdjacentHTML("beforeend",html);
     else document.getElementById("daftar").innerHTML=html||"<p>Tidak ada buku yang cocok.</p>";
@@ -290,16 +290,35 @@
            Keranjang -> kembali. Kurangi-gerak: tanpa jeda
            memasukkan, langsung masuk. */
         btn.disabled=true;
+        /* Bola kecil terbang masuk ikon keranjang menu atas. */
+        var tujuan=document.getElementById("ikon-keranjang-menu");
+        if(tujuan&&!kurangiGerak){
+          var r=btn.getBoundingClientRect(),c=tujuan.getBoundingClientRect();
+          var bola=document.createElement("div");
+          bola.className="bola-keranjang";
+          bola.style.left=(r.left+r.width/2-5.5)+"px";
+          bola.style.top=(r.top+r.height/2-5.5)+"px";
+          document.body.appendChild(bola);
+          requestAnimationFrame(function(){
+            bola.style.left=(c.left+c.width/2-4)+"px";
+            bola.style.top=(c.top+c.height/2-4)+"px";
+            bola.style.width="8px";bola.style.height="8px";
+            bola.style.opacity=".3";});
+          setTimeout(function(){bola.remove();
+            tujuan.animate([{transform:"scale(1)"},
+              {transform:"scale(1.15)"},{transform:"scale(1)"}],
+              {duration:300});},760);
+        }
         btn.classList.add("memasukkan");
-        btn.textContent="⏳ Memasukkan…";
+        btn.textContent="⏳";
         setTimeout(function(){
           keranjang.tambah(buku);gambarKeranjang();
           btn.classList.remove("memasukkan");
           btn.classList.add("masuk");
-          btn.textContent="✓ Masuk Keranjang";
+          btn.textContent="✓";
           setTimeout(function(){
             btn.classList.remove("masuk");
-            btn.textContent="+ Keranjang";
+            btn.innerHTML="🛒<span class=\"plus-kecil\">+</span>";
             btn.disabled=false;
           },kurangiGerak?900:1300);
         },kurangiGerak?0:450);
