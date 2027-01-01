@@ -1177,3 +1177,16 @@ body{padding-bottom:104px}
 /* Keranjang melayang pojok kanan atas, sejajar header */
 #ikon-keranjang-menu{position:fixed!important;top:10px;right:12px;z-index:130;width:46px;height:46px;display:grid;place-items:center;background:rgba(255,253,246,.97)!important;border:1px solid #e6c85a!important;border-radius:50%!important;box-shadow:0 6px 18px rgba(138,101,8,.25);color:#6b4e03!important}
 .menu-dalam{padding-right:64px}
+
+/* Layout Menu Utama custom rapi di HP */
+#bagian-menu-utama{overflow:hidden}
+#bagian-menu-utama .tombol-kepala-bab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;text-align:left}
+#bagian-menu-utama .ringkas-bab{font-size:12px;color:#8a6d1c;font-weight:700}
+#bagian-menu-utama .panel-bab{padding:16px 18px 20px}
+#bagian-menu-utama .panel-bab p{margin:0 0 14px;line-height:1.55}
+#bagian-menu-utama label{display:block;margin:12px 0 0;font-weight:800}
+#bagian-menu-utama select{width:100%;margin-top:6px;padding:13px 12px;border:1.5px solid #e6c85a;border-radius:12px;background:#fffdf6;font-size:16px}
+#bagian-menu-utama .baris-tombol-menu{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+#bagian-menu-utama .baris-tombol-menu button{width:100%;padding:14px;border-radius:999px;font-size:15px;font-weight:800;cursor:pointer}
+#bagian-menu-utama #btn-reset-menu-utama{background:#fff;border:1.5px solid #d9c27a;color:#6b4e03}
+.tombol-ke-atas{bottom:86px!important;right:14px;z-index:118}
