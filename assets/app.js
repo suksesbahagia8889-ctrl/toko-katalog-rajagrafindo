@@ -649,11 +649,34 @@
         else utama.appendChild(bilah);
         bilah.appendChild(menuSales);
         bilah.appendChild(alatCari);
-        window.addEventListener("scroll", function () {
-          bilah.classList.toggle("kecil",
-            bilah.getBoundingClientRect().top <= 1 &&
-            (window.scrollY || 0) > 240);
-        }, { passive: true });
+        var penahan = document.createElement("div");
+        penahan.hidden = true;
+        bilah.parentNode.insertBefore(penahan, bilah);
+        var batasAtas = null;
+        function perbaruiBilah() {
+          if (batasAtas === null && !bilah.classList
+              .contains("menempel")) {
+            batasAtas = bilah.getBoundingClientRect().top +
+              (window.scrollY || 0);
+          }
+          var menempel = (window.scrollY || 0) > batasAtas - 8;
+          if (menempel && !bilah.classList.contains("menempel")) {
+            penahan.style.height = bilah.offsetHeight + "px";
+            penahan.hidden = false;
+          }
+          bilah.classList.toggle("menempel", menempel);
+          bilah.classList.toggle("kecil", menempel);
+          if (!menempel) penahan.hidden = true;
+        }
+        window.addEventListener("scroll", perbaruiBilah,
+          { passive: true });
+        window.addEventListener("resize", function () {
+          if (!bilah.classList.contains("menempel")) {
+            batasAtas = null;
+          }
+          perbaruiBilah();
+        });
+        perbaruiBilah();
       } else if (coba > 16) clearInterval(timer);
     }, 250);
   })();

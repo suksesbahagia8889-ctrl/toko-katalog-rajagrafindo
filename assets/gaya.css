@@ -1275,3 +1275,6 @@ body{padding-bottom:104px}
 .bilah-lengket-katalog .alat-cari select{flex:0 1 118px;min-width:86px;transition:flex .35s ease,opacity .3s}
 .bilah-lengket-katalog .alat-cari:focus-within input{flex:3 1 auto}
 .bilah-lengket-katalog .alat-cari:focus-within select{flex:0 1 76px}
+
+/* Bilah katalog menempel tetap di bawah kepala saat gulir */
+.bilah-lengket-katalog.menempel{position:fixed;top:8px;left:10px;right:10px;max-width:1064px;margin:0 auto;z-index:95}
