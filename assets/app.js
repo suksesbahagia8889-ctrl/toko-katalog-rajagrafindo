@@ -630,13 +630,13 @@
   /* Bilah lengket katalog: menu Katalog/Cetak/HAKI + pencarian
      menyusut dan menempel di atas saat halaman digulir. */
   (function bilahLengketKatalog() {
-    if (!/\/katalog\/?$/.test(location.pathname)) return;
+    if (!/\/(katalog|cetak-buku|haki)\/?$/.test(location.pathname)) return;
     var coba = 0;
     var timer = setInterval(function () {
       coba++;
       var menuSales = document.querySelector(".menu-per-sales");
       var alatCari = document.querySelector(".alat-cari");
-      if (menuSales && alatCari) {
+      if (menuSales) {
         clearInterval(timer);
         var bilah = document.createElement("div");
         bilah.className = "bilah-lengket-katalog";
@@ -648,7 +648,7 @@
         if (judulHalaman) utama.insertBefore(bilah, judulHalaman);
         else utama.appendChild(bilah);
         bilah.appendChild(menuSales);
-        bilah.appendChild(alatCari);
+        if (alatCari) bilah.appendChild(alatCari);
         var penahan = document.createElement("div");
         penahan.hidden = true;
         bilah.parentNode.insertBefore(penahan, bilah);
