@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101w"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101x"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -292,7 +292,13 @@
       </p>
       <p><small id="info-stok-awal-opname"></small></p>
     </div>
-    <div id="pilih-sales-opname"></div>
+    <div id="pilih-sales-opname"><div class="kisi-form">
+      <label>Sales Penanggung Jawab (untuk scan/simpan)
+        <select id="sales-opname">
+          <option value="ahmad-fauzi" selected>Ahmad Fauzi</option>
+          <option value="abdul-kohar">Abdul Kohar</option>
+          <option value="candra">Candra</option>
+        </select></label></div></div>
     <div class="kisi-form">
       <label>Lokasi / Gudang <input id="gudang-opname" value="Gudang Bandung"></label>
       <label>Tanggal Opname <input type="date" id="tanggal-opname"></label>
@@ -489,7 +495,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101w"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101x"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -2519,7 +2525,7 @@
      Sales: scan + qty fisik, daftar ISBN/judul/pengarang/qty saja,
      kirim PDF ke WhatsApp gudang. Admin/Admin Gudang: template,
      unggah stok awal, daftar lengkap + selisih, unduh Excel/PDF. */
-  var opnameSemua=[],opnameSales=[],opnameTarget="",opnameFilter="";
+  var opnameSemua=[],opnameSales=[],opnameTarget="ahmad-fauzi",opnameFilter="";
   function adminOpname(){
     return peranSaya==="admin"||peranSaya==="admin_gudang";}
   function wajibSalesOpname(){
