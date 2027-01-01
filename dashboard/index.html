@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard — Rajagrafindo Persada</title>
 <link rel="icon" href="https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270101t"></head>
+<link rel="stylesheet" href="../assets/gaya.css?v=20270101u"></head>
 <body class="halaman-dashboard" data-akar="../"><div id="menu"></div>
 <main class="bungkus">
   <div class="baris" style="margin-top:26px">
@@ -269,6 +269,61 @@
     <div class="gulir-tabel"><div id="daftar-sample">Memuat…</div></div>
     </div></div></div>
   </section>
+
+  <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-opname">
+    <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-opname" aria-expanded="false" aria-controls="panel-opname">
+      <span class="judul-bab">Stok Opname</span>
+      <span class="ringkasan-bab" id="ringkasan-bab-opname">…</span>
+      <span class="panah-bab" aria-hidden="true"></span></button></h2>
+    <div class="panel-bab" id="panel-opname" role="region" aria-labelledby="kepala-opname" aria-hidden="true" inert>
+    <div class="panel-bab-dalam"><div class="panel-bab-isi">
+    <p><small>Hitung stok fisik gudang: <strong>scan barcode ISBN</strong>,
+    buku ketemu tampil, lalu isi <strong>qty fisik</strong> hasil hitung.
+    Data tercatat per sales penanggung jawab.</small></p>
+    <div id="admin-opname" hidden>
+      <h3>Data Stok Awal Gudang</h3>
+      <p><small>Unduh template, isi stok awal dari gudang, lalu unggah
+      kembali. Kolom: isbn, judul, penulis, stok_awal, gudang,
+      tanggal_stok.</small></p>
+      <p class="baris" style="flex-wrap:wrap">
+        <button class="tombol" id="btn-template-opname" type="button">⬇ Unduh Template</button>
+        <label class="tombol tombol-utama" style="cursor:pointer">⬆ Unggah Stok Awal
+          <input type="file" id="file-stok-awal-opname" accept=".csv,text/csv" hidden></label>
+      </p>
+      <p><small id="info-stok-awal-opname"></small></p>
+    </div>
+    <div id="pilih-sales-opname"></div>
+    <div class="kisi-form">
+      <label>Lokasi / Gudang <input id="gudang-opname" value="Gudang Bandung"></label>
+      <label>Tanggal Opname <input type="date" id="tanggal-opname"></label>
+    </div>
+    <p class="baris" style="flex-wrap:wrap;margin-top:14px">
+      <button class="tombol tombol-utama tombol-besar" id="btn-scan-opname" type="button">📷 Scan ISBN Buku</button>
+      <button class="tombol" id="btn-manual-opname" type="button">✍️ Input Manual</button>
+    </p>
+    <div id="ketemu-opname"></div>
+    <form id="form-manual-opname" hidden>
+      <div class="kisi-form">
+        <label>ISBN <input name="isbn" inputmode="numeric"></label>
+        <label>Judul buku * <input name="judul" required></label>
+        <label>Pengarang <input name="penulis"></label>
+        <label>Qty Fisik Hasil Hitung * <input name="qty_fisik" type="number" min="0" required></label>
+      </div>
+      <p><button class="tombol tombol-utama tombol-besar" id="btn-simpan-opname" type="submit">Simpan Qty Fisik</button></p>
+    </form>
+    <h3 style="margin-top:24px">Data Sudah Diinput</h3>
+    <div id="daftar-opname">Memuat…</div>
+    <p id="wa-opname-wrap"><button class="tombol tombol-besar" id="btn-wa-opname" type="button"
+      style="width:100%;background:linear-gradient(135deg,#25d366,#128c4a);color:#fff;border:0">
+      📤 Kirim PDF ke WhatsApp Gudang</button></p>
+    <div id="unduh-opname" hidden>
+      <p class="baris" style="flex-wrap:wrap">
+        <button class="tombol tombol-utama" id="btn-excel-opname" type="button">⬇ Unduh Excel Hasil</button>
+        <button class="tombol tombol-utama" id="btn-pdf-opname" type="button">📄 PDF Bukti Opname</button>
+      </p>
+    </div>
+    </div></div></div>
+  </section>
   <section class="kartu bab-accordion" style="margin-top:22px" id="bagian-absensi">
     <h2 class="kepala-bab"><button type="button" class="tombol-kepala-bab" id="kepala-absensi" aria-expanded="false" aria-controls="panel-absensi">
       <span class="judul-bab">Foto Absensi</span>
@@ -434,7 +489,7 @@
   </section>
   <footer>PT RajaGrafindo Persada</footer>
 </main>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101t"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270101u"></script>
 <script>
 (function(){
   var token=sessionStorage.getItem("token_rgp");
@@ -471,6 +526,7 @@
     ["bagian-promo","🔗","Link & QR Promo","promo"],
     ["bagian-karya","📚","Hasil Karya","karya"],
     ["bagian-sample","🎁","Sample Promosi","sample"],
+    ["bagian-opname","📦","Stok Opname","opname"],
     ["bagian-absensi","🤳","Foto Absensi","absensi"],
     ["bagian-label","🏷️","Label Pengiriman","label"],
     ["bagian-haki","⚖️","HAKI","haki"],
@@ -604,6 +660,7 @@
         "</p></div></section>";
       if(!gudang&&!muat.karyaDimuat){muat.karyaDimuat=true;muatKarya();}
       if(!muat.sampleDimuat){muat.sampleDimuat=true;muatSample();}
+      if(!muat.opnameDimuat){muat.opnameDimuat=true;muatOpname();}
       if(!gudang&&!muat.posDimuat){muat.posDimuat=true;muatPos();}
       if(!gudang&&!muat.promoDimuat){muat.promoDimuat=true;muatPromo();}
       if(!gudang&&!muat.absensiDimuat){muat.absensiDimuat=true;muatAbsensi();}
@@ -2271,10 +2328,45 @@
     statusScan("Barcode terbaca: "+isbn);
     panelScan('<p class="scan-mencari"><span class="putar"></span> '+
       "Mencari buku ISBN "+aman(isbn)+"…</p>");
-    apiToko("cari_sample_isbn",{token:token,
-      username:modeScan==="pos"?posTarget:sampleTarget,isbn:isbn})
+    apiToko(modeScan==="opname"?"opname_cari_isbn":"cari_sample_isbn",{token:token,
+      username:modeScan==="pos"?posTarget:
+        modeScan==="opname"?opnameTarget:sampleTarget,isbn:isbn})
       .then(simpanToken).then(function(d){
         bukuScan=d.buku;
+        if(modeScan==="opname"){
+          panelScan('<div class="buku-ketemu">'+sampulKecil(bukuScan)+
+            "<div><small>✓ Buku ketemu</small><strong>"+
+            aman(bukuScan.judul||"-")+"</strong><span>"+
+            aman(bukuScan.penulis||"")+"<br>ISBN "+
+            aman(bukuScan.isbn||"-")+"</span>"+
+            '<label style="display:block;margin-top:10px;font-weight:700">'+
+            'Qty Fisik Hasil Hitung'+
+            '<input id="qty-opname-scan" type="number" min="0" '+
+            'inputmode="numeric" placeholder="Isi jumlah fisik" '+
+            'style="width:100%;box-sizing:border-box;margin-top:6px;'+
+            'padding:13px;font-size:17px;border:1.5px solid #c9a227;'+
+            'border-radius:11px"></label></div></div>'+
+            '<div class="scan-aksi">'+
+            '<button class="tombol tombol-utama tombol-besar" id="btn-simpan-opname-scan" type="button">Simpan Qty Fisik</button>'+
+            tombolBatalScan()+
+            '<button class="tombol tombol-besar" id="btn-scan-lagi" type="button">📷 Scan Berikutnya</button>'+
+            '<button class="tombol tombol-besar" id="btn-scan-tutup" type="button">✓ Selesai</button></div>');
+          pasangTombolPanelScan();
+          document.getElementById("btn-simpan-opname-scan").onclick=function(){
+            var qty=document.getElementById("qty-opname-scan").value;
+            if(qty===""||Number(qty)<0){
+              popupSimpan(false,"Isi qty fisik hasil hitung dulu.");return;}
+            simpanOpname({isbn:bukuScan.isbn||"",judul:bukuScan.judul||"",
+              penulis:bukuScan.penulis||"",qty_fisik:Number(qty)})
+            .then(function(r){
+              popupSimpan(true,r.pesan||"Qty fisik tersimpan");
+              panelScan('<p class="scan-sukses">✓ '+
+                aman(r.pesan||"Qty fisik tersimpan")+"</p>"+
+                tombolScanBerikutnya(true));
+              pasangTombolPanelScan();muatOpname();})
+            .catch(function(e){popupSimpan(false,e.message);});};
+          return;
+        }
         if(modeScan==="pos"){
           panelScan('<div class="buku-ketemu">'+sampulKecil(bukuScan)+
             "<div><small>✓ Buku ditemukan</small><strong>"+
@@ -2356,7 +2448,9 @@
           '<button class="tombol tombol-besar" id="btn-scan-tutup" type="button">✓ Selesai</button></div>');
         pasangTombolPanelScan();
         document.getElementById("btn-scan-manual").onclick=function(){
-          berhentiScan();bukaFormManual(isbn);};
+          berhentiScan();
+          if(modeScan==="opname")bukaFormManualOpname(isbn);
+          else bukaFormManual(isbn);};
       });
   }
   function mulaiScanCadangan(){
@@ -2383,8 +2477,9 @@
     document.head.appendChild(skrip);
   }
   function mulaiScan(mode){
-    modeScan=(mode==="pos")?"pos":"sample";
+    modeScan=(mode==="pos")?"pos":(mode==="opname")?"opname":"sample";
     if(modeScan==="pos"){if(!wajibSalesPos())return;}
+    else if(modeScan==="opname"){if(!wajibSalesOpname())return;}
     else if(!wajibSalesSample())return;
     sedangScan=true;bukuScan=null;
     document.getElementById("layar-scan").hidden=false;
@@ -2418,6 +2513,283 @@
         popupSimpan(false,"Kamera tidak bisa dibuka — pakai jalan lain di bawah");
       });
   }
+
+
+  /* ===== Stok Opname =====
+     Sales: scan + qty fisik, daftar ISBN/judul/pengarang/qty saja,
+     kirim PDF ke WhatsApp gudang. Admin/Admin Gudang: template,
+     unggah stok awal, daftar lengkap + selisih, unduh Excel/PDF. */
+  var opnameSemua=[],opnameSales=[],opnameTarget="",opnameFilter="";
+  function adminOpname(){
+    return peranSaya==="admin"||peranSaya==="admin_gudang";}
+  function wajibSalesOpname(){
+    if(!opnameTarget){
+      popupSimpan(false,"Pilih sales penanggung jawab dulu.");return false;}
+    return true;
+  }
+  function namaSalesOpname(slug){
+    return (opnameSales.filter(function(x){return x.slug===slug;})[0]||{})
+      .nama||slug;
+  }
+  function gambarOpname(){
+    var admin=adminOpname();
+    ringkasanBab("opname",opnameSemua.length+" data opname");
+    document.getElementById("admin-opname").hidden=!admin;
+    document.getElementById("unduh-opname").hidden=!admin;
+    document.getElementById("wa-opname-wrap").hidden=admin;
+    var el=document.getElementById("daftar-opname");
+    if(!opnameSemua.length){
+      el.innerHTML="<p>Belum ada data diinput.</p>";return;}
+    el.innerHTML=opnameSemua.map(function(b){
+      if(admin){
+        var warna=b.selisih===null?"#8a6d1c":
+          b.selisih===0?"#1e7a34":b.selisih<0?"#c0392b":"#8a6d1c";
+        return '<div class="baris-sheet"><div class="info-sheet"><strong>'+
+          aman(b.judul||"-")+"</strong><span>"+aman(b.isbn||"-")+" · "+
+          aman(b.penulis||"")+"<br>Sales: "+aman(b.sales_nama||b.username)+
+          " · Stok awal "+(b.stok_awal===null?"-":b.stok_awal)+
+          " · "+aman(b.tanggal||"")+'</span></div>'+
+          '<div style="text-align:right;flex:none"><b style="font-size:19px">'+
+          b.qty_fisik+'</b><div style="font-size:12.5px;font-weight:800;color:'+
+          warna+'">'+aman(b.status_selisih||"")+"</div></div></div>";
+      }
+      return '<div class="baris-sheet"><div class="info-sheet"><strong>'+
+        aman(b.judul||"-")+"</strong><span>"+aman(b.isbn||"-")+"<br>"+
+        aman(b.penulis||"")+'</span></div>'+
+        '<div style="text-align:right;flex:none"><b style="font-size:19px">'+
+        b.qty_fisik+'</b><div style="font-size:12.5px">qty</div></div></div>';
+    }).join("");
+  }
+  function muatOpname(){
+    var tgl=document.getElementById("tanggal-opname");
+    if(tgl&&!tgl.value)tgl.value=tanggalHariIniSample();
+    apiToko("opname_daftar",{token:token,
+      username:adminOpname()?(opnameFilter||undefined):undefined})
+    .then(simpanToken).then(function(d){
+      opnameSemua=d.opname||[];opnameSales=d.sales||opnameSales;
+      if(peranSaya==="sales")opnameTarget=usernameSaya;
+      else if(!opnameTarget&&opnameSales.length)
+        opnameTarget=opnameSales[0].slug;
+      var pilih=document.getElementById("pilih-sales-opname");
+      if(adminOpname()&&opnameSales.length){
+        pilih.innerHTML='<div class="kisi-form">'+
+          '<label>Sales Penanggung Jawab (untuk scan/simpan) '+
+          '<select id="sales-opname">'+opnameSales.map(function(x){
+            return '<option value="'+aman(x.slug)+'"'+
+              (x.slug===opnameTarget?" selected":"")+">"+aman(x.nama)+
+              "</option>";}).join("")+"</select></label>"+
+          '<label>Filter Daftar Sales <select id="filter-opname">'+
+          '<option value="">Semua Sales</option>'+opnameSales.map(function(x){
+            return '<option value="'+aman(x.slug)+'"'+
+              (x.slug===opnameFilter?" selected":"")+">"+aman(x.nama)+
+              "</option>";}).join("")+"</select></label></div>";
+        document.getElementById("sales-opname").onchange=function(){
+          opnameTarget=this.value;};
+        document.getElementById("filter-opname").onchange=function(){
+          opnameFilter=this.value;muatOpname();};
+      }else pilih.innerHTML="";
+      document.getElementById("info-stok-awal-opname").textContent=
+        adminOpname()?"Stok awal tersimpan: "+(d.jumlah_stok_awal||0)+" baris.":"";
+      gambarOpname();
+    }).catch(function(e){
+      document.getElementById("daftar-opname").textContent=e.message;});
+  }
+  function simpanOpname(data){
+    if(!wajibSalesOpname())return Promise.reject(new Error("Pilih sales dulu."));
+    return apiToko("opname_simpan",{token:token,username:opnameTarget,
+      isbn:data.isbn||"",judul:data.judul||"",penulis:data.penulis||"",
+      qty_fisik:data.qty_fisik,
+      gudang:document.getElementById("gudang-opname").value.trim(),
+      tanggal:document.getElementById("tanggal-opname").value})
+      .then(simpanToken);
+  }
+  function bukaFormManualOpname(isbn){
+    var f=document.getElementById("form-manual-opname");
+    f.hidden=false;
+    if(isbn)f.elements.isbn.value=isbn;
+    pilihBabDashboard("bagian-opname",true);
+    f.elements.judul.focus();
+  }
+  document.getElementById("btn-scan-opname").onclick=function(){
+    mulaiScan("opname");};
+  document.getElementById("btn-manual-opname").onclick=function(){
+    bukaFormManualOpname("");};
+  document.getElementById("form-manual-opname").onsubmit=function(e){
+    e.preventDefault();
+    var f=new FormData(this);
+    simpanOpname({isbn:f.get("isbn")||"",judul:f.get("judul")||"",
+      penulis:f.get("penulis")||"",qty_fisik:Number(f.get("qty_fisik"))})
+    .then(function(r){
+      popupSimpan(true,r.pesan||"Qty fisik tersimpan");
+      document.getElementById("form-manual-opname").reset();
+      document.getElementById("form-manual-opname").hidden=true;
+      muatOpname();})
+    .catch(function(err){popupSimpan(false,err.message);});
+  };
+  document.getElementById("btn-template-opname").onclick=function(){
+    var isi="isbn,judul,penulis,stok_awal,gudang,tanggal_stok\n"+
+      "978-602-425-151-2,PENGANTAR ILMU POLITIK: Suatu Dasar Bagi Pemula,"+
+      "YUSA DJUYANDI,12,Gudang Bandung,"+tanggalHariIniSample()+"\n";
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob(["\ufeff"+isi],
+      {type:"text/csv;charset=utf-8"}));
+    a.download="template-stok-awal-opname.csv";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  };
+  function parseCsvOpname(teks){
+    var baris=[],sel="",row=[],kutip=false;
+    teks=String(teks).replace(/^\ufeff/,"");
+    for(var i=0;i<teks.length;i++){
+      var c=teks[i];
+      if(kutip){
+        if(c==='"'&&teks[i+1]==='"'){sel+='"';i++;}
+        else if(c==='"')kutip=false;
+        else sel+=c;
+      }else if(c==='"')kutip=true;
+      else if(c===","){row.push(sel);sel="";}
+      else if(c==="\n"||c==="\r"){
+        if(c==="\r"&&teks[i+1]==="\n")i++;
+        row.push(sel);sel="";baris.push(row);row=[];
+      }else sel+=c;
+    }
+    if(sel||row.length){row.push(sel);baris.push(row);}
+    return baris.filter(function(r){
+      return r.some(function(x){return String(x).trim();});});
+  }
+  document.getElementById("file-stok-awal-opname").onchange=function(){
+    var file=this.files&&this.files[0];this.value="";
+    if(!file)return;
+    file.text().then(function(teks){
+      var rows=parseCsvOpname(teks);
+      if(rows.length<2)throw new Error("File stok awal kosong.");
+      var head=rows[0].map(function(h){
+        return String(h).trim().toLowerCase();});
+      var perlu=["isbn","judul","penulis","stok_awal","gudang","tanggal_stok"];
+      perlu.forEach(function(k){
+        if(head.indexOf(k)===-1)
+          throw new Error("Kolom "+k+" tidak ada. Pakai template stok awal.");});
+      var data=rows.slice(1).map(function(r){
+        var o={};head.forEach(function(h,j){o[h]=String(r[j]||"").trim();});
+        o.stok_awal=Number(o.stok_awal);return o;});
+      return apiToko("opname_stok_awal_unggah",{token:token,baris:data})
+        .then(simpanToken);
+    }).then(function(d){
+      popupSimpan(true,d.pesan||"Stok awal tersimpan");muatOpname();})
+    .catch(function(e){popupSimpan(false,e.message);});
+  };
+  function barisPdfOpname(list,admin){
+    var baris=[{teks:"Sales: "+(admin?"Semua Sales":
+      namaSalesOpname(opnameTarget)||usernameSaya),besar:true},
+      {teks:"Tanggal: "+tanggalIndoSample(tanggalHariIniSample())},
+      {teks:"Jumlah judul: "+list.length+" · Total qty fisik: "+
+        list.reduce(function(j,b){return j+(Number(b.qty_fisik)||0);},0)},
+      {teks:""}];
+    list.forEach(function(b,i){
+      bungkusBaris((i+1)+". "+(b.judul||"-"),88).forEach(function(t){
+        baris.push({teks:t});});
+      baris.push({teks:"   ISBN "+(b.isbn||"-")+" · "+(b.penulis||"")+
+        " · Qty fisik "+b.qty_fisik+
+        (admin?" · Sales "+(b.sales_nama||b.username)+
+          " · Stok awal "+(b.stok_awal===null?"-":b.stok_awal)+
+          " · "+(b.status_selisih||""):"")});
+    });
+    return baris;
+  }
+  function unduhHasilOpname(jenis){
+    apiToko("opname_hasil_unduh",{token:token,
+      username:opnameFilter||undefined}).then(simpanToken)
+    .then(function(d){
+      var list=d.opname||[];
+      if(!list.length){popupSimpan(false,"Belum ada hasil opname.");return;}
+      if(jenis==="excel"){
+        var kepala=["No","Tanggal","Gudang","Sales","ISBN","Judul",
+          "Pengarang","Stok Awal","Qty Fisik","Selisih","Status"];
+        var isi='<html xmlns:x="urn:schemas-microsoft-com:office:excel">'+
+          '<head><meta charset="utf-8"></head><body><table border="1"><tr>'+
+          kepala.map(function(k){return "<th>"+aman(k)+"</th>";}).join("")+
+          "</tr>"+list.map(function(b,i){
+            return "<tr>"+[i+1,b.tanggal,b.gudang,b.sales_nama,b.isbn,
+              b.judul,b.penulis,b.stok_awal===null?"":b.stok_awal,
+              b.qty_fisik,b.selisih===null?"":b.selisih,b.status_selisih]
+              .map(selExcel).join("")+"</tr>";}).join("")+
+          "</table></body></html>";
+        var a=document.createElement("a");
+        a.href=URL.createObjectURL(new Blob(["\ufeff"+isi],
+          {type:"application/vnd.ms-excel;charset=utf-8"}));
+        a.download="hasil-stok-opname-"+tanggalHariIniSample()+".xls";
+        document.body.appendChild(a);a.click();a.remove();
+        setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+        popupSimpan(true,"Excel hasil opname diunduh ("+list.length+" data)");
+      }else{
+        var blob=pdfSederhana("BUKTI STOK OPNAME RAJAGRAFINDO PERSADA",
+          barisPdfOpname(list,true));
+        var a2=document.createElement("a");
+        a2.href=URL.createObjectURL(blob);
+        a2.download="bukti-stok-opname-"+tanggalHariIniSample()+".pdf";
+        document.body.appendChild(a2);a2.click();a2.remove();
+        setTimeout(function(){URL.revokeObjectURL(a2.href);},2000);
+        popupSimpan(true,"PDF bukti opname diunduh");
+      }
+    }).catch(function(e){popupSimpan(false,e.message);});
+  }
+  document.getElementById("btn-excel-opname").onclick=function(){
+    unduhHasilOpname("excel");};
+  document.getElementById("btn-pdf-opname").onclick=function(){
+    unduhHasilOpname("pdf");};
+  document.getElementById("btn-wa-opname").onclick=function(){
+    if(!opnameSemua.length){
+      popupSimpan(false,"Belum ada data opname untuk dikirim.");return;}
+    var namaFile="opname-"+(opnameTarget||usernameSaya)+"-"+
+      tanggalHariIniSample()+".pdf";
+    var blob=pdfSederhana("BUKTI STOK OPNAME RAJAGRAFINDO PERSADA",
+      barisPdfOpname(opnameSemua,false));
+    var berkas=null;
+    try{berkas=new File([blob],namaFile,{type:"application/pdf"});}
+    catch(e){}
+    var teks="Assalamualaikum Mas Slamet, berikut bukti stok opname.\n\n"+
+      "Sales: "+(namaSalesOpname(opnameTarget)||usernameSaya)+
+      "\nTanggal: "+tanggalIndoSample(tanggalHariIniSample())+
+      "\nJumlah judul: "+opnameSemua.length+
+      "\nTotal qty fisik: "+opnameSemua.reduce(function(j,b){
+        return j+(Number(b.qty_fisik)||0);},0)+"\n\nTerima kasih.";
+    var lama=document.getElementById("overlay-bagikan-opname");
+    if(lama)lama.remove();
+    var ov=document.createElement("div");
+    ov.id="overlay-bagikan-opname";
+    ov.innerHTML='<div class="kotak-buku-besar">'+
+      "<strong>PDF opname siap dikirim</strong>"+
+      "<span>"+aman(namaFile)+"</span>"+
+      '<button class="tombol tombol-utama tombol-besar" '+
+      'id="btn-wa-opname-sekarang" type="button">'+
+      "📤 Kirim PDF Sekarang</button>"+
+      '<button class="tombol tombol-besar" '+
+      'id="btn-tutup-wa-opname" type="button">✕ Tutup</button></div>';
+    ov.style.cssText="position:fixed;inset:0;z-index:1000;"+
+      "background:rgba(20,16,4,.72);display:flex;"+
+      "align-items:center;justify-content:center;padding:16px";
+    document.body.appendChild(ov);
+    document.getElementById("btn-tutup-wa-opname").onclick=function(){
+      ov.remove();};
+    document.getElementById("btn-wa-opname-sekarang").onclick=function(){
+      if(berkas&&navigator.canShare&&navigator.canShare({files:[berkas]})){
+        navigator.share({title:"Bukti Stok Opname",text:teks,
+          files:[berkas]}).then(function(){ov.remove();})
+          .catch(function(e){
+            if(e&&e.name!=="AbortError")
+              popupSimpan(false,"Gagal mengirim PDF: "+e.message);});
+      }else{
+        var a=document.createElement("a");
+        a.href=URL.createObjectURL(blob);a.download=namaFile;
+        document.body.appendChild(a);a.click();a.remove();
+        setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+        window.open("https://wa.me/"+WA_GUDANG+"?text="+
+          encodeURIComponent(teks+"\n\nFile PDF-nya terlampir manual "+
+          "dari unduhan: "+namaFile),"_blank");
+        ov.remove();
+      }
+    };
+  };
 
   /* ===== Foto Absensi sales ===== */
   var absensiSemua=[],absensiSales=[],absensiTarget="",
