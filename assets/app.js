@@ -638,7 +638,13 @@
         clearInterval(timer);
         var bilah = document.createElement("div");
         bilah.className = "bilah-lengket-katalog";
-        menuSales.parentNode.insertBefore(bilah, menuSales);
+        /* Bilah ditaruh langsung di main agar lengketnya tidak
+           terkurung kotak profil yang pendek. */
+        var utama = document.querySelector("main.bungkus") ||
+          menuSales.parentNode;
+        var judulHalaman = utama.querySelector("h1");
+        if (judulHalaman) utama.insertBefore(bilah, judulHalaman);
+        else utama.appendChild(bilah);
         bilah.appendChild(menuSales);
         bilah.appendChild(alatCari);
         window.addEventListener("scroll", function () {
