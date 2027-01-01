@@ -1048,7 +1048,7 @@ body.sedang-scan{overflow:hidden}
 .buku{will-change:transform}
 .menu-sales-bungkus{position:relative;display:flex;flex:1}
 .menu-sales-bungkus .menu-sales-tombol{flex:1}
-.dropdown-kategori{position:absolute;left:0;right:0;top:calc(100% + 8px);max-height:60vh;overflow:auto;
+.dropdown-kategori{position:absolute;left:0;min-width:min(300px,86vw);top:calc(100% + 8px);max-height:60vh;overflow:auto;
   z-index:60;background:#fffdf8;border:1px solid var(--garis);
   border-radius:14px;box-shadow:0 18px 40px rgba(120,90,20,.22);
   overflow:hidden;text-align:left}
