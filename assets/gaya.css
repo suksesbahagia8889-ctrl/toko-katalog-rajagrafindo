@@ -1041,3 +1041,22 @@ body.sedang-scan{overflow:hidden}
 @media(max-width:640px){
   .menu-sales-tombol{font-size:14.5px;padding:13px 4px}
 }
+
+/* Magnetic button, tilt card, dropdown menu (dummy disetujui Aji) */
+.tombol-utama,.tombol-besar{will-change:transform}
+.kisi-buku{perspective:800px}
+.buku{will-change:transform}
+.menu-sales-bungkus{position:relative;display:flex;flex:1}
+.menu-sales-bungkus .menu-sales-tombol{flex:1}
+.dropdown-kategori{position:absolute;left:0;right:0;top:calc(100% + 8px);
+  z-index:60;background:#fffdf8;border:1px solid var(--garis);
+  border-radius:14px;box-shadow:0 18px 40px rgba(120,90,20,.22);
+  overflow:hidden;text-align:left}
+.dropdown-kategori a{display:block;padding:11px 14px;color:var(--tinta);
+  text-decoration:none;font-weight:700;font-size:14.5px;
+  border-bottom:1px solid var(--garis)}
+.dropdown-kategori a:last-child{border-bottom:0}
+.dropdown-kategori a:hover,.dropdown-kategori a:active{background:#fff3cf}
+@media(prefers-reduced-motion:reduce){
+  .tombol-utama,.tombol-besar,.buku{transform:none!important}
+}

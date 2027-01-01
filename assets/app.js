@@ -297,8 +297,21 @@
         '" href="' + href + '"' + (aktif ? ' aria-current="page"' : "") +
         ">" + label + "</a>";
     }
+    var kategori = ["Semua Kategori", "Hukum", "Pendidikan",
+      "Ekonomi & Manajemen", "Agama", "Kesehatan & Kedokteran",
+      "Administrasi"];
+    var isiDropdown = kategori.map(function (k) {
+      var href = akar + "katalog/" + q +
+        (k === "Semua Kategori" ? "" :
+          "&kategori=" + encodeURIComponent(k));
+      return '<a href="' + href + '">' + aman(k) + "</a>";
+    }).join("");
     return '<nav class="menu-per-sales" aria-label="Menu ' + aman(s.nama) + '">' +
-      tombol("📚 Katalog Buku", akar + "katalog/" + q, diKatalog) +
+      '<span class="menu-sales-bungkus">' +
+      tombol("📚 Katalog Buku ▾", akar + "katalog/" + q, diKatalog)
+        .replace('class="menu-sales-tombol', 'data-dropdown-katalog class="menu-sales-tombol') +
+      '<span class="dropdown-kategori" hidden>' + isiDropdown +
+      "</span></span>" +
       tombol("🖨️ Cetak Buku", akar + "cetak-buku/" + q, diCetak) +
       tombol("⚖️ HAKI", akar + "haki/" + q, diHaki) +
       "</nav>";
@@ -433,3 +446,44 @@
   };
 
 })();
+
+  /* Magnetic button + tilt card + dropdown kategori.
+     Hanya pointer halus (mouse/pen) agar guliran HP tidak terganggu. */
+  document.addEventListener("click", function (e) {
+    var tombol = e.target.closest("[data-dropdown-katalog]");
+    document.querySelectorAll(".dropdown-kategori").forEach(function (d) {
+      if (!tombol || d !== tombol.parentElement.querySelector(".dropdown-kategori")) {
+        d.hidden = true;
+      }
+    });
+    if (tombol) {
+      e.preventDefault();
+      var dd = tombol.parentElement.querySelector(".dropdown-kategori");
+      dd.hidden = !dd.hidden;
+    }
+  });
+  if (window.matchMedia("(pointer:fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.addEventListener("pointermove", function (e) {
+      var mag = e.target.closest(".tombol-utama,.tombol-besar");
+      document.querySelectorAll(".tombol-utama,.tombol-besar").forEach(
+        function (b) { if (b !== mag) b.style.transform = ""; });
+      if (mag) {
+        var r = mag.getBoundingClientRect();
+        mag.style.transform = "translate(" +
+          ((e.clientX - (r.left + r.width / 2)) * .12) + "px," +
+          ((e.clientY - (r.top + r.height / 2)) * .18) + "px)";
+      }
+      var kartu = e.target.closest(".buku,.info-orang");
+      document.querySelectorAll(".buku,.info-orang").forEach(function (k) {
+        if (k !== kartu) k.style.transform = "";
+      });
+      if (kartu) {
+        var kr = kartu.getBoundingClientRect();
+        var x = (e.clientX - kr.left) / kr.width - .5;
+        var y = (e.clientY - kr.top) / kr.height - .5;
+        kartu.style.transform = "perspective(800px) rotateY(" + (x * 8) +
+          "deg) rotateX(" + (-y * 8) + "deg) translateY(-4px)";
+      }
+    });
+  }
