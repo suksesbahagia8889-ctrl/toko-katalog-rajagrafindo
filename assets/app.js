@@ -333,8 +333,9 @@
       '<button type="button" id="tutup-plus-global" style="border:1px solid #e6c85a;background:#fff8e2;color:#6b4e03;border-radius:50%;width:32px;height:32px;font-weight:900">✕</button></div>' +
       '<div class="kisi-plus">' +
       (!sudahLoginBawah
-        ? '<button type="button" class="item-plus" id="keluar-plus-global">' +
-          '<span style="font-size:20px">🚪</span><b style="font-size:13px">Keluar</b></button>'
+        ? '<a class="item-plus" href="' + akar + 'login/"' +
+          ' style="text-decoration:none"><span style="font-size:20px">🔐</span>' +
+          '<b style="font-size:13px">Login</b></a>'
         : babPlus.map(function (m) {
         var tujuan = (!sudahLoginBawah && m[2].indexOf("dashboard/") === 0)
           ? "login/" : m[2];
