@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270102j">
+<link rel="stylesheet" href="../assets/gaya.css?v=20270102k">
 <style>
 .aksi-profil{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 .aksi-profil button{border:1.5px solid #b98a16;background:#fff;color:#8a6508;border-radius:999px;padding:12px 4px;font-weight:800;font-family:inherit;cursor:pointer}
@@ -45,11 +45,18 @@
   </section>
 </main>
 <footer class="kaki">PT RajaGrafindo Persada — penerbit &amp; percetakan buku sejak 1980.</footer>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270102j"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270102k"></script>
 <script>
 (function(){
   var sales=salesAktif();
-  if(!sales){location.replace("../");return;}
+  if(!sales){
+    var id=window.identitasLogin();
+    if(id&&(id.username==="admin-gudang"||id.username==="admin")){
+      sales={slug:id.username,nama:id.nama,jabatan:id.nama,
+        whatsapp:"6285624598883",
+        foto:"https://rajagrafindo.co.id/wp-content/uploads/2018/07/cropped-instasize_180719092748-2.png"};
+    }else{location.replace("../");return;}
+  }
   document.getElementById("profil").innerHTML=kartuProfilSales(sales);
   document.getElementById("teks-hubungi").textContent=
     "Tekan tombol di bawah untuk chat WhatsApp langsung dengan "+sales.nama+".";
