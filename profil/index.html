@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/gaya.css?v=20270102k">
+<link rel="stylesheet" href="../assets/gaya.css?v=20270102l">
 <style>
 .aksi-profil{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 .aksi-profil button{border:1.5px solid #b98a16;background:#fff;color:#8a6508;border-radius:999px;padding:12px 4px;font-weight:800;font-family:inherit;cursor:pointer}
@@ -45,12 +45,15 @@
   </section>
 </main>
 <footer class="kaki">PT RajaGrafindo Persada — penerbit &amp; percetakan buku sejak 1980.</footer>
-<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270102k"></script>
+<script src="../assets/konfigurasi.js"></script><script src="../assets/app.js?v=20270102l"></script>
 <script>
 (function(){
   var sales=salesAktif();
+  var idAwal=window.identitasLogin();
+  if(idAwal&&(idAwal.username==="admin-gudang"||idAwal.username==="admin")
+     &&!new URLSearchParams(location.search).get("sales")) sales=null;
   if(!sales){
-    var id=window.identitasLogin();
+    var id=idAwal;
     if(id&&(id.username==="admin-gudang"||id.username==="admin")){
       sales={slug:id.username,nama:id.nama,jabatan:id.nama,
         whatsapp:"6285624598883",

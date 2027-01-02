@@ -415,7 +415,10 @@
           return;
         }
         if (kunci === "profil") {
-          location.href = sudahLoginBawah
+          var masukSekarang = false;
+          try { masukSekarang = !!sessionStorage.getItem("token_rgp"); }
+          catch (e) { }
+          location.href = masukSekarang
             ? window.tautanSales(akar + "profil/")
             : akar + "login/";
           return;
